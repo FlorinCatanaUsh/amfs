@@ -1,0 +1,37 @@
+name: Publică AMFS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amfs-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pregătește fișierele site-ului
+        run: |
+          mkdir -p "$RUNNER_TEMP/amfs"
+          git archive HEAD -- . ':!.github' | tar -xf - -C "$RUNNER_TEMP/amfs"
+          test -f "$RUNNER_TEMP/amfs/index.html"
+          test -f "$RUNNER_TEMP/amfs/tabla/index.html"
+      - name: Publică pe Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 0e626b5f437eed1b328bf63b6d632a7e
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Adaugă secretul CLOUDFLARE_API_TOKEN în setările depozitului."
+            exit 1
+          fi
+          npx --yes wrangler@4 pages deploy "$RUNNER_TEMP/amfs" --project-name=amfs --branch=main
