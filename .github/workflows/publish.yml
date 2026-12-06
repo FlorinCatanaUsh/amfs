@@ -25,6 +25,7 @@ jobs:
           git archive HEAD -- . ':!.github' | tar -xf - -C "$RUNNER_TEMP/amfs"
           test -f "$RUNNER_TEMP/amfs/index.html"
           test -f "$RUNNER_TEMP/amfs/tabla/index.html"
+          python3 .github/add-home-button.py "$RUNNER_TEMP/amfs"
       - name: Publică pe Cloudflare Pages
         env:
           CLOUDFLARE_ACCOUNT_ID: 0e626b5f437eed1b328bf63b6d632a7e
