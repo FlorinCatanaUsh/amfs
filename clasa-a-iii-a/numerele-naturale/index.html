@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrierea numerelor naturale de la 0 la 10 000 · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f4e9;color:#163d34;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100%,850px);margin:auto;padding:clamp(16px,5vw,52px)}
+a{color:inherit} h1{font-size:clamp(1.65rem,5vw,2.7rem);line-height:1.15}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.back{display:inline-block;padding-block:10px;font-weight:700}
+.card,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid #163d34;border-radius:10px;background:#163d34;color:white;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+.card:hover,button:hover{background:#245749}
+.board{margin-top:24px;padding:clamp(16px,5vw,42px);border:8px ridge #8b502f;border-radius:16px;background:#fff2d6}
+h2{font-size:1.15rem;margin:0}
+#prompt{font-size:clamp(1.35rem,5vw,2.5rem);line-height:1.25;font-weight:750;color:#493117;overflow-wrap:anywhere}
+label{display:block;font-weight:700}
+input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #795b44;border-radius:8px;font:inherit;color:#2c241b;background:#fffcf6}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.secondary{background:#fffaf0;color:#163d34}
+.secondary:hover{background:#ece5d4}
+#feedback{min-height:1.5em;margin-bottom:0;font-weight:700}
+#feedback[data-state=wrong]{color:#a22620}
+:focus-visible{outline:3px solid #8661a8;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a>
+<h1>Scrierea numerelor naturale de la 0 la 10 000</h1>
+<nav id="choices" class="choices" aria-label="Tipul exercițiului">
+<a class="card" href="?mod=cifre">Scrie cu cifre</a>
+<a class="card" href="?mod=litere">Scrie cu litere</a>
+</nav>
+<section id="board" class="board" hidden>
+<h2 id="instruction"></h2>
+<p id="prompt"></p>
+<form id="exercise" novalidate>
+<label for="answer">Răspunsul tău</label>
+<input id="answer" type="text" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="instruction prompt">
+<div class="actions">
+<button type="submit">Verifică</button>
+<button class="secondary" id="next" type="button">Următorul exercițiu</button>
+</div>
+<p id="feedback" role="status"></p>
+</form>
+</section>
+</main>
+<script>
+const small = ['zero','unu','doi','trei','patru','cinci','șase','șapte','opt','nouă','zece','unsprezece','doisprezece','treisprezece','paisprezece','cincisprezece','șaisprezece','șaptesprezece','optsprezece','nouăsprezece'];
+const tens = ['','','douăzeci','treizeci','patruzeci','cincizeci','șaizeci','șaptezeci','optzeci','nouăzeci'];
+
+function numberInWords(number) {
+  if (number < 20) return small[number];
+  if (number < 100) {
+    const unit = number % 10;
+    return tens[Math.floor(number / 10)] + (unit ? ' și ' + small[unit] : '');
+  }
+  const divisor = number < 1000 ? 100 : 1000;
+  const count = Math.floor(number / divisor);
+  const rest = number % divisor;
+  const prefix = count === 1 ? 'o' : count === 2 ? 'două' : small[count];
+  const order = divisor === 100 ? (count === 1 ? 'sută' : 'sute') : (count === 1 ? 'mie' : 'mii');
+  return prefix + ' ' + order + (rest ? ' ' + numberInWords(rest) : '');
+}
+
+function normalizeWords(value) {
+  return value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+}
+
+const mode = new URLSearchParams(location.search).get('mod');
+if (mode === 'cifre' || mode === 'litere') {
+  const withDigits = mode === 'cifre';
+  const form = document.querySelector('#exercise');
+  const input = document.querySelector('#answer');
+  const feedback = document.querySelector('#feedback');
+  const prompt = document.querySelector('#prompt');
+  let number;
+  document.querySelector('#board').hidden = false;
+  document.querySelector('#choices').hidden = true;
+  document.querySelector('#choices').style.display = 'none';
+  const back = document.querySelector('#back');
+  back.href = './';
+  back.textContent = '← Înapoi la tipurile de exerciții';
+  document.querySelector('#instruction').textContent = withDigits ? 'Scrie cu cifre numărul:' : 'Scrie cu litere numărul:';
+  if (withDigits) input.inputMode = 'numeric';
+
+  function next() {
+    const boundaries = [0, 9, 10, 19, 20, 99, 100, 101, 999, 1000, 1001, 2000, 9999, 10000];
+    let candidate;
+    do {
+      candidate = Math.random() < .18
+        ? boundaries[Math.floor(Math.random() * boundaries.length)]
+        : Math.floor(Math.random() * 10001);
+    } while (candidate === number);
+    number = candidate;
+    prompt.textContent = withDigits ? numberInWords(number) : String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    input.value = '';
+    feedback.textContent = '';
+    feedback.removeAttribute('data-state');
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    const digits = raw.replace(/\s/g, '');
+    const correct = withDigits
+      ? /^\d+$/.test(digits) && Number(digits) === number
+      : normalizeWords(raw) === normalizeWords(numberInWords(number));
+    feedback.textContent = !raw ? 'Completează răspunsul.' : correct ? '✓ Corect!' : 'Mai încearcă!';
+    feedback.dataset.state = correct ? 'correct' : 'wrong';
+  });
+  document.querySelector('#next').addEventListener('click', () => { next(); input.focus(); });
+  next();
+}
+</script>
+</body>
+</html>
