@@ -36,7 +36,6 @@ body:has(#cabinet:not([hidden])) {
 }
   display:grid;place-items:center;width:100%;min-height:100vh;min-height:100dvh;padding:0;
 }
-main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 #cabinet {width:min(100%,max(300px,calc(200vh - 100px)));width:min(100%,max(300px,calc(200dvh - 100px)))}
 .cabinet {overflow:hidden;border-radius:0}
 .cabinet-footer {
@@ -90,17 +89,21 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 .ink-cell button{min-height:32px;width:100%;padding:0;background:transparent;color:#573419;border:0;font-size:1.2rem}
 .ink-cell button:hover{background:#eee0c7}
 #ink-hint{margin:0;color:#573419}
-main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px,2vw,24px);display:flex;flex-direction:column}
-.lesson-view #page-title{margin:4px 0 12px;font-size:clamp(1.15rem,3vw,2.4rem);line-height:1.2;overflow-wrap:break-word}
+main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
 .lesson-view #back{align-self:flex-start}
-.lesson-view .board{flex:1;margin:0;border-width:min(clamp(78px,18vmin,246px),18vw);padding:clamp(8px,2vw,28px);display:flex;flex-direction:column}
-.lesson-view .board-paper{width:min(100%,1080px);margin:auto}
+.lesson-view .board{flex:1;min-height:0;margin:0;border-width:min(clamp(78px,18vmin,246px),18vw,16vh);padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
+.lesson-view .board-paper{width:min(100%,1080px);margin:0 auto;min-height:0;overflow:auto;padding:0 4px 4px}
 .lesson-view .board h2{font-size:clamp(1.05rem,2.2vw,2rem)}
 .lesson-view #prompt{font-size:clamp(1.35rem,4vw,4rem)}
 .lesson-view .card,.lesson-view button,.lesson-view input{font-size:clamp(.95rem,1.65vw,1.6rem)}
 .lesson-view .ink-cell{max-width:clamp(54px,9vw,140px)}
 .lesson-view .ink-cell canvas{height:clamp(65px,15vh,160px)}
-.lesson-tools{display:flex;justify-content:flex-end}
+.lesson-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
+.lesson-view .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-shrink:0;padding-bottom:4px}
+.lesson-view .choices .card{padding:5px;text-align:center;color:#492d17}
+.lesson-view .choices .card[aria-current="page"]{color:#fffaf0}
+.lesson-view .board #instruction{margin-block:6px}
+.lesson-view .board #prompt{margin-block:4px 10px}
 .lesson-tools button{padding:4px 10px;min-height:38px}
 </style>
 </head>
@@ -114,9 +117,7 @@ main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px
 </div>
 </section>
 <section id="board" class="board" hidden>
-<a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a>
-<h1 id="page-title">Numerele naturale</h1>
-<div class="lesson-tools"><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
+<div class="lesson-tools"><a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
 <nav class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
 <a class="card" href="?mod=litere">Scrie cu litere</a>
@@ -276,8 +277,6 @@ function makeInkCells(container,count) {
 const main = document.querySelector('main');
 const cabinet = document.querySelector('#cabinet');
 const board = document.querySelector('#board');
-const pageTitle = document.querySelector('#page-title');
-const cabinetTitle = pageTitle.textContent;
 const originalTitle = document.title;
 const back = document.querySelector('#back');
 const fullscreen = document.querySelector('#fullscreen');
@@ -307,13 +306,12 @@ function render() {
   main.classList.toggle('lesson-view',practicing);
   cabinet.hidden = practicing;
   board.hidden = !practicing;
+  board.querySelector('.board-paper').scrollTop = 0;
   if (!practicing) {
     document.title = originalTitle;
-    pageTitle.textContent = cabinetTitle;
     return;
   }
   const title = 'Scrierea numerelor naturale de la 0 la 10 000';
-  pageTitle.textContent = title;
   document.title = title + ' · AMFS';
   back.href = './';
   back.textContent = '← Înapoi la dulap';
