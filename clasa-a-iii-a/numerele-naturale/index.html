@@ -91,6 +91,17 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 .ink-cell button{min-height:32px;width:100%;padding:0;background:transparent;color:#573419;border:0;font-size:1.2rem}
 .ink-cell button:hover{background:#eee0c7}
 #ink-hint{margin:0;color:#573419}
+main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px,2vw,24px);display:flex;flex-direction:column}
+.lesson-view #page-title{margin:4px 0 8px}
+.lesson-view .board{flex:1;margin:0;border-width:clamp(26px,6vmin,82px);display:flex;flex-direction:column}
+.lesson-view .board-paper{width:min(100%,1080px);margin:auto}
+.lesson-view .board h2{font-size:clamp(1.05rem,2.2vw,2rem)}
+.lesson-view #prompt{font-size:clamp(1.35rem,4vw,4rem)}
+.lesson-view .card,.lesson-view button,.lesson-view input{font-size:clamp(.95rem,1.65vw,1.6rem)}
+.lesson-view .ink-cell{max-width:clamp(54px,9vw,140px)}
+.lesson-view .ink-cell canvas{height:clamp(65px,15vh,160px)}
+.lesson-tools{display:flex;justify-content:flex-end}
+.lesson-tools button{padding:4px 10px;min-height:38px}
 </style>
 </head>
 <body>
@@ -105,6 +116,7 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 </div>
 </section>
 <section id="board" class="board" hidden>
+<div class="lesson-tools"><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
 <nav class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
 <a class="card" href="?mod=litere">Scrie cu litere</a>
@@ -261,18 +273,51 @@ function makeInkCells(container,count) {
   });
 }
 
-const params = new URLSearchParams(location.search);
-const requestedMode = params.get('mod');
-const mode = requestedMode === 'litere' ? 'litere' : 'cifre';
-const practicing = requestedMode === 'cifre' || requestedMode === 'litere' || params.get('lectie') === 'scriere';
-if (practicing) {
-  document.querySelector('#cabinet').hidden = true;
+const main = document.querySelector('main');
+const cabinet = document.querySelector('#cabinet');
+const board = document.querySelector('#board');
+const pageTitle = document.querySelector('#page-title');
+const cabinetTitle = pageTitle.textContent;
+const originalTitle = document.title;
+const back = document.querySelector('#back');
+const fullscreen = document.querySelector('#fullscreen');
+const tabs = document.querySelectorAll('.choices a');
+
+function enterFullscreen() {
+  if (!document.fullscreenElement && document.fullscreenEnabled) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+}
+function exitFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+  fullscreen.hidden = false;
+  fullscreen.onclick = () => document.fullscreenElement ? exitFullscreen() : enterFullscreen();
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Ieși din ecran complet' : 'Ecran complet';
+  });
+}
+
+function render() {
+  const params = new URLSearchParams(location.search);
+  const requestedMode = params.get('mod');
+  const mode = requestedMode === 'litere' ? 'litere' : 'cifre';
+  const practicing = requestedMode === 'cifre' || requestedMode === 'litere' || params.get('lectie') === 'scriere';
+  main.classList.toggle('lesson-view',practicing);
+  cabinet.hidden = practicing;
+  board.hidden = !practicing;
+  if (!practicing) {
+    document.title = originalTitle;
+    pageTitle.textContent = cabinetTitle;
+    return;
+  }
   const title = 'Scrierea numerelor naturale de la 0 la 10 000';
-  document.querySelector('#page-title').textContent = title;
+  pageTitle.textContent = title;
   document.title = title + ' · AMFS';
-  const back = document.querySelector('#back');
   back.href = './';
   back.textContent = '← Înapoi la dulap';
+  for (const tab of tabs) tab.removeAttribute('aria-current');
   const withDigits = mode === 'cifre';
   const form = document.querySelector('#exercise');
   const input = document.querySelector('#answer');
@@ -282,6 +327,12 @@ if (practicing) {
   document.querySelector('#board').hidden = false;
   document.querySelector('.choices a[href="?mod=' + mode + '"]').setAttribute('aria-current', 'page');
   document.querySelector('#instruction').textContent = withDigits ? 'Scrie cu cifre numărul:' : 'Scrie cu litere numărul:';
+  input.inputMode = withDigits ? 'numeric' : 'text';
+  document.querySelector('#input-modes').hidden = !withDigits;
+  document.querySelector('#keyboard-answer').hidden = false;
+  document.querySelector('#ink-answer').hidden = true;
+  document.querySelector('#keyboard-mode').setAttribute('aria-pressed','true');
+  document.querySelector('#hand-mode').setAttribute('aria-pressed','false');
   let handwritten = false;
   let cells = [];
   const inkContainer = document.querySelector('#ink-cells');
@@ -300,8 +351,8 @@ if (practicing) {
       if (useHand && !cells.length) cells = makeInkCells(inkContainer,String(number).length);
       if (!useHand) input.focus();
     }
-    keyboard.addEventListener('click',() => switchMode(false));
-    hand.addEventListener('click',() => switchMode(true));
+    keyboard.onclick = () => switchMode(false);
+    hand.onclick = () => switchMode(true);
   }
 
   function next() {
@@ -320,7 +371,7 @@ if (practicing) {
     feedback.removeAttribute('data-state');
   }
 
-  form.addEventListener('submit', event => {
+  form.onsubmit = event => {
     event.preventDefault();
     if (handwritten) {
       const recognized = cells.map(readDigit);
@@ -345,10 +396,30 @@ if (practicing) {
       : normalizeWords(raw) === normalizeWords(numberInWords(number));
     feedback.textContent = !raw ? 'Completează răspunsul.' : correct ? '✓ Corect!' : 'Mai încearcă!';
     feedback.dataset.state = correct ? 'correct' : 'wrong';
-  });
-  document.querySelector('#next').addEventListener('click', () => { next(); if (!handwritten) input.focus(); });
+  };
+  document.querySelector('#next').onclick = () => { next(); if (!handwritten) input.focus(); };
   next();
 }
+function navigate(event,openFullscreen = false) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.pushState(null,'',event.currentTarget.href);
+  if (openFullscreen) enterFullscreen();
+  render();
+  window.scrollTo(0,0);
+}
+document.querySelector('.writing-link').onclick = event => navigate(event,true);
+for (const tab of tabs) tab.onclick = event => navigate(event);
+back.onclick = event => {
+  if (!main.classList.contains('lesson-view')) return;
+  navigate(event);
+  if (!main.classList.contains('lesson-view')) exitFullscreen();
+};
+window.addEventListener('popstate',() => {
+  render();
+  if (!main.classList.contains('lesson-view')) exitFullscreen();
+});
+render();
 </script>
 </body>
 </html>
