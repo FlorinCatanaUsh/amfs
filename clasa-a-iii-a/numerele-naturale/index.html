@@ -34,7 +34,6 @@ input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #
 body:has(#cabinet:not([hidden])) {
   background: radial-gradient(ellipse at 42% 25%, #f5e5cf, #ddc4a4);
 }
-main:has(#cabinet:not([hidden])) {
   display:grid;place-items:center;width:100%;min-height:100vh;min-height:100dvh;padding:0;
 }
 main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
@@ -92,8 +91,9 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 .ink-cell button:hover{background:#eee0c7}
 #ink-hint{margin:0;color:#573419}
 main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px,2vw,24px);display:flex;flex-direction:column}
-.lesson-view #page-title{margin:4px 0 8px}
-.lesson-view .board{flex:1;margin:0;border-width:clamp(26px,6vmin,82px);display:flex;flex-direction:column}
+.lesson-view #page-title{margin:4px 0 12px;font-size:clamp(1.15rem,3vw,2.4rem);line-height:1.2;overflow-wrap:break-word}
+.lesson-view #back{align-self:flex-start}
+.lesson-view .board{flex:1;margin:0;border-width:min(clamp(78px,18vmin,246px),18vw);padding:clamp(8px,2vw,28px);display:flex;flex-direction:column}
 .lesson-view .board-paper{width:min(100%,1080px);margin:auto}
 .lesson-view .board h2{font-size:clamp(1.05rem,2.2vw,2rem)}
 .lesson-view #prompt{font-size:clamp(1.35rem,4vw,4rem)}
@@ -106,8 +106,6 @@ main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px
 </head>
 <body>
 <main>
-<a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a>
-<h1 id="page-title">Numerele naturale</h1>
 <section id="cabinet" aria-label="Lecțiile din dulap">
 <div class="cabinet">
 <img src="dulap-noua-rafturi.webp" width="1774" height="887" alt="Dulap cu nouă compartimente: Scriere, Formare, Operare, Comparare, Ordonare, Reprezentare, Par/impar, Rotunjire și Cifre romane.">
@@ -116,6 +114,8 @@ main.lesson-view{width:100%;min-height:100vh;min-height:100dvh;padding:clamp(8px
 </div>
 </section>
 <section id="board" class="board" hidden>
+<a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a>
+<h1 id="page-title">Numerele naturale</h1>
 <div class="lesson-tools"><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
 <nav class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
