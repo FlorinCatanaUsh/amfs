@@ -94,7 +94,7 @@ body:has(#cabinet:not([hidden])) {
 #ink-hint{margin:0;color:#573419}
 main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
 .lesson-view #back{align-self:flex-start}
-.lesson-view .board{flex:1;min-height:0;margin:0;border-width:min(clamp(78px,18vmin,246px),18vw,16vh);padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
+.lesson-view .board{flex:1;min-height:0;margin:0;border-width:clamp(10px,4vmin,48px);padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
 .lesson-view .board-paper{width:min(100%,1080px);margin:0 auto;min-height:0;overflow:auto;padding:0 4px 4px}
 .lesson-view .board h2{font-size:clamp(1.05rem,2.2vw,2rem)}
 .lesson-view #prompt{font-size:clamp(1.35rem,4vw,4rem)}
@@ -108,6 +108,17 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
 .lesson-view .board #instruction{margin-block:6px}
 .lesson-view .board #prompt{margin-block:4px 10px}
 .lesson-tools button{padding:4px 10px;min-height:38px}
+@media (orientation: landscape) and (max-height: 520px) {
+  .lesson-view .board {padding: 4px 8px}
+  .lesson-view #back {align-self: center; padding-block: 4px}
+  .lesson-view .card, .lesson-view button {min-height: 32px; padding: 3px 9px}
+  .lesson-view .board #instruction {margin: 3px 0}
+  .lesson-view .board #prompt {font-size: clamp(1.05rem,3vw,1.55rem); line-height: 1.15; margin: 3px 0 6px}
+  .lesson-view .input-modes {margin-bottom: 4px}
+  .lesson-view #answer {padding: 4px 8px; margin: 2px 0 5px}
+  .lesson-view #feedback {margin: 2px 0 0}
+  .lesson-view #feedback:empty {display: none}
+}
 </style>
 </head>
 <body>
