@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrierea numerelor naturale de la 0 la 1 000 · Clasa a II-a · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f4e9;color:#163d34;font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100%,850px);margin:auto;padding:clamp(16px,5vw,52px)}
+a{color:inherit} h1{font-size:clamp(1.65rem,5vw,2.7rem);line-height:1.15}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.back{display:inline-block;padding-block:10px;font-weight:700}
+.card,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border:1px solid #163d34;border-radius:10px;background:#163d34;color:white;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+.card:hover,button:hover{background:#245749}
+.board{margin-top:24px;padding:clamp(16px,5vw,42px);border:8px ridge #8b502f;border-radius:16px;background:#fff2d6}
+h2{font-size:1.15rem;margin:0}
+#prompt{font-size:clamp(1.35rem,5vw,2.5rem);line-height:1.25;font-weight:750;color:#493117;overflow-wrap:anywhere}
+label{display:block;font-weight:700}
+input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #795b44;border-radius:8px;font:inherit;color:#2c241b;background:#fffcf6}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.secondary{background:#fffaf0;color:#163d34}
+.secondary:hover{background:#ece5d4}
+#feedback{min-height:1.5em;margin-bottom:0;font-weight:700}
+#feedback[data-state=wrong]{color:#a22620}
+:focus-visible{outline:3px solid #8661a8;outline-offset:3px}
+[hidden]{display:none!important}
+
+@media(max-width:440px){main{padding:10px}}
+
+/* Photograph: Swietenia macrophylla wood, Philipp Zinger, CC BY-SA 3.0.
+   Source: https://commons.wikimedia.org/wiki/File:Swietenia_macrophylla_wood.jpg
+   License: https://creativecommons.org/licenses/by-sa/3.0/ */
+.board {
+  border: clamp(32px, 9.5vw, 88px) solid transparent;
+  border-radius: 4px;
+  background:
+    linear-gradient(#faefd9, #faefd9) padding-box,
+    linear-gradient(120deg, #4a20152b, #32120c66) border-box,
+    #783b29 url("https://upload.wikimedia.org/wikipedia/commons/3/34/Swietenia_macrophylla_wood.jpg") center / cover border-box;
+  box-shadow: inset 0 0 0 1px #633520a6, inset 0 2px 6px #63352042,
+    0 0 0 1px #583025, 0 5px 16px #4c271d30;
+}
+.board .choices {
+  padding: 0 0 12px;
+  background: transparent;
+}
+.board .card {
+  border: 1px solid #956236;
+  border-radius: 8px;
+  background: #ebd0a6;
+}
+.board .card[aria-current="page"] {
+  border-color: #163d34;
+  color: #fffaf0;
+  background: #163d34;
+}
+.board-paper {
+  padding: clamp(5px, 2vw, 20px) 0 0;
+  background: transparent;
+}
+
+.board h2 {font-family:Georgia,serif;color:#573419}
+.board #prompt {margin-block:12px 20px}
+.ink-cells{display:flex;gap:5px;margin:8px 0 14px}
+main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
+.lesson-view #back{align-self:flex-start}
+.lesson-view .board{flex:1;min-height:0;margin:0;border-width:clamp(10px,4vmin,48px);padding:clamp(4px,1vmin,12px);display:flex;flex-direction:column}
+.lesson-view .board-paper{width:min(100%,1080px);margin:0 auto;min-height:0;overflow:auto;padding:0 4px 4px}
+.lesson-view .board h2{font-size:clamp(1.05rem,2.2vw,2rem)}
+.lesson-view #prompt{font-size:clamp(1.35rem,4vw,4rem)}
+.lesson-view .card,.lesson-view button,.lesson-view input{font-size:clamp(.95rem,1.65vw,1.6rem)}
+.lesson-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
+.lesson-view .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex-shrink:0;padding-bottom:4px}
+.lesson-view .choices .card{padding:5px;text-align:center;color:#492d17}
+.lesson-view .choices .card[aria-current="page"]{color:#fffaf0}
+.lesson-view .board #instruction{margin-block:6px}
+.lesson-view .board #prompt{margin-block:4px 10px}
+.lesson-tools button{padding:4px 10px;min-height:38px}
+@media (orientation: landscape) and (max-height: 520px) {
+  .lesson-view .board {padding: 4px 8px}
+  .lesson-view #back {align-self: center; padding-block: 4px}
+  .lesson-view .card, .lesson-view button {min-height: 32px; padding: 3px 9px}
+  .lesson-view .board #instruction {margin: 3px 0}
+  .lesson-view .board #prompt {font-size: clamp(1.05rem,3vw,1.55rem); line-height: 1.15; margin: 3px 0 6px}
+  .lesson-view #answer {padding: 4px 8px; margin: 2px 0 5px}
+  .lesson-view #feedback {margin: 2px 0 0}
+  .lesson-view #feedback:empty {display: none}
+}
+
+.art-home {display:none}
+@media (orientation: landscape) {
+  main.lesson-view {display:grid;place-items:center;padding:0}
+  .lesson-view .board {
+    position:relative;width:min(100vw,177.777vh);width:min(100vw,177.777dvh);
+    aspect-ratio:16/9;container-type:inline-size;border:0;padding:0;
+    border-radius:0;box-shadow:none;
+    background:#faefd9 url("/clasa-a-iii-a/numerele-naturale/tabla-scrie-cu-cifre.webp?v=2") center / 100% 100% no-repeat;
+  }
+  .lesson-view .board[data-mode="litere"] {background-image:url("/clasa-a-iii-a/numerele-naturale/tabla-scrie-cu-litere.webp?v=2")}
+  .lesson-view .board-paper,.lesson-view .choices,.lesson-tools,.lesson-view .actions {
+    display:contents;
+  }
+  .art-home {display:block}
+  #board .art-control {
+    position:absolute;display:block;min-height:0;padding:0;border:0;border-radius:8px;
+    background:transparent;color:transparent;font-size:0;text-decoration:none;
+  }
+  #board .art-control:hover {box-shadow:inset 0 0 0 2px #fff9}
+  #board .art-control:focus-visible {outline-offset:0}
+  #board .art-control[aria-pressed="true"] {box-shadow:inset 0 0 0 3px #684727}
+  #board .choices a {top:5.8%;height:11%;width:21%}
+  #board .choices a:first-child {left:4.2%}
+  #board .choices a:last-child {left:25.9%}
+  #board #back {left:4%;top:82%;width:9%;height:10.5%}
+  #board .art-home {left:88.5%;top:80.5%;width:7%;height:12%}
+  #board #fullscreen {
+    position:absolute;right:4%;top:7%;font-size:clamp(11px,1.3cqw,20px);
+    min-height:28px;padding:2px 8px;background:#fff8e9;
+  }
+  #board #instruction,#board #keyboard-answer label {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  #board #prompt,#board #answer {
+    position:absolute;margin:0;padding:0 2%;display:grid;place-items:center;
+  }
+  #board #prompt {
+    left:10.6%;top:40.8%;width:74.7%;height:17.3%;text-align:center;
+    font-size:clamp(14px,3.4cqw,58px);line-height:1.12;
+  }
+  #board #answer {
+    left:31.5%;top:62.5%;width:27.5%;height:15.5%;
+    border:0;background:transparent;text-align:center;border-radius:2cqw;
+    font-size:clamp(16px,3.6cqw,58px);
+  }
+  #board #ink-cells {width:100%;margin:0;justify-content:center;gap:3px}
+  #board .actions button[type="submit"] {left:36%;top:80.2%;width:15%;height:12.8%}
+  #board #next {left:52%;top:80.2%;width:25%;height:12.8%}
+  #board #feedback {
+    position:absolute;left:15%;right:15%;top:20%;margin:0;text-align:center;
+    font-size:clamp(10px,1.45cqw,25px);line-height:1.15;
+  }
+  #board #feedback[data-state]::before {
+    content:"✓";position:absolute;left:74%;top:27.7cqw;transform:translate(-50%,-50%);
+    font-size:clamp(20px,4cqw,64px);line-height:1;color:#16663e;
+  }
+  #board #feedback[data-state="wrong"]::before {content:"×";color:#a22620}
+  #board[data-mode="litere"] #prompt {left:32%;top:42%;width:28.5%;height:16%}
+  #board[data-mode="litere"] #answer {left:10%;top:61.5%;width:74%;height:17.5%;font-size:clamp(16px,2.7cqw,46px)}
+  #board[data-mode="litere"] #feedback[data-state]::before {left:107.5%;top:27.4cqw}
+}
+</style>
+</head>
+<body>
+<main class="lesson-view">
+<section id="board" class="board">
+<div class="lesson-tools"><a class="back art-control" id="back" href="../">← Înapoi la dulap</a><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
+<nav class="choices" aria-label="Tipul exercițiului">
+<a class="card art-control" href="?mod=cifre">Scrie cu cifre</a>
+<a class="card art-control" href="?mod=litere">Scrie cu litere</a>
+</nav>
+<a class="art-home art-control" href="/" aria-label="Pagina cu clasele"></a>
+<div class="board-paper">
+<h2 id="instruction"></h2>
+<p id="prompt"></p>
+<form id="exercise" novalidate>
+<div id="keyboard-answer">
+<label for="answer">Răspunsul tău</label>
+<input id="answer" type="text" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="instruction prompt">
+</div>
+<div class="actions">
+<button class="art-control" type="submit">Verifică</button>
+<button class="secondary art-control" id="next" type="button">Următorul exercițiu</button>
+</div>
+<p id="feedback" role="status"></p>
+</form>
+</div>
+</section>
+</main>
+<script>
+const small = ['zero','unu','doi','trei','patru','cinci','șase','șapte','opt','nouă','zece','unsprezece','doisprezece','treisprezece','paisprezece','cincisprezece','șaisprezece','șaptesprezece','optsprezece','nouăsprezece'];
+const tens = ['','','douăzeci','treizeci','patruzeci','cincizeci','șaizeci','șaptezeci','optzeci','nouăzeci'];
+
+function numberInWords(number) {
+  if (number < 20) return small[number];
+  if (number < 100) {
+    const unit = number % 10;
+    return tens[Math.floor(number / 10)] + (unit ? ' și ' + small[unit] : '');
+  }
+  const divisor = number < 1000 ? 100 : 1000;
+  const count = Math.floor(number / divisor);
+  const rest = number % divisor;
+  const prefix = count === 1 ? 'o' : count === 2 ? 'două' : small[count];
+  const order = divisor === 100 ? (count === 1 ? 'sută' : 'sute') : (count === 1 ? 'mie' : 'mii');
+  return prefix + ' ' + order + (rest ? ' ' + numberInWords(rest) : '');
+}
+
+function normalizeWords(value) {
+  return value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+}
+
+
+const board = document.querySelector('#board');
+const fullscreen = document.querySelector('#fullscreen');
+const tabs = document.querySelectorAll('.choices a');
+
+function enterFullscreen() {
+  if (!document.fullscreenElement && document.fullscreenEnabled) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  }
+}
+function exitFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+  fullscreen.hidden = false;
+  fullscreen.onclick = () => document.fullscreenElement ? exitFullscreen() : enterFullscreen();
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? 'Ieși din ecran complet' : 'Ecran complet';
+  });
+}
+
+function render() {
+  const params = new URLSearchParams(location.search);
+  const requestedMode = params.get('mod');
+  const mode = requestedMode === 'litere' ? 'litere' : 'cifre';
+  board.querySelector('.board-paper').scrollTop = 0;
+  for (const tab of tabs) tab.removeAttribute('aria-current');
+  const withDigits = mode === 'cifre';
+  board.dataset.mode = mode;
+  const form = document.querySelector('#exercise');
+  const input = document.querySelector('#answer');
+  const feedback = document.querySelector('#feedback');
+  const prompt = document.querySelector('#prompt');
+  let number;
+  document.querySelector('.choices a[href="?mod=' + mode + '"]').setAttribute('aria-current', 'page');
+  document.querySelector('#instruction').textContent = withDigits ? 'Scrie cu cifre numărul:' : 'Scrie cu litere numărul:';
+  input.inputMode = withDigits ? 'numeric' : 'text';
+
+  function next() {
+    const boundaries = [0, 9, 10, 19, 20, 99, 100, 101, 999, 1000];
+    let candidate;
+    do {
+      candidate = Math.random() < .18
+        ? boundaries[Math.floor(Math.random() * boundaries.length)]
+        : Math.floor(Math.random() * 1001);
+    } while (
+      candidate === number ||
+      // Give numbers containing zero twice their original weight.
+      (!String(candidate).includes('0') && Math.random() < .5)
+    );
+    number = candidate;
+    prompt.textContent = withDigits ? numberInWords(number) : String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    input.value = '';
+    feedback.textContent = '';
+    feedback.removeAttribute('data-state');
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    const raw = input.value.trim();
+    const digits = raw.replace(/\s/g, '');
+    const correct = withDigits
+      ? /^\d+$/.test(digits) && Number(digits) === number
+      : normalizeWords(raw) === normalizeWords(numberInWords(number));
+    feedback.textContent = !raw ? 'Completează răspunsul.' : correct ? '✓ Corect!' : 'Mai încearcă!';
+    feedback.dataset.state = correct ? 'correct' : 'wrong';
+  };
+  document.querySelector('#next').onclick = () => { next(); input.focus(); };
+  next();
+}
+function navigate(event) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  history.pushState(null,'',event.currentTarget.href);
+  render();
+  window.scrollTo(0,0);
+}
+for (const tab of tabs) tab.onclick = navigate;
+window.addEventListener('popstate', render);
+render();
+</script>
+</body>
+</html>
