@@ -53,33 +53,33 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 }
 .cabinet-back:hover {background:#fff0d6}
 
+/* Keep the carved corners proportional as the board grows with its contents. */
 .board {
-  margin-top: 20px;
-  padding: 0;
-  border: clamp(7px, 1.8vw, 15px) solid #633919;
-  border-radius: 20px;
-  background: #faebce;
-  box-shadow: 0 12px 30px #4c271d30, 0 0 0 2px #c2864d, inset 0 0 0 2px #c28b56;
+  border: clamp(32px, 9.5vw, 88px) solid #743d23;
+  border-image: url("rama-mahon.webp") 245 fill / 1 / 0 stretch;
+  border-radius: 0;
+  background: #faefd9;
+  box-shadow: 0 12px 30px #4c271d30;
 }
 .board .choices {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  padding: 8px 8px 0;
-  background: repeating-linear-gradient(3deg,#5b2b160a 0 1px,transparent 1px 5px),
-    linear-gradient(110deg,#704224,#a06a3c 48%,#744322);
+  padding: 0 0 12px;
+  background: transparent;
 }
 .board .card {
-  border-radius: 10px 10px 0 0;
-  border: 1px solid #633919;
-  border-bottom: 0;
-  background: #c7935d;
-  color: #28170c;
-  text-align: center;
-  padding: 8px;
+  border: 1px solid #956236;
+  border-radius: 8px;
+  background: #ebd0a6;
 }
-.board .card:hover {background:#e5bb83}
-.board .card[aria-current="page"] {background:#faebce;color:#163d34}
-.board-paper {padding:clamp(16px,5vw,40px);background:radial-gradient(ellipse at 42% 25%,#fff8e7,#faebce 80%)}
+.board .card[aria-current="page"] {
+  border-color: #163d34;
+  color: #fffaf0;
+  background: #163d34;
+}
+.board-paper {
+  padding: clamp(5px, 2vw, 20px) 0 0;
+  background: transparent;
+}
+
 .board h2 {font-family:Georgia,serif;color:#573419}
 .board #prompt {margin-block:12px 20px}
 </style>
