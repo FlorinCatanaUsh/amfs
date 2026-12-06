@@ -41,10 +41,16 @@ def add_back_button(html, relative):
 def add_home_button(root):
     for page in root.rglob("*.html"):
         relative = page.relative_to(root)
-        if relative == Path("index.html") or relative.parts[0] == "descarca":
+        if relative.parts[0] == "descarca":
             continue
         html = page.read_text(encoding="utf-8")
         if 'class="amfs-home"' in html:
+            continue
+        if relative == Path("index.html"):
+            if '/amfs-home.css' not in html:
+                before, end, after = html.rpartition("</html>")
+                style = LINK.splitlines(keepends=True)[0]
+                page.write_text(before + style + end + after, encoding="utf-8")
             continue
         html, back = add_back_button(html, relative)
         end = re.search(r"</body\s*>|</html\s*>", html, re.IGNORECASE)

@@ -59,3 +59,11 @@ body .amfs-back:not(#back) {
     font-size: 0;
   }
 }
+
+/* Start each page at the top while keeping horizontally centered artwork. */
+html body { align-items: start; align-content: start }
+html body > main { margin-block-start: 0; padding-block-start: 0 }
+html body > main:has(#cabinet:not([hidden])) { align-items: start; align-content: start }
+@media (orientation: landscape) {
+  html body > main.lesson-view { align-items: start; align-content: start }
+}
