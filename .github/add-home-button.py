@@ -8,6 +8,36 @@ LINK = """<link rel="stylesheet" href="/amfs-home.css">
 </a>
 """
 
+BACK_LINK = '<a class="amfs-back" href="{href}" aria-label="Înapoi" title="Înapoi"></a>'
+ANCHOR = re.compile(r'<a\b[^>]*>', re.IGNORECASE)
+CLASSES = re.compile(r'\bclass\s*=\s*(["\'])(.*?)\1', re.IGNORECASE)
+BACK_CLASSES = {"back", "cabinet-back", "table-back", "amfs-back"}
+
+def add_back_button(html, relative):
+    found = False
+
+    def reuse(match):
+        nonlocal found
+        tag = match.group()
+        attr = CLASSES.search(tag)
+        if not attr or not BACK_CLASSES.intersection(attr.group(2).split()):
+            if "data-amfs-back" in tag:
+                found = True
+            return tag
+        found = True
+        if "amfs-back" in attr.group(2).split():
+            return tag
+        return tag[:attr.end(2)] + " amfs-back" + tag[attr.end(2):]
+
+    html = ANCHOR.sub(reuse, html)
+    if found:
+        return html, ""
+    parent = relative.parent
+    if relative.name == "index.html":
+        parent = parent.parent
+    href = "/" if parent == Path(".") else "/" + parent.as_posix() + "/"
+    return html, BACK_LINK.format(href=href) + "\n"
+
 def add_home_button(root):
     for page in root.rglob("*.html"):
         relative = page.relative_to(root)
@@ -16,9 +46,10 @@ def add_home_button(root):
         html = page.read_text(encoding="utf-8")
         if 'class="amfs-home"' in html:
             continue
+        html, back = add_back_button(html, relative)
         end = re.search(r"</body\s*>|</html\s*>", html, re.IGNORECASE)
         offset = end.start() if end else len(html)
-        page.write_text(html[:offset] + LINK + html[offset:], encoding="utf-8")
+        page.write_text(html[:offset] + LINK + back + html[offset:], encoding="utf-8")
 
 if __name__ == "__main__":
     add_home_button(Path(sys.argv[1]))
