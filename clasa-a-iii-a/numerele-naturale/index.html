@@ -82,6 +82,15 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 
 .board h2 {font-family:Georgia,serif;color:#573419}
 .board #prompt {margin-block:12px 20px}
+.input-modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0;border:0}
+.input-modes button{min-height:44px;background:#fff8e9;color:#163d34;padding:6px 12px}
+.input-modes button[aria-pressed=true]{background:#163d34;color:white}
+.ink-cells{display:flex;gap:5px;margin:8px 0 14px}
+.ink-cell{flex:1 1 0;max-width:76px;min-width:0;text-align:center}
+.ink-cell canvas{display:block;width:100%;height:clamp(62px,13vw,94px);touch-action:none;border:1px solid #795b44;border-radius:6px;background:#fffcf6;cursor:crosshair}
+.ink-cell button{min-height:32px;width:100%;padding:0;background:transparent;color:#573419;border:0;font-size:1.2rem}
+.ink-cell button:hover{background:#eee0c7}
+#ink-hint{margin:0;color:#573419}
 </style>
 </head>
 <body>
@@ -104,8 +113,18 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 <h2 id="instruction"></h2>
 <p id="prompt"></p>
 <form id="exercise" novalidate>
+<fieldset class="input-modes" id="input-modes" aria-label="Modul de scriere" hidden>
+<button type="button" id="keyboard-mode" aria-pressed="true">La tastatură</button>
+<button type="button" id="hand-mode" aria-pressed="false">Cu mâna</button>
+</fieldset>
+<div id="keyboard-answer">
 <label for="answer">Răspunsul tău</label>
 <input id="answer" type="text" autocomplete="off" spellcheck="false" maxlength="96" aria-describedby="instruction prompt">
+</div>
+<div id="ink-answer" hidden>
+<p id="ink-hint">Scrie câte o cifră în fiecare căsuță. Cu × poți șterge o cifră.</p>
+<div class="ink-cells" id="ink-cells"></div>
+</div>
 <div class="actions">
 <button type="submit">Verifică</button>
 <button class="secondary" id="next" type="button">Următorul exercițiu</button>
@@ -137,6 +156,111 @@ function normalizeWords(value) {
   return value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 }
 
+
+// Compare the shape of the ink with several handwriting styles for each digit.
+const digitShapes = [
+  ['5,0 2,1 0,5 1,9 4,10 7,9 9,5 8,1 5,0'],
+  ['1,3 5,0 5,10','0,3 4,0 4,10 0,10 8,10','0,0 0,10'],
+  ['0,2 2,0 6,0 8,2 7,4 0,10 8,10','0,2 2,0 6,0 8,2 7,4 0,9 3,10 8,10'],
+  ['0,1 3,0 7,1 7,3 4,5 7,6 8,8 6,10 2,10 0,9','0,0 8,0 4,4 7,5 8,7 7,9 4,10 0,9'],
+  ['5,0 0,6 8,6;6,0 6,10','4,0 0,6 8,6;7,3 7,10'],
+  ['8,0 1,0 0,5 4,4 7,5 8,7 7,9 5,10 2,10 0,9'],
+  ['7,0 3,1 1,4 0,7 1,9 4,10 7,9 8,7 7,5 4,4 1,6'],
+  ['0,0 8,0 2,10','0,0 8,0 2,10;2,5 7,5'],
+  ['4,5 1,3 1,1 4,0 7,1 7,3 4,5 1,7 1,9 4,10 7,9 8,7 4,5'],
+  ['8,4 6,1 3,0 0,2 0,4 2,6 5,6 8,4 7,8 4,10 1,10']
+];
+
+function sampleInk(lines) {
+  const points = lines.flat();
+  if (points.length < 2) return [];
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const left = Math.min(...xs), top = Math.min(...ys);
+  const w = Math.max(...xs) - left, h = Math.max(...ys) - top;
+  if (Math.max(w,h) < .15) return [];
+  const scale = 1 / Math.max(w,h);
+  const locate = ([x,y]) => [(x-left-w/2)*scale, (y-top-h/2)*scale];
+  const sampled = [];
+  for (const stroke of lines) {
+    for (let i=0;i<stroke.length;i++) {
+      const a = locate(stroke[Math.max(0,i-1)]), b = locate(stroke[i]);
+      const n = Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.045));
+      for (let j=1;j<=n;j++) sampled.push([a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n]);
+    }
+  }
+  return sampled;
+}
+
+function inkDistance(a,b) {
+  return a.reduce((sum,[x,y]) => {
+    let best = Infinity;
+    for (const [u,v] of b) best = Math.min(best,(x-u)**2+(y-v)**2);
+    return sum+Math.sqrt(best);
+  },0)/a.length;
+}
+
+const templates = digitShapes.map(styles => styles.map(style => sampleInk(
+  style.split(';').map(line => line.split(' ').map(pair => pair.split(',').map(Number)))
+)));
+
+function readDigit(lines) {
+  const ink = sampleInk(lines);
+  if (!ink.length) return null;
+  const ranked = templates.map((styles,digit) => ({digit,score:Math.min(...styles.map(
+    shape => (inkDistance(ink,shape)+inkDistance(shape,ink))/2
+  ))})).sort((a,b) => a.score-b.score);
+  return ranked[0].score <= .105 && ranked[1].score-ranked[0].score >= .012 ? ranked[0].digit : null;
+}
+
+function makeInkCells(container,count) {
+  container.replaceChildren();
+  return Array.from({length:count},(_,index) => {
+    const cell = document.createElement('div');
+    cell.className = 'ink-cell';
+    const canvas = document.createElement('canvas');
+    canvas.width = 120;
+    canvas.height = 156;
+    canvas.setAttribute('aria-label','Scrie cifra '+(index+1));
+    const erase = document.createElement('button');
+    erase.type = 'button';
+    erase.textContent = '×';
+    erase.setAttribute('aria-label','Șterge cifra '+(index+1));
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#493117';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    const strokes = [];
+    let pointer = null, line;
+    function add(event) {
+      const rect = canvas.getBoundingClientRect();
+      const p = [(event.clientX-rect.left)*canvas.width/rect.width,(event.clientY-rect.top)*canvas.height/rect.height];
+      const last = line.at(-1) || p;
+      ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(p[0]+.01,p[1]);ctx.stroke();
+      line.push(p);
+    }
+    canvas.addEventListener('pointerdown',event => {
+      if (pointer !== null || event.button !== 0) return;
+      canvas.setPointerCapture(event.pointerId);
+      pointer = event.pointerId;
+      line = [];
+      strokes.push(line);
+      add(event);
+    });
+    canvas.addEventListener('pointermove',event => { if (pointer === event.pointerId) add(event); });
+    for (const name of ['pointerup','pointercancel','lostpointercapture']) {
+      canvas.addEventListener(name,event => { if (pointer === event.pointerId) pointer = null; });
+    }
+    erase.addEventListener('click',() => {
+      pointer = null;
+      strokes.length = 0;
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    });
+    cell.append(canvas,erase);
+    container.append(cell);
+    return strokes;
+  });
+}
+
 const params = new URLSearchParams(location.search);
 const requestedMode = params.get('mod');
 const mode = requestedMode === 'litere' ? 'litere' : 'cifre';
@@ -158,7 +282,27 @@ if (practicing) {
   document.querySelector('#board').hidden = false;
   document.querySelector('.choices a[href="?mod=' + mode + '"]').setAttribute('aria-current', 'page');
   document.querySelector('#instruction').textContent = withDigits ? 'Scrie cu cifre numărul:' : 'Scrie cu litere numărul:';
-  if (withDigits) input.inputMode = 'numeric';
+  let handwritten = false;
+  let cells = [];
+  const inkContainer = document.querySelector('#ink-cells');
+  if (withDigits) {
+    input.inputMode = 'numeric';
+    document.querySelector('#input-modes').hidden = false;
+    const keyboard = document.querySelector('#keyboard-mode');
+    const hand = document.querySelector('#hand-mode');
+    function switchMode(useHand) {
+      handwritten = useHand;
+      keyboard.setAttribute('aria-pressed',String(!useHand));
+      hand.setAttribute('aria-pressed',String(useHand));
+      document.querySelector('#keyboard-answer').hidden = useHand;
+      document.querySelector('#ink-answer').hidden = !useHand;
+      feedback.textContent = '';
+      if (useHand && !cells.length) cells = makeInkCells(inkContainer,String(number).length);
+      if (!useHand) input.focus();
+    }
+    keyboard.addEventListener('click',() => switchMode(false));
+    hand.addEventListener('click',() => switchMode(true));
+  }
 
   function next() {
     const boundaries = [0, 9, 10, 19, 20, 99, 100, 101, 999, 1000, 1001, 2000, 9999, 10000];
@@ -171,12 +315,29 @@ if (practicing) {
     number = candidate;
     prompt.textContent = withDigits ? numberInWords(number) : String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     input.value = '';
+    cells = handwritten ? makeInkCells(inkContainer,String(number).length) : [];
     feedback.textContent = '';
     feedback.removeAttribute('data-state');
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (handwritten) {
+      const recognized = cells.map(readDigit);
+      const unclear = recognized.indexOf(null);
+      if (unclear !== -1) {
+        feedback.dataset.state = 'wrong';
+        feedback.textContent = cells[unclear].length
+          ? 'Nu pot citi cifra din căsuța ' + (unclear+1) + '. Șterge și rescrie cifra.'
+          : 'Scrie cifra din căsuța ' + (unclear+1) + '.';
+        return;
+      }
+      const reading = recognized.join('');
+      const correct = Number(reading) === number;
+      feedback.dataset.state = correct ? 'correct' : 'wrong';
+      feedback.textContent = 'Am citit ' + reading + '. ' + (correct ? '✓ Corect!' : 'Mai încearcă!');
+      return;
+    }
     const raw = input.value.trim();
     const digits = raw.replace(/\s/g, '');
     const correct = withDigits
@@ -185,7 +346,7 @@ if (practicing) {
     feedback.textContent = !raw ? 'Completează răspunsul.' : correct ? '✓ Corect!' : 'Mai încearcă!';
     feedback.dataset.state = correct ? 'correct' : 'wrong';
   });
-  document.querySelector('#next').addEventListener('click', () => { next(); input.focus(); });
+  document.querySelector('#next').addEventListener('click', () => { next(); if (!handwritten) input.focus(); });
   next();
 }
 </script>
