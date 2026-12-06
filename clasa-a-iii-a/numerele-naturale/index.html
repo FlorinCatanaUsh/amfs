@@ -52,6 +52,36 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
   font-weight:750;text-decoration:none;
 }
 .cabinet-back:hover {background:#fff0d6}
+
+.board {
+  margin-top: 20px;
+  padding: 0;
+  border: clamp(7px, 1.8vw, 15px) solid #633919;
+  border-radius: 20px;
+  background: #faebce;
+  box-shadow: 0 12px 30px #4c271d30, 0 0 0 2px #c2864d, inset 0 0 0 2px #c28b56;
+}
+.board .choices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 8px 0;
+  background: repeating-linear-gradient(3deg,#5b2b160a 0 1px,transparent 1px 5px),
+    linear-gradient(110deg,#704224,#a06a3c 48%,#744322);
+}
+.board .card {
+  border-radius: 10px 10px 0 0;
+  border: 1px solid #633919;
+  border-bottom: 0;
+  background: #c7935d;
+  color: #28170c;
+  text-align: center;
+  padding: 8px;
+}
+.board .card:hover {background:#e5bb83}
+.board .card[aria-current="page"] {background:#faebce;color:#163d34}
+.board-paper {padding:clamp(16px,5vw,40px);background:radial-gradient(ellipse at 42% 25%,#fff8e7,#faebce 80%)}
+.board h2 {font-family:Georgia,serif;color:#573419}
+.board #prompt {margin-block:12px 20px}
 </style>
 </head>
 <body>
@@ -65,11 +95,12 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 <div class="cabinet-footer"><a class="cabinet-back" href="/clasa-a-iii-a/" aria-label="Înapoi la clasă">← Înapoi</a></div>
 </div>
 </section>
-<nav id="choices" hidden class="choices" aria-label="Tipul exercițiului">
+<section id="board" class="board" hidden>
+<nav class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
 <a class="card" href="?mod=litere">Scrie cu litere</a>
 </nav>
-<section id="board" class="board" hidden>
+<div class="board-paper">
 <h2 id="instruction"></h2>
 <p id="prompt"></p>
 <form id="exercise" novalidate>
@@ -81,6 +112,7 @@ main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
 </div>
 <p id="feedback" role="status"></p>
 </form>
+</div>
 </section>
 </main>
 <script>
@@ -106,19 +138,17 @@ function normalizeWords(value) {
 }
 
 const params = new URLSearchParams(location.search);
-const mode = params.get('mod');
-const practicing = mode === 'cifre' || mode === 'litere';
-if (practicing || params.get('lectie') === 'scriere') {
+const requestedMode = params.get('mod');
+const mode = requestedMode === 'litere' ? 'litere' : 'cifre';
+const practicing = requestedMode === 'cifre' || requestedMode === 'litere' || params.get('lectie') === 'scriere';
+if (practicing) {
   document.querySelector('#cabinet').hidden = true;
-  document.querySelector('#choices').hidden = practicing;
   const title = 'Scrierea numerelor naturale de la 0 la 10 000';
   document.querySelector('#page-title').textContent = title;
   document.title = title + ' · AMFS';
   const back = document.querySelector('#back');
   back.href = './';
   back.textContent = '← Înapoi la dulap';
-}
-if (mode === 'cifre' || mode === 'litere') {
   const withDigits = mode === 'cifre';
   const form = document.querySelector('#exercise');
   const input = document.querySelector('#answer');
@@ -126,10 +156,7 @@ if (mode === 'cifre' || mode === 'litere') {
   const prompt = document.querySelector('#prompt');
   let number;
   document.querySelector('#board').hidden = false;
-  document.querySelector('#choices').hidden = true;
-  const back = document.querySelector('#back');
-  back.href = '?lectie=scriere';
-  back.textContent = '← Înapoi la tipurile de exerciții';
+  document.querySelector('.choices a[href="?mod=' + mode + '"]').setAttribute('aria-current', 'page');
   document.querySelector('#instruction').textContent = withDigits ? 'Scrie cu cifre numărul:' : 'Scrie cu litere numărul:';
   if (withDigits) input.inputMode = 'numeric';
 
