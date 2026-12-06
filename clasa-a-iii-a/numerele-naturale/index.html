@@ -34,6 +34,7 @@ input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #
 body:has(#cabinet:not([hidden])) {
   background: radial-gradient(ellipse at 42% 25%, #f5e5cf, #ddc4a4);
 }
+main:has(#cabinet:not([hidden])) {
   display:grid;place-items:center;width:100%;min-height:100vh;min-height:100dvh;padding:0;
 }
 #cabinet {width:min(100%,max(300px,calc(200vh - 100px)));width:min(100%,max(300px,calc(200dvh - 100px)))}
@@ -121,6 +122,76 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
   .lesson-view #feedback {margin: 2px 0 0}
   .lesson-view #feedback:empty {display: none}
 }
+
+.art-mode,.art-home {display:none}
+@media (orientation: landscape) {
+  main.lesson-view {display:grid;place-items:center;padding:0}
+  .lesson-view .board {
+    position:relative;width:min(100vw,177.777vh);width:min(100vw,177.777dvh);
+    aspect-ratio:16/9;container-type:inline-size;border:0;padding:0;
+    border-radius:0;box-shadow:none;
+    background:#faefd9 url("tabla-scrie-cu-cifre.webp") center / 100% 100% no-repeat;
+  }
+  .lesson-view .board[data-mode="litere"] {background-image:url("tabla-scrie-cu-litere.webp")}
+  .lesson-view .board-paper,.lesson-view .choices,.lesson-tools,.lesson-view .actions {
+    display:contents;
+  }
+  .art-mode,.art-home {display:block}
+  #board .art-control {
+    position:absolute;display:block;min-height:0;padding:0;border:0;border-radius:8px;
+    background:transparent;color:transparent;font-size:0;text-decoration:none;
+  }
+  #board .art-control:hover {box-shadow:inset 0 0 0 2px #fff9}
+  #board .art-control:focus-visible {outline-offset:0}
+  #board .art-control[aria-pressed="true"] {box-shadow:inset 0 0 0 3px #684727}
+  #board .choices a {top:5.8%;height:11%;width:21%}
+  #board .choices a:first-child {left:4.2%}
+  #board .choices a:last-child {left:25.9%}
+  #board #back {left:4%;top:82%;width:9%;height:10.5%}
+  #board .art-home {left:88.5%;top:80.5%;width:7%;height:12%}
+  #board #fullscreen {
+    position:absolute;right:4%;top:7%;font-size:clamp(11px,1.3cqw,20px);
+    min-height:28px;padding:2px 8px;background:#fff8e9;
+  }
+  #board #instruction,#board #keyboard-answer label,#board #input-modes,#board #ink-hint {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  #board #input-modes {display:none}
+  #board #prompt,#board #answer,#board #ink-answer {
+    position:absolute;margin:0;padding:0 2%;display:grid;place-items:center;
+  }
+  #board #prompt {
+    left:10.6%;top:40.8%;width:74.7%;height:17.3%;text-align:center;
+    font-size:clamp(14px,3.4cqw,58px);line-height:1.12;
+  }
+  #board #answer,#board #ink-answer {
+    left:34%;top:63%;width:28%;height:15.7%;
+    border:0;background:transparent;text-align:center;border-radius:2cqw;
+    font-size:clamp(16px,3.6cqw,58px);
+  }
+  #board #ink-cells {width:100%;margin:0;justify-content:center;gap:3px}
+  #board .ink-cell canvas {height:6cqw;border-radius:4px}
+  #board .ink-cell button {min-height:0;font-size:1.5cqw;line-height:1;padding:0}
+  #board .art-mode {left:22.6%;top:63%;width:8%;height:15.6%}
+  #board .actions button[type="submit"] {left:71.4%;top:59.5%;width:15%;height:13%}
+  #board #next {left:69.9%;top:73%;width:17.7%;height:9%}
+  #board #feedback {
+    position:absolute;left:15%;right:15%;top:84%;margin:0;text-align:center;
+    font-size:clamp(10px,1.45cqw,25px);line-height:1.15;
+  }
+  #board #feedback[data-state]::before {
+    content:"✓";position:absolute;left:73%;top:-9cqw;
+    font-size:clamp(20px,4cqw,64px);line-height:1;color:#16663e;
+  }
+  #board #feedback[data-state="wrong"]::before {content:"×";color:#a22620}
+  #board[data-mode="litere"] #prompt {left:32%;top:42%;width:28.5%;height:16%}
+  #board[data-mode="litere"] #answer {left:14%;top:61.5%;width:73.5%;height:17.5%;font-size:clamp(16px,2.7cqw,46px)}
+  #board[data-mode="litere"] .art-mode {left:4.5%;top:62%;width:8%;height:15%}
+  #board[data-mode="litere"] .actions button[type="submit"] {left:36%;top:80%;width:15%;height:13%}
+  #board[data-mode="litere"] #next {left:52%;top:82.5%;width:18%;height:9%}
+  #board[data-mode="litere"] #feedback {top:55%;left:62%;right:5%}
+  #board[data-mode="litere"] #feedback[data-state]::before {left:80%;top:7cqw}
+}
 </style>
 </head>
 <body>
@@ -133,15 +204,17 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
 </div>
 </section>
 <section id="board" class="board" hidden>
-<div class="lesson-tools"><a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
+<div class="lesson-tools"><a class="back art-control" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a><button type="button" class="secondary" id="fullscreen" hidden>Ecran complet</button></div>
 <nav class="choices" aria-label="Tipul exercițiului">
-<a class="card" href="?mod=cifre">Scrie cu cifre</a>
-<a class="card" href="?mod=litere">Scrie cu litere</a>
+<a class="card art-control" href="?mod=cifre">Scrie cu cifre</a>
+<a class="card art-control" href="?mod=litere">Scrie cu litere</a>
 </nav>
+<a class="art-home art-control" href="/" aria-label="Pagina cu clasele"></a>
 <div class="board-paper">
 <h2 id="instruction"></h2>
 <p id="prompt"></p>
 <form id="exercise" novalidate>
+<button type="button" class="art-mode art-control" id="art-mode">Mod de scriere</button>
 <fieldset class="input-modes" id="input-modes" aria-label="Modul de scriere" hidden>
 <button type="button" id="keyboard-mode" aria-pressed="true">La tastatură</button>
 <button type="button" id="hand-mode" aria-pressed="false">Cu mâna</button>
@@ -155,8 +228,8 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
 <div class="ink-cells" id="ink-cells"></div>
 </div>
 <div class="actions">
-<button type="submit">Verifică</button>
-<button class="secondary" id="next" type="button">Următorul exercițiu</button>
+<button class="art-control" type="submit">Verifică</button>
+<button class="secondary art-control" id="next" type="button">Următorul exercițiu</button>
 </div>
 <p id="feedback" role="status"></p>
 </form>
@@ -333,6 +406,7 @@ function render() {
   back.textContent = '← Înapoi la dulap';
   for (const tab of tabs) tab.removeAttribute('aria-current');
   const withDigits = mode === 'cifre';
+  board.dataset.mode = mode;
   const form = document.querySelector('#exercise');
   const input = document.querySelector('#answer');
   const feedback = document.querySelector('#feedback');
@@ -347,6 +421,10 @@ function render() {
   document.querySelector('#ink-answer').hidden = true;
   document.querySelector('#keyboard-mode').setAttribute('aria-pressed','true');
   document.querySelector('#hand-mode').setAttribute('aria-pressed','false');
+  const artMode = document.querySelector('#art-mode');
+  artMode.removeAttribute('aria-pressed');
+  artMode.setAttribute('aria-label', withDigits ? 'Comută între scrisul de mână și tastatură' : 'Scrie răspunsul la tastatură');
+  artMode.onclick = () => input.focus();
   let handwritten = false;
   let cells = [];
   const inkContainer = document.querySelector('#ink-cells');
@@ -357,6 +435,7 @@ function render() {
     const hand = document.querySelector('#hand-mode');
     function switchMode(useHand) {
       handwritten = useHand;
+      artMode.setAttribute('aria-pressed',String(useHand));
       keyboard.setAttribute('aria-pressed',String(!useHand));
       hand.setAttribute('aria-pressed',String(useHand));
       document.querySelector('#keyboard-answer').hidden = useHand;
@@ -365,6 +444,8 @@ function render() {
       if (useHand && !cells.length) cells = makeInkCells(inkContainer,String(number).length);
       if (!useHand) input.focus();
     }
+    artMode.setAttribute('aria-pressed','false');
+    artMode.onclick = () => switchMode(!handwritten);
     keyboard.onclick = () => switchMode(false);
     hand.onclick = () => switchMode(true);
   }
