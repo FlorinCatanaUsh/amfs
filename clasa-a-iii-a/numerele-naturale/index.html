@@ -292,7 +292,11 @@ function render() {
       candidate = Math.random() < .18
         ? boundaries[Math.floor(Math.random() * boundaries.length)]
         : Math.floor(Math.random() * 10001);
-    } while (candidate === number);
+    } while (
+      candidate === number ||
+      // Give numbers containing zero twice their original weight.
+      (!String(candidate).includes('0') && Math.random() < .5)
+    );
     number = candidate;
     prompt.textContent = withDigits ? numberInWords(number) : String(number).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     input.value = '';
