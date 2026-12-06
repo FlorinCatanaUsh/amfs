@@ -29,9 +29,29 @@ input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #
 .cabinet img{display:block;width:100%;height:auto;border-radius:inherit}
 .writing-link{position:absolute;inset:3% 67% 64% 3%;border-radius:8px}
 .writing-link:hover,.writing-link:focus-visible{box-shadow:inset 0 0 0 3px #fff3d4;background:#fff3d417}
-.cabinet-note{margin-top:12px}
-main:has(#cabinet:not([hidden])){width:min(100%,1300px)}
+
 @media(max-width:440px){main{padding:10px}}
+body:has(#cabinet:not([hidden])) {
+  background: radial-gradient(ellipse at 42% 25%, #f5e5cf, #ddc4a4);
+}
+main:has(#cabinet:not([hidden])) {
+  display:grid;place-items:center;width:100%;min-height:100vh;min-height:100dvh;padding:0;
+}
+main:has(#cabinet:not([hidden])) > :is(#back,#page-title) {display:none}
+#cabinet {width:min(100%,max(300px,calc(200vh - 100px)));width:min(100%,max(300px,calc(200dvh - 100px)))}
+.cabinet {overflow:hidden;border-radius:0}
+.cabinet-footer {
+  display:flex;align-items:center;min-height:50px;padding-inline:clamp(8px,2vw,24px);
+  background:repeating-linear-gradient(2deg,#683a1e13 0 1px,transparent 1px 5px),
+    linear-gradient(#e0a665,#bc7d43 70%,#a46838);
+  box-shadow:inset 0 2px 3px #71442580;
+}
+.cabinet-back {
+  display:inline-flex;align-items:center;min-height:44px;padding-inline:12px;
+  color:#292017;background:#f8dfb8;border:1px solid #7d4d2a;border-radius:7px;
+  font-weight:750;text-decoration:none;
+}
+.cabinet-back:hover {background:#fff0d6}
 </style>
 </head>
 <body>
@@ -42,8 +62,8 @@ main:has(#cabinet:not([hidden])){width:min(100%,1300px)}
 <div class="cabinet">
 <img src="dulap-noua-rafturi.webp" width="1774" height="887" alt="Dulap cu nouă compartimente: Scriere, Formare, Operare, Comparare, Ordonare, Reprezentare, Par/impar, Rotunjire și Cifre romane.">
 <a class="writing-link" href="?lectie=scriere" aria-label="Scrierea numerelor"></a>
+<div class="cabinet-footer"><a class="cabinet-back" href="/clasa-a-iii-a/" aria-label="Înapoi la clasă">← Înapoi</a></div>
 </div>
-<p class="cabinet-note">Apasă pe „Scriere” pentru a începe. Celelalte lecții sunt în pregătire.</p>
 </section>
 <nav id="choices" hidden class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
