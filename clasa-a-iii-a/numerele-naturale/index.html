@@ -51,13 +51,16 @@ body:has(#cabinet:not([hidden])) {
 }
 .cabinet-back:hover {background:#fff0d6}
 
-/* Keep the carved corners proportional as the board grows with its contents. */
+/* Smooth mahogany finish with a fine grain and beveled edges. */
 .board {
-  border: clamp(32px, 9.5vw, 88px) solid #743d23;
-  border-image: url("rama-mahon.webp") 245 fill / 1 / 0 stretch;
-  border-radius: 0;
-  background: #faefd9;
-  box-shadow: 0 12px 30px #4c271d30;
+  border: clamp(32px, 9.5vw, 88px) solid transparent;
+  border-radius: 4px;
+  background:
+    linear-gradient(#faefd9, #faefd9) padding-box,
+    repeating-linear-gradient(3deg, transparent 0 4px, #2f130e20 5px, transparent 7px 11px, #ffe2b214 12px, transparent 15px) border-box,
+    linear-gradient(116deg, #783b29, #a7603d 30%, #78402e 62%, #51271e) border-box;
+  box-shadow: inset 0 0 0 1px #633520a6, inset 0 2px 6px #63352042,
+    0 0 0 1px #583025, 0 5px 16px #4c271d30;
 }
 .board .choices {
   padding: 0 0 12px;
