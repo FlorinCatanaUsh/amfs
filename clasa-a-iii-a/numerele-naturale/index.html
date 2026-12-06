@@ -24,18 +24,27 @@ input{display:block;width:100%;margin:8px 0 16px;padding:12px;border:1px solid #
 #feedback{min-height:1.5em;margin-bottom:0;font-weight:700}
 #feedback[data-state=wrong]{color:#a22620}
 :focus-visible{outline:3px solid #8661a8;outline-offset:3px}
-[hidden]{display:none!important}.cabinet{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 10px 24px #46281136}.cabinet img{display:block;width:100%;height:auto}.shelves{list-style:none;padding:0;margin:0}.shelves li{position:absolute;transform:translate(-50%,-50%);width:43%;text-align:center}.shelves a,.shelves span{display:grid;align-content:center;min-height:44px;padding:4px 5px;border:1px solid #774823;border-radius:8px;background:#ffeac4;color:#492d17;font-size:clamp(.72rem,2.4vw,1.08rem);font-weight:750;line-height:1.13;text-decoration:none}.shelves a{background:#163d34;color:white;border-color:#163d34}.shelves a:hover{background:#245749}.shelves small{display:block;font-size:.72em;font-weight:600;margin-top:3px}@media(max-width:440px){main{padding:10px}.shelves a,.shelves span{border-radius:6px}}</style>
+[hidden]{display:none!important}
+.cabinet{position:relative;border-radius:14px;box-shadow:0 10px 24px #46281136}
+.cabinet img{display:block;width:100%;height:auto;border-radius:inherit}
+.writing-link{position:absolute;inset:3% 67% 64% 3%;border-radius:8px}
+.writing-link:hover,.writing-link:focus-visible{box-shadow:inset 0 0 0 3px #fff3d4;background:#fff3d417}
+.cabinet-note{margin-top:12px}
+main:has(#cabinet:not([hidden])){width:min(100%,1300px)}
+@media(max-width:440px){main{padding:10px}}
+</style>
 </head>
 <body>
 <main>
 <a class="back" id="back" href="/clasa-a-iii-a/">← Înapoi la clasă</a>
 <h1 id="page-title">Numerele naturale</h1>
-<section id="cabinet" aria-label="Lecțiile din dulap"><div class="cabinet"><img src="dulap.webp" width="1200" height="900" alt="Dulap deschis cu trei rafturi și materiale de matematică"><ol class="shelves"><li style="left:27%;top:32%"><a href="?lectie=scriere">Scrierea numerelor</a></li>
-<li style="left:73%;top:32%"><span>Formarea numerelor<small>În pregătire</small></span></li>
-<li style="left:27%;top:59%"><span>Compararea numerelor<small>În pregătire</small></span></li>
-<li style="left:73%;top:59%"><span>Ordonarea numerelor<small>În pregătire</small></span></li>
-<li style="left:27%;top:89%"><span>Numere pare și impare<small>În pregătire</small></span></li>
-<li style="left:73%;top:89%"><span>Rotunjirea numerelor<small>În pregătire</small></span></li></ol></div></section>
+<section id="cabinet" aria-label="Lecțiile din dulap">
+<div class="cabinet">
+<img src="dulap-noua-rafturi.webp" width="1774" height="887" alt="Dulap cu nouă compartimente: Scriere, Formare, Operare, Comparare, Ordonare, Reprezentare, Par/impar, Rotunjire și Cifre romane.">
+<a class="writing-link" href="?lectie=scriere" aria-label="Scrierea numerelor"></a>
+</div>
+<p class="cabinet-note">Apasă pe „Scriere” pentru a începe. Celelalte lecții sunt în pregătire.</p>
+</section>
 <nav id="choices" hidden class="choices" aria-label="Tipul exercițiului">
 <a class="card" href="?mod=cifre">Scrie cu cifre</a>
 <a class="card" href="?mod=litere">Scrie cu litere</a>
