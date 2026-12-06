@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formare · Clasa I · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6ead6;color:#452817;font:1rem/1.35 system-ui,sans-serif}
+main{width:min(100%,900px);margin:0 auto;padding:12px}
+h1{font-size:clamp(1.15rem,4vw,2rem);margin:6px 0}
+.legend,.pieces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.legend{margin-bottom:8px;text-align:center;font-weight:700}
+.pieces{background:#ffefd2;border-bottom:5px solid #c99353;padding:4px}
+.group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));height:clamp(68px,23vw,120px);place-items:center;gap:2px}
+.group img{width:85%;height:100%;min-height:0;object-fit:contain}
+.group[data-place="1"] img{width:48%;height:65%}
+form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+input,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #986d3a;padding:6px 10px}
+input{width:9ch;background:#fff9ed;text-align:center}
+button{color:#412510;background:#f1ce7f;font-weight:700;cursor:pointer}
+output{font-weight:800;color:#196342}
+output[data-wrong]{color:#a62320}
+nav{display:flex;justify-content:space-between;margin-top:12px}
+.art-tab{display:none}
+:focus-visible{outline:3px solid #614099;outline-offset:2px}
+@media (orientation:landscape) {
+  main{position:relative;width:min(100vw,177.777vh);width:min(100vw,177.777dvh);aspect-ratio:16/9;container-type:inline-size;padding:0;
+    background:url("../tabla-formare-clasa-i.webp?v=0cb5410a") center/100% 100% no-repeat}
+  h1,.legend,form label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .pieces{position:absolute;inset:0;display:block;background:none;border:0;padding:0;pointer-events:none;isolation:isolate}
+  .group{display:contents}
+  .group img,.group[data-place="1"] img{
+    position:absolute;left:var(--x);bottom:calc(100% - var(--base));
+    width:auto;height:var(--size);max-width:none;transform:none;
+    opacity:.01;z-index:var(--depth)
+  }
+  .group img[data-active]{opacity:1}
+  form,nav{display:contents}
+  main input,main button,main nav a,.art-tab{position:absolute;display:block;margin:0;padding:0}
+  main input{inset:74.2% auto auto 53.8%;width:17.2%;height:9.6%;min-height:0;border:0;background:transparent;font-size:clamp(16px,3cqw,52px)}
+  main button,main nav a,.art-tab{min-height:0;border:0;background:transparent;color:transparent;font-size:0;border-radius:8px}
+  .art-tab{inset:6% auto auto 4%;width:21%;height:10.6%}
+  main button[type="submit"]{inset:86% auto auto 56.3%;width:10%;height:8.2%}
+  main #next{inset:86% auto auto 67%;width:16.5%;height:8.2%}
+  main nav .formare-return{inset:86.2% auto auto 3.5%;width:6%;height:8.7%}
+  main nav .formare-home{inset:80% 3.4% auto auto;width:12%;height:14.5%}
+  main output{position:absolute;left:73.3%;top:73.4%;width:6.9%;height:11.2%;display:grid;place-items:center;font-size:clamp(18px,4cqw,68px)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body > .amfs-home{display:none}
+}
+@media (orientation:portrait) {
+  .group img:not([data-active]){display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Scrie ce număr s-a format</h1>
+<a class="art-tab" href="./" aria-current="page">Scrie numărul</a>
+<div class="legend" aria-hidden="true"><span>🟥 10</span><span>🟦 1</span></div>
+<div class="pieces" id="pieces"></div>
+<form id="exercise" novalidate>
+  <label for="answer">Numărul format</label>
+  <input id="answer" inputmode="numeric" autocomplete="off" maxlength="6" type="text">
+  <output id="result" for="answer" aria-hidden="true"></output>
+  <span id="feedback" class="sr" role="status"></span>
+  <button type="submit">Verifică!</button>
+  <button type="button" id="next">Următorul exercițiu</button>
+</form>
+<nav aria-label="Navigare">
+  <a class="formare-return" data-amfs-back href="../">Înapoi la dulap</a>
+  <a class="formare-home" href="/">Prima pagină</a>
+</nav>
+</main>
+<script>
+const sprites = ["data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAQAAAADgAAXwAAQUxQSHEAAAABcBtJsqu8hxaW1pYGE+vj60wISxMF3g+FICjuc+8PmgQwImICbNwUh6Kscp1Ozlhb83wUIGA7WibWiAJOVR0cuTg+6lVcwPc3/gbffgiciEj4zl04AqiqhqiwTkwms/GZEBTfq1ljjGm2etkT3aKJWwBWUDggzAEAANAHAJ0BKg8AYAA+VSiQRaOioZVcBAA4BUSgCdMxLIBgZ2rAuTZNLPmm451QIEAK3C69i0tZTSObsqZSXEhUnQVAaIWXFVL4AP7wc5uZnx1i93k6347QORpfaxLw8L86fvdCeBTeNkqdpO8I+dC2SfABf1NDIKBwJpctf3s8at//H278XhxI+wu/+2TfLOJd/s9n7zujsIf/AzP/VwZKQW29GBaulqypQpD7lFGdHxlpCQZrou6ywpmylUcqHLUV/5/DXF/Ov20lRFYFdjdV+g0wWI9d83D3TFbnr/tDuKZ/rAADWFbhCNYH2Zj/4IX7/8G/7fh2EpR1bryW1l2IZONj/2HBX2CJbkwlhuEbN8Es713K2493rKsPkBPh1zDo1KMPLK3jrKcZ14ch3AV/A5ZH3D2uzgJLbs9EYq6IYmouEc3rEwQdfBc6UJCtszF0+oaYihJ6xCFlCuLTazyL1KgD6hn1kwBGd3FmvJreGOjNH53ersYmNLHBoKYzj6YB22g//sBtYHUV9OuAodux50VL1TwJp493cSBTJzzQWT3UUvrt8C18HcgHy2jLH/UP/EF+C7P5EYWGbPQX0E3tt+D5vPlFHlfrfng1gAA=","data:image/webp;base64,UklGRlABAABXRUJQVlA4WAoAAAAQAAAAEwAAFQAAQUxQSCIAAAABDzD/ERHCSCQpj3pJIcIThRgozpMgov/R1hBLHsm3B6kEVlA4IAgBAACQBwCdASoUABYAPlUkj0UjoiEUBVQ4BUS2AE6ZapgbwD8XOQM1w8OcMB9gAsBgy4+R2m3RGJ6fwDOxQCM4uFFeQkIx+gAA/tc0Fes0r2z1WVctObrYJRJCqsy82JUZjCOEtf+IUzmlfBpAqpn/x1rm6KD5BziuJXNVf/O+VKulCu5chjUxkKOuH/Ln9nPxD6cKxWjAZbniXPM1F731E93k7/AtmN8SqVA18axBzOfnjGgW1vHCChyRQo3TdRqlV7JCi6R+n4O3SG0ULjerNxbyxQ6b7VvtOKKjQvzoyzNbv1cC1DhPhxlpDaqnwOIUeYrKBtQKenqLxvxQ2g2NEASEBvx70A6dAAA="];
+const places = ['zeci', 'unități'];
+// Coordinates are percentages of the artwork, measured to each piece's left edge and base.
+const layouts = [
+  {height:23, slots:Array.from({length:9},(_,i) => [15+i*4.2,64,2])},
+  {height:4.7, slots:Array.from({length:9},(_,i) => [60+(i%5)*5.25,64-Math.floor(i/5)*5,2])}
+];
+const pieces = document.getElementById('pieces');
+const answer = document.getElementById('answer');
+const result = document.getElementById('result');
+const feedback = document.getElementById('feedback');
+const groups = places.map((place, index) => {
+  const group = document.createElement('div');
+  group.className = 'group';
+  group.dataset.place = index;
+  group.setAttribute('role','img');
+  const layout = layouts[index];
+  for (const [left, base, depth] of layout.slots) {
+    const piece = new Image();
+    piece.src = sprites[index];
+    piece.alt = '';
+    piece.style.setProperty('--x', left + '%');
+    piece.style.setProperty('--base', base + '%');
+    piece.style.setProperty('--size', layout.height + '%');
+    piece.style.setProperty('--depth', depth);
+    group.append(piece);
+  }
+  pieces.append(group);
+  return group;
+});
+let number;
+
+function nextNumber() {
+  let candidate;
+  do {
+    candidate = Math.floor(Math.random() * 100);
+  } while (candidate === number || (!String(candidate).includes('0') && Math.random() < .5));
+  number = candidate;
+  String(number).padStart(2,'0').split('').forEach((digit,index) => {
+    const group = groups[index];
+    group.setAttribute('aria-label', digit + ' ' + places[index]);
+    Array.from(group.children).forEach((piece, slot) => {
+      piece.toggleAttribute('data-active', slot < Number(digit));
+    });
+  });
+  answer.value = '';
+  result.value = '';
+  result.removeAttribute('data-wrong');
+  feedback.textContent = '';
+}
+
+document.getElementById('exercise').addEventListener('submit', event => {
+  event.preventDefault();
+  const digits = answer.value.replace(/\s/g,'');
+  const correct = /^\d+$/.test(digits) && Number(digits) === number;
+  result.value = correct ? '✓' : digits ? '×' : '';
+  result.toggleAttribute('data-wrong', !correct);
+  feedback.textContent = correct ? 'Corect!' : digits ? 'Mai încearcă!' : 'Scrie numărul.';
+});
+document.getElementById('next').addEventListener('click', nextNumber);
+nextNumber();
+</script>
+</body>
+</html>
