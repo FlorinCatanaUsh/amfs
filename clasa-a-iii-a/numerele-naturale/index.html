@@ -51,14 +51,16 @@ body:has(#cabinet:not([hidden])) {
 }
 .cabinet-back:hover {background:#fff0d6}
 
-/* Smooth mahogany finish with a fine grain and beveled edges. */
+/* Photograph: Swietenia macrophylla wood, Philipp Zinger, CC BY-SA 3.0.
+   Source: https://commons.wikimedia.org/wiki/File:Swietenia_macrophylla_wood.jpg
+   License: https://creativecommons.org/licenses/by-sa/3.0/ */
 .board {
   border: clamp(32px, 9.5vw, 88px) solid transparent;
   border-radius: 4px;
   background:
     linear-gradient(#faefd9, #faefd9) padding-box,
-    repeating-linear-gradient(3deg, transparent 0 4px, #2f130e20 5px, transparent 7px 11px, #ffe2b214 12px, transparent 15px) border-box,
-    linear-gradient(116deg, #783b29, #a7603d 30%, #78402e 62%, #51271e) border-box;
+    linear-gradient(120deg, #4a20152b, #32120c66) border-box,
+    #783b29 url("https://upload.wikimedia.org/wikipedia/commons/3/34/Swietenia_macrophylla_wood.jpg") center / cover border-box;
   box-shadow: inset 0 0 0 1px #633520a6, inset 0 2px 6px #63352042,
     0 0 0 1px #583025, 0 5px 16px #4c271d30;
 }
