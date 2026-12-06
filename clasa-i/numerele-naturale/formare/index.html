@@ -22,7 +22,27 @@ button{color:#412510;background:#f1ce7f;font-weight:700;cursor:pointer}
 output{font-weight:800;color:#196342}
 output[data-wrong]{color:#a62320}
 nav{display:flex;justify-content:space-between;margin-top:12px}
-.art-tab{display:none}
+.art-tab{display:inline-block;margin:4px;padding:5px;color:#452817}
+.art-tab[aria-current="page"]{font-weight:bold}
+#target{display:block;font-size:1.55rem;font-weight:bold}
+[hidden]{display:none!important}
+.build .group{height:auto;grid-template-rows:repeat(3,44px)}
+.build .slot{min-width:0;padding:2px;background:#fff3dc;border:1px solid #aa8557}
+.build .slot img{display:block;width:100%;height:100%;max-height:40px;opacity:.22}
+.build .slot[aria-pressed="true"] img{opacity:1}
+.build .slot[aria-pressed="true"]{border-color:#503117}
+@media (orientation:landscape) {
+  main.build{background-image:url("../tabla-formare-clasa-i-formeaza.webp?v=6a3e77e7")}
+  main .build-tab{left:25.85%;width:20.8%}
+  main.build #target{position:absolute;inset:35% auto auto 7%;width:18.5%;height:10.4%;display:grid;place-items:center;font-size:clamp(18px,4cqw,65px)}
+  main.build output{left:27%;top:34.5%;width:6.7%;height:11.5%}
+  main.build button[type="submit"]{inset:47.2% auto auto 10.1%;width:10%;height:8.1%}
+  main.build #next{inset:47.2% auto auto 20.7%;width:16.3%;height:8.1%}
+  main.build .slot{left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--width);
+    border:0;background:transparent;pointer-events:auto}
+  main.build .slot img{position:static;max-height:none;max-width:none;opacity:0}
+  main.build .slot[aria-pressed="true"] img{opacity:1}
+}
 :focus-visible{outline:3px solid #614099;outline-offset:2px}
 @media (orientation:landscape) {
   main{position:relative;width:min(100vw,177.777vh);width:min(100vw,177.777dvh);aspect-ratio:16/9;container-type:inline-size;padding:0;
@@ -57,7 +77,9 @@ nav{display:flex;justify-content:space-between;margin-top:12px}
 <body>
 <main>
 <h1>Scrie ce număr s-a format</h1>
-<a class="art-tab" href="./" aria-current="page">Scrie numărul</a>
+<a class="art-tab" href="./">Scrie numărul</a>
+<a class="art-tab build-tab" href="?mod=formeaza">Formează</a>
+<p id="target" hidden></p>
 <div class="legend" aria-hidden="true"><span>🟥 10</span><span>🟦 1</span></div>
 <div class="pieces" id="pieces"></div>
 <form id="exercise" novalidate>
@@ -75,11 +97,25 @@ nav{display:flex;justify-content:space-between;margin-top:12px}
 </main>
 <script>
 const sprites = ["data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAQAAAADgAAXwAAQUxQSHEAAAABcBtJsqu8hxaW1pYGE+vj60wISxMF3g+FICjuc+8PmgQwImICbNwUh6Kscp1Ozlhb83wUIGA7WibWiAJOVR0cuTg+6lVcwPc3/gbffgiciEj4zl04AqiqhqiwTkwms/GZEBTfq1ljjGm2etkT3aKJWwBWUDggzAEAANAHAJ0BKg8AYAA+VSiQRaOioZVcBAA4BUSgCdMxLIBgZ2rAuTZNLPmm451QIEAK3C69i0tZTSObsqZSXEhUnQVAaIWXFVL4AP7wc5uZnx1i93k6347QORpfaxLw8L86fvdCeBTeNkqdpO8I+dC2SfABf1NDIKBwJpctf3s8at//H278XhxI+wu/+2TfLOJd/s9n7zujsIf/AzP/VwZKQW29GBaulqypQpD7lFGdHxlpCQZrou6ywpmylUcqHLUV/5/DXF/Ov20lRFYFdjdV+g0wWI9d83D3TFbnr/tDuKZ/rAADWFbhCNYH2Zj/4IX7/8G/7fh2EpR1bryW1l2IZONj/2HBX2CJbkwlhuEbN8Es713K2493rKsPkBPh1zDo1KMPLK3jrKcZ14ch3AV/A5ZH3D2uzgJLbs9EYq6IYmouEc3rEwQdfBc6UJCtszF0+oaYihJ6xCFlCuLTazyL1KgD6hn1kwBGd3FmvJreGOjNH53ersYmNLHBoKYzj6YB22g//sBtYHUV9OuAodux50VL1TwJp493cSBTJzzQWT3UUvrt8C18HcgHy2jLH/UP/EF+C7P5EYWGbPQX0E3tt+D5vPlFHlfrfng1gAA=","data:image/webp;base64,UklGRlABAABXRUJQVlA4WAoAAAAQAAAAEwAAFQAAQUxQSCIAAAABDzD/ERHCSCQpj3pJIcIThRgozpMgov/R1hBLHsm3B6kEVlA4IAgBAACQBwCdASoUABYAPlUkj0UjoiEUBVQ4BUS2AE6ZapgbwD8XOQM1w8OcMB9gAsBgy4+R2m3RGJ6fwDOxQCM4uFFeQkIx+gAA/tc0Fes0r2z1WVctObrYJRJCqsy82JUZjCOEtf+IUzmlfBpAqpn/x1rm6KD5BziuJXNVf/O+VKulCu5chjUxkKOuH/Ln9nPxD6cKxWjAZbniXPM1F731E93k7/AtmN8SqVA18axBzOfnjGgW1vHCChyRQo3TdRqlV7JCi6R+n4O3SG0ULjerNxbyxQ6b7VvtOKKjQvzoyzNbv1cC1DhPhxlpDaqnwOIUeYrKBtQKenqLxvxQ2g2NEASEBvx70A6dAAA="];
+const building = new URLSearchParams(location.search).get('mod') === 'formeaza';
+document.querySelector(building ? '.build-tab' : '.art-tab').setAttribute('aria-current','page');
+const target = document.getElementById('target');
+if (building) {
+  document.querySelector('main').classList.add('build');
+  document.querySelector('h1').textContent = 'Formează numărul';
+  document.querySelector('label[for="answer"]').hidden = true;
+  document.getElementById('answer').hidden = true;
+  target.hidden = false;
+}
 const places = ['zeci', 'unități'];
 // Coordinates are percentages of the artwork, measured to each piece's left edge and base.
 const layouts = [
   {height:23, slots:Array.from({length:9},(_,i) => [15+i*4.2,64,2])},
   {height:4.7, slots:Array.from({length:9},(_,i) => [60+(i%5)*5.25,64-Math.floor(i/5)*5,2])}
+];
+const buildLayouts = [
+  {height:26, width:2.25, slots:Array.from({length:9},(_,i) => [46.8+i*2.56,76.8,2])},
+  {height:4.2, width:2.25, slots:Array.from({length:9},(_,i) => [70.65+i*2.38,77,2])}
 ];
 const pieces = document.getElementById('pieces');
 const answer = document.getElementById('answer');
@@ -89,8 +125,9 @@ const groups = places.map((place, index) => {
   const group = document.createElement('div');
   group.className = 'group';
   group.dataset.place = index;
-  group.setAttribute('role','img');
-  const layout = layouts[index];
+  group.setAttribute('role', building ? 'group' : 'img');
+  if (building) group.setAttribute('aria-label',place);
+  const layout = (building ? buildLayouts : layouts)[index];
   for (const [left, base, depth] of layout.slots) {
     const piece = new Image();
     piece.src = sprites[index];
@@ -99,7 +136,26 @@ const groups = places.map((place, index) => {
     piece.style.setProperty('--base', base + '%');
     piece.style.setProperty('--size', layout.height + '%');
     piece.style.setProperty('--depth', depth);
-    group.append(piece);
+    if (!building) {
+      group.append(piece);
+      continue;
+    }
+    const slot = document.createElement('button');
+    slot.type = 'button';
+    slot.className = 'slot';
+    slot.setAttribute('aria-label', (index === 0 ? 'Zece' : 'Unitate') + ' ' + (group.children.length + 1));
+    slot.setAttribute('aria-pressed','false');
+    slot.style.setProperty('--x', left + '%');
+    slot.style.setProperty('--base', base + '%');
+    slot.style.setProperty('--size', layout.height + '%');
+    slot.style.setProperty('--width', layout.width + '%');
+    slot.append(piece);
+    slot.addEventListener('click', () => {
+      slot.setAttribute('aria-pressed',String(slot.getAttribute('aria-pressed') !== 'true'));
+      result.value = '';
+      feedback.textContent = '';
+    });
+    group.append(slot);
   }
   pieces.append(group);
   return group;
@@ -112,7 +168,12 @@ function nextNumber() {
     candidate = Math.floor(Math.random() * 100);
   } while (candidate === number || (!String(candidate).includes('0') && Math.random() < .5));
   number = candidate;
-  String(number).padStart(2,'0').split('').forEach((digit,index) => {
+  if (building) {
+    target.textContent = number;
+    for (const group of groups) {
+      for (const slot of group.children) slot.setAttribute('aria-pressed','false');
+    }
+  } else String(number).padStart(2,'0').split('').forEach((digit,index) => {
     const group = groups[index];
     group.setAttribute('aria-label', digit + ' ' + places[index]);
     Array.from(group.children).forEach((piece, slot) => {
@@ -127,6 +188,14 @@ function nextNumber() {
 
 document.getElementById('exercise').addEventListener('submit', event => {
   event.preventDefault();
+  if (building) {
+    const [tens, units] = groups.map(group => group.querySelectorAll('[aria-pressed="true"]').length);
+    const correct = tens * 10 + units === number;
+    result.value = correct ? '✓' : '×';
+    result.toggleAttribute('data-wrong', !correct);
+    feedback.textContent = correct ? 'Corect!' : 'Mai încearcă!';
+    return;
+  }
   const digits = answer.value.replace(/\s/g,'');
   const correct = /^\d+$/.test(digits) && Number(digits) === number;
   result.value = correct ? '✓' : digits ? '×' : '';
