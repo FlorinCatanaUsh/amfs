@@ -23,6 +23,8 @@ main[data-build]{background-image:url("../tabla-reprezentare-clasa-i-reprezinta.
 .next{inset:85.7% auto auto 67%;width:16.5%;height:8.5%}
 #status{inset:73% auto auto 73.4%;width:7%;height:12%;font-size:clamp(16px,4cqw,65px);font-weight:800;color:#16663e}
 #status[data-wrong]{color:#a22620}
+#status[data-idle]{color:#52645b}
+#status[aria-pressed="true"]{background:#16663e18}
 #hint{position:absolute;left:81%;right:4%;top:74%;font-size:clamp(9px,1.8cqw,28px);font-weight:750;color:#16663e}
 .rod{position:absolute;left:var(--x);bottom:34.2%;width:4.7%;height:39.7%;transform:translateX(-50%)}
 .rod-add{left:0;top:104%;width:100%;height:14%}
@@ -73,6 +75,10 @@ main.toggleAttribute('data-build', building);
 main.querySelector(building ? '.build' : '.read').setAttribute('aria-current','page');
 answerCells.hidden = building;
 target.hidden = !building;
+if (building) {
+  status.setAttribute('aria-label', 'Afișează automat numărul reprezentat');
+  status.title = 'Afișează automat numărul reprezentat';
+}
 document.getElementById('build-caption').hidden = !building;
 const places = [
   {name:'sute', x:57.76, colors:['#89d243','#258527','#0b3715']},
@@ -128,7 +134,8 @@ function redraw() {
   });
 }
 function clearFeedback() {
-  status.textContent = teaching ? '✓' : '';
+  status.textContent = teaching || building ? '✓' : '';
+  status.toggleAttribute('data-idle', building && !teaching);
   status.removeAttribute('data-wrong');
   hint.textContent = '';
   announcement.textContent = '';
@@ -140,9 +147,12 @@ function showDigits(container, value) {
     return cell;
   }));
 }
+function representedNumber() {
+  return Number(digits.join(''));
+}
 function refreshHint() {
   if (building) {
-    const value = teaching ? (digits.some(Boolean) ? String(Number(digits.join(''))) : '') : String(number);
+    const value = String(teaching ? representedNumber() : number);
     showDigits(target, value);
     return;
   }
@@ -158,6 +168,13 @@ function change(index, step) {
   refreshHint();
 }
 function next() {
+  if (building && teaching) {
+    digits = [0,0,0];
+    clearFeedback();
+    redraw();
+    refreshHint();
+    return;
+  }
   let candidate;
   do candidate = Math.floor(Math.random() * 101); while (candidate === number);
   number = candidate;
@@ -199,9 +216,10 @@ main.querySelector('form').onsubmit = event => {
   }
   const [hundreds, tens, units] = entered;
   const complete = units !== '' && (hundreds === '' || tens !== '');
-  const correct = building ? Number(digits.join('')) === number
+  const correct = building ? representedNumber() === number
     : complete && Number(entered.join('')) === number;
   status.textContent = correct ? '✓' : '×';
+  status.removeAttribute('data-idle');
   status.toggleAttribute('data-wrong', !correct);
   announcement.textContent = correct ? 'Corect!' : 'Mai încearcă!';
 };
