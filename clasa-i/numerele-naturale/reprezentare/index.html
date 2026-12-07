@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reprezentare · Clasa I · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6ead6;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.58vh);width:min(100vw,177.58dvh);aspect-ratio:1671/941;container-type:inline-size;background:url("../tabla-reprezentare-clasa-i-scrie-numarul.webp?v=dce357e0") center/100% 100%}
+button,a,input{font:inherit}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #16663e;outline-offset:1px}
+[hidden]{display:none!important}
+.hit{position:absolute;background:transparent;border:0;border-radius:6px;cursor:pointer;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.read{inset:6.4% auto auto 4.2%;width:21.2%;height:10.3%}
+.build{inset:5.7% auto auto 25.9%;width:20.8%;height:11.5%}
+main[data-build] .build{box-shadow:inset 0 0 0 .25cqw #764b29}
+.back{inset:86.3% auto auto 3.6%;width:5.7%;height:8%}
+.home{inset:80% 3.5% auto auto;width:12%;height:14.5%}
+.check{inset:85.7% auto auto 56.4%;width:10%;height:8.5%}
+.next{inset:85.7% auto auto 67%;width:16.5%;height:8.5%}
+#status{inset:73% auto auto 73.4%;width:7%;height:12%;font-size:clamp(16px,4cqw,65px);font-weight:800;color:#16663e}
+#status[data-wrong]{color:#a22620}
+#hint{position:absolute;left:81%;right:4%;top:74%;font-size:clamp(9px,1.8cqw,28px);font-weight:750;color:#16663e}
+.rod{position:absolute;left:var(--x);bottom:34.2%;width:4.7%;height:39.7%;transform:translateX(-50%)}
+.rod-add{inset:0 0 auto;height:calc(100% - var(--stack,0%))}
+.bead{position:absolute;left:50%;bottom:var(--y);width:67%;height:10.3%;transform:translateX(-50%);border-radius:48%;border:0;padding:0;
+ background:radial-gradient(ellipse at 34% 25%,var(--light),var(--color) 39%,var(--dark) 88%);
+ box-shadow:inset 0 -.16cqw .22cqw #0005,0 .11cqw .14cqw #0005}
+button.bead{cursor:pointer}
+#answer{position:absolute;left:54.9%;top:74.5%;width:15.5%;height:9.5%;border:0;background:transparent;text-align:center;padding:0;color:#452817;font-weight:750;font-size:clamp(13px,3.8cqw,62px)}
+#answer::placeholder{color:#16663e;opacity:1}
+#build-caption{position:absolute;left:7.7%;top:72.4%;width:43.1%;height:12.3%;display:grid;place-items:center;
+ background:#fff0d6;border:.32cqw solid #bb8b37;border-radius:1cqw;text-align:center;font:bold clamp(11px,3cqw,48px) Georgia,serif}
+#target{position:absolute;left:55.3%;top:74.5%;width:14.6%;height:9.5%;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;margin:0;font-size:clamp(13px,3.8cqw,62px);font-weight:750}
+</style>
+</head>
+<body>
+<main aria-label="Reprezentare · Clasa I">
+<a class="hit read" href="./" aria-label="Scrie numărul"></a>
+<a class="hit build" href="?mod=reprezinta" aria-label="Reprezintă"></a>
+<div id="abacus" aria-label="Numărătoare"></div>
+<form novalidate>
+  <label for="answer" class="sr">Scrie numărul reprezentat la numărătoare</label>
+  <input id="answer" inputmode="numeric" autocomplete="off" maxlength="3">
+  <span id="build-caption" hidden>Reprezintă numărul:</span>
+  <p id="target" aria-live="polite" hidden></p>
+  <button type="button" class="hit" id="status" aria-label="Mod predare" aria-pressed="false"></button>
+  <span id="hint" role="status"></span>
+  <span id="announcement" class="sr" role="status"></span>
+  <button class="hit check" aria-label="Verifică"></button>
+  <button type="button" class="hit next" aria-label="Următorul exercițiu"></button>
+</form>
+<a class="hit back" href="../" aria-label="Înapoi la dulap"></a>
+<a class="hit home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const building = new URLSearchParams(location.search).get('mod') === 'reprezinta';
+const main = document.querySelector('main');
+const answer = document.getElementById('answer');
+const target = document.getElementById('target');
+const status = document.getElementById('status');
+const hint = document.getElementById('hint');
+const announcement = document.getElementById('announcement');
+main.toggleAttribute('data-build', building);
+main.querySelector(building ? '.build' : '.read').setAttribute('aria-current','page');
+answer.hidden = building;
+target.hidden = !building;
+document.getElementById('build-caption').hidden = !building;
+const places = [
+  {name:'sute', x:57.76, colors:['#89d243','#258527','#0b3715']},
+  {name:'zeci', x:62.65, colors:['#ff7762','#d52315','#6e100b']},
+  {name:'unități', x:67.66, colors:['#719dff','#124cd4','#061d67']}
+];
+const abacus = document.getElementById('abacus');
+const rods = places.map(({x, colors}) => {
+  const rod = document.createElement('div');
+  rod.className = 'rod';
+  rod.style.setProperty('--x', x + '%');
+  ['--light','--color','--dark'].forEach((key,i) => rod.style.setProperty(key,colors[i]));
+  abacus.append(rod);
+  return rod;
+});
+let digits = [0,0,0];
+let number;
+let teaching = false;
+
+function redraw() {
+  rods.forEach((rod,index) => {
+    const count = digits[index];
+    const label = places[index].name + ': ' + count;
+    rod.setAttribute('role', building ? 'group' : 'img');
+    rod.setAttribute('aria-label', label);
+    rod.style.setProperty('--stack', (count * 9.5) + '%');
+    const focused = document.activeElement?.dataset.action;
+    const hadFocus = rod.contains(document.activeElement);
+    rod.replaceChildren();
+    if (building && count < 9) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'hit rod-add';
+      add.dataset.action = 'add';
+      add.setAttribute('aria-label', 'Adaugă o bilă la ' + places[index].name);
+      add.onclick = () => change(index, 1);
+      rod.append(add);
+    }
+    for (let i=0;i<count;i++) {
+      const removable = building && i === count - 1;
+      const bead = document.createElement(removable ? 'button' : 'span');
+      bead.className = 'bead';
+      bead.style.setProperty('--y', (i * 9.5) + '%');
+      if (removable) {
+        bead.type = 'button';
+        bead.dataset.action = 'remove';
+        bead.setAttribute('aria-label', 'Scoate o bilă de la ' + places[index].name);
+        bead.onclick = () => change(index, -1);
+      }
+      rod.append(bead);
+    }
+    if (hadFocus) (rod.querySelector('[data-action="' + focused + '"]') ?? rod.querySelector('button'))?.focus({preventScroll:true});
+  });
+}
+function clearFeedback() {
+  status.textContent = teaching ? '✓' : '';
+  status.removeAttribute('data-wrong');
+  hint.textContent = '';
+  announcement.textContent = '';
+}
+function refreshHint() {
+  if (building) {
+    const text = teaching ? (digits.some(Boolean) ? String(Number(digits.join(''))).padStart(3,' ') : '') : String(number).padStart(3,' ');
+    target.replaceChildren(...Array.from(text, digit => {
+      const cell = document.createElement('span');
+      cell.textContent = digit;
+      return cell;
+    }));
+    return;
+  }
+  answer.placeholder = teaching && !answer.value ? String(number) : '';
+  hint.textContent = teaching && answer.value ? 'Corect este: ' + number : '';
+}
+function change(index, step) {
+  digits[index] += step;
+  clearFeedback();
+  redraw();
+  refreshHint();
+}
+function next() {
+  let candidate;
+  do candidate = Math.floor(Math.random() * 101); while (candidate === number);
+  number = candidate;
+  digits = building ? [0,0,0] : Array.from(String(number).padStart(3,'0'), Number);
+  answer.value = '';
+  clearFeedback();
+  redraw();
+  refreshHint();
+}
+status.onclick = () => {
+  teaching = !teaching;
+  status.setAttribute('aria-pressed',String(teaching));
+  clearFeedback();
+  refreshHint();
+  if (teaching && !building && !answer.value) announcement.textContent = 'Corect este: ' + number;
+};
+answer.oninput = () => { clearFeedback(); refreshHint(); };
+main.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  if (teaching) return;
+  const raw = answer.value.trim();
+  if (!building && !raw) {
+    announcement.textContent = 'Scrie numărul.';
+    return;
+  }
+  const correct = building ? Number(digits.join('')) === number : /^\d+$/.test(raw) && Number(raw) === number;
+  status.textContent = correct ? '✓' : '×';
+  status.toggleAttribute('data-wrong', !correct);
+  announcement.textContent = correct ? 'Corect!' : 'Mai încearcă!';
+};
+main.querySelector('.next').onclick = next;
+next();
+</script>
+</body>
+</html>
