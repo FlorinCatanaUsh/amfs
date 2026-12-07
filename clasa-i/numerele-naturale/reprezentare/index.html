@@ -16,7 +16,7 @@ button,a{touch-action:manipulation}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .read{inset:6.4% auto auto 4.2%;width:21.2%;height:10.3%}
 .build{inset:5.7% auto auto 25.9%;width:20.8%;height:11.5%}
-main[data-build] .build{box-shadow:inset 0 0 0 .25cqw #764b29}
+main[data-build]{background-image:url("../tabla-reprezentare-clasa-i-reprezinta.webp?v=7daaabef")}
 .back{inset:86.3% auto auto 3.6%;width:5.7%;height:8%}
 .home{inset:80% 3.5% auto auto;width:12%;height:14.5%}
 .check{inset:85.7% auto auto 56.4%;width:10%;height:8.5%}
@@ -25,7 +25,7 @@ main[data-build] .build{box-shadow:inset 0 0 0 .25cqw #764b29}
 #status[data-wrong]{color:#a22620}
 #hint{position:absolute;left:81%;right:4%;top:74%;font-size:clamp(9px,1.8cqw,28px);font-weight:750;color:#16663e}
 .rod{position:absolute;left:var(--x);bottom:34.2%;width:4.7%;height:39.7%;transform:translateX(-50%)}
-.rod-add{inset:0 0 auto;height:calc(100% - var(--stack,0%))}
+.rod-add{left:0;top:104%;width:100%;height:14%}
 .bead{position:absolute;left:50%;bottom:var(--y);width:67%;height:10.3%;transform:translateX(-50%);border-radius:48%;border:0;padding:0;
  background:radial-gradient(ellipse at 34% 25%,var(--light),var(--color) 39%,var(--dark) 88%);
  box-shadow:inset 0 -.16cqw .22cqw #0005,0 .11cqw .14cqw #0005}
@@ -98,7 +98,6 @@ function redraw() {
     const label = places[index].name + ': ' + count;
     rod.setAttribute('role', building ? 'group' : 'img');
     rod.setAttribute('aria-label', label);
-    rod.style.setProperty('--stack', (count * 9.5) + '%');
     const focused = document.activeElement?.dataset.action;
     const hadFocus = rod.contains(document.activeElement);
     rod.replaceChildren();
@@ -112,19 +111,20 @@ function redraw() {
       rod.append(add);
     }
     for (let i=0;i<count;i++) {
-      const removable = building && i === count - 1;
+      const removable = building;
       const bead = document.createElement(removable ? 'button' : 'span');
       bead.className = 'bead';
       bead.style.setProperty('--y', (i * 9.5) + '%');
       if (removable) {
         bead.type = 'button';
         bead.dataset.action = 'remove';
+        bead.tabIndex = i === count - 1 ? 0 : -1;
         bead.setAttribute('aria-label', 'Scoate o bilă de la ' + places[index].name);
         bead.onclick = () => change(index, -1);
       }
       rod.append(bead);
     }
-    if (hadFocus) (rod.querySelector('[data-action="' + focused + '"]') ?? rod.querySelector('button'))?.focus({preventScroll:true});
+    if (hadFocus) (rod.querySelector('[data-action="' + focused + '"]:not([tabindex="-1"])') ?? rod.querySelector('button:not([tabindex="-1"])'))?.focus({preventScroll:true});
   });
 }
 function clearFeedback() {
