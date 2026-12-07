@@ -22,10 +22,17 @@ button{color:#412510;background:#f1ce7f;font-weight:700;cursor:pointer}
 output{font-weight:800;color:#196342}
 output[data-wrong]{color:#a62320}
 nav{display:flex;justify-content:space-between;margin-top:12px}
-.art-tab{display:none}
-:focus-visible{outline:3px solid #614099;outline-offset:2px}
+.art-tab{display:inline-block;margin:4px;padding:5px;color:#452817}
+.art-tab[aria-current="page"]{font-weight:bold}
+#target{display:block;font-size:1.55rem;font-weight:bold}
+[hidden]{display:none!important}
+.build .group{height:auto;grid-template-rows:repeat(3,44px)}
+.build .slot{min-width:0;padding:2px;background:#fff3dc;border:1px solid #aa8557}
+.build .slot img{display:block;width:100%;height:100%;max-height:40px;opacity:.22}
+.build .slot[aria-pressed="true"] img{opacity:1}
+.build .slot[aria-pressed="true"]{border-color:#503117}
 @media (orientation:landscape) {
-  main{position:relative;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;padding:0;
+  main{position:relative;width:min(100vw,177.777vh);width:min(100vw,177.777dvh);aspect-ratio:16/9;container-type:inline-size;padding:0;
     background:url("../tabla-formare-scrie-numarul.webp?v=841a9d31") center/100% 100% no-repeat}
   h1,.legend,form label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .pieces{position:absolute;inset:0;display:block;background:none;border:0;padding:0;pointer-events:none;isolation:isolate}
@@ -49,6 +56,21 @@ nav{display:flex;justify-content:space-between;margin-top:12px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   body > .amfs-home{display:none}
 }
+@media (orientation:landscape) {
+  main.build{background-image:url("./tabla-formare-clasa-a-iii-a-formeaza.webp?v=f7518e7c")}
+  main .build-tab{left:25.85%;width:20.8%}
+  main.build #target{position:absolute;margin:0;inset:34.2% auto auto 6.6%;width:19.3%;height:12.3%;display:grid;place-items:center;font-size:clamp(18px,4cqw,65px)}
+  main.build output{left:27%;top:34.5%;width:6.7%;height:11.5%}
+  main.build button[type="submit"]{inset:36.7% auto auto 35.2%;width:10%;height:8.5%}
+  main.build #next{inset:36.7% auto auto 45.5%;width:16.4%;height:8.5%}
+  main.build .slot{min-height:0;
+left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--width);
+    border:0;background:transparent;pointer-events:auto;z-index:var(--depth)}
+  main.build .slot img{position:static;width:100%;height:100%;max-height:none;max-width:none;object-fit:fill;opacity:0;pointer-events:none}
+  main.build .group[data-place="3"] .slot::after{content:'';position:absolute;inset:-10px 0}
+  main.build .slot[aria-pressed="true"] img{opacity:1}
+}
+:focus-visible{outline:3px solid #614099;outline-offset:2px}
 @media (orientation:portrait) {
   .group img:not([data-active]){display:none}
 }
@@ -57,7 +79,9 @@ nav{display:flex;justify-content:space-between;margin-top:12px}
 <body>
 <main>
 <h1>Scrie ce număr s-a format</h1>
-<a class="art-tab" href="./" aria-current="page">Scrie numărul</a>
+<a class="art-tab" href="./">Scrie numărul</a>
+<a class="art-tab build-tab" href="?mod=formeaza">Formează</a>
+<p id="target" hidden></p>
 <div class="legend" aria-hidden="true"><span>🟨 1 000</span><span>🟩 100</span><span>🟥 10</span><span>🟦 1</span></div>
 <div class="pieces" id="pieces"></div>
 <form id="exercise" novalidate>
@@ -75,6 +99,16 @@ nav{display:flex;justify-content:space-between;margin-top:12px}
 </main>
 <script>
 const sprites = ["data:image/webp;base64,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", "data:image/webp;base64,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", "data:image/webp;base64,UklGRmQCAABXRUJQVlA4WAoAAAAQAAAADgAAXwAAQUxQSHEAAAABcBtJsqu8hxaW1pYGE+vj60wISxMF3g+FICjuc+8PmgQwImICbNwUh6Kscp1Ozlhb83wUIGA7WibWiAJOVR0cuTg+6lVcwPc3/gbffgiciEj4zl04AqiqhqiwTkwms/GZEBTfq1ljjGm2etkT3aKJWwBWUDggzAEAANAHAJ0BKg8AYAA+VSiQRaOioZVcBAA4BUSgCdMxLIBgZ2rAuTZNLPmm451QIEAK3C69i0tZTSObsqZSXEhUnQVAaIWXFVL4AP7wc5uZnx1i93k6347QORpfaxLw8L86fvdCeBTeNkqdpO8I+dC2SfABf1NDIKBwJpctf3s8at//H278XhxI+wu/+2TfLOJd/s9n7zujsIf/AzP/VwZKQW29GBaulqypQpD7lFGdHxlpCQZrou6ywpmylUcqHLUV/5/DXF/Ov20lRFYFdjdV+g0wWI9d83D3TFbnr/tDuKZ/rAADWFbhCNYH2Zj/4IX7/8G/7fh2EpR1bryW1l2IZONj/2HBX2CJbkwlhuEbN8Es713K2493rKsPkBPh1zDo1KMPLK3jrKcZ14ch3AV/A5ZH3D2uzgJLbs9EYq6IYmouEc3rEwQdfBc6UJCtszF0+oaYihJ6xCFlCuLTazyL1KgD6hn1kwBGd3FmvJreGOjNH53ersYmNLHBoKYzj6YB22g//sBtYHUV9OuAodux50VL1TwJp493cSBTJzzQWT3UUvrt8C18HcgHy2jLH/UP/EF+C7P5EYWGbPQX0E3tt+D5vPlFHlfrfng1gAA=", "data:image/webp;base64,UklGRlABAABXRUJQVlA4WAoAAAAQAAAAEwAAFQAAQUxQSCIAAAABDzD/ERHCSCQpj3pJIcIThRgozpMgov/R1hBLHsm3B6kEVlA4IAgBAACQBwCdASoUABYAPlUkj0UjoiEUBVQ4BUS2AE6ZapgbwD8XOQM1w8OcMB9gAsBgy4+R2m3RGJ6fwDOxQCM4uFFeQkIx+gAA/tc0Fes0r2z1WVctObrYJRJCqsy82JUZjCOEtf+IUzmlfBpAqpn/x1rm6KD5BziuJXNVf/O+VKulCu5chjUxkKOuH/Ln9nPxD6cKxWjAZbniXPM1F731E93k7/AtmN8SqVA18axBzOfnjGgW1vHCChyRQo3TdRqlV7JCi6R+n4O3SG0ULjerNxbyxQ6b7VvtOKKjQvzoyzNbv1cC1DhPhxlpDaqnwOIUeYrKBtQKenqLxvxQ2g2NEASEBvx70A6dAAA="];
+const building = new URLSearchParams(location.search).get('mod') === 'formeaza';
+document.querySelector(building ? '.build-tab' : '.art-tab').setAttribute('aria-current','page');
+const target = document.getElementById('target');
+if (building) {
+  document.querySelector('main').classList.add('build');
+  document.querySelector('h1').textContent = 'Formează numărul';
+  document.querySelector('label[for="answer"]').hidden = true;
+  document.getElementById('answer').hidden = true;
+  target.hidden = false;
+}
 const places = ['mii', 'sute', 'zeci', 'unități'];
 // Coordinates are percentages of the artwork, measured to each piece's left edge and base.
 const layouts = [
@@ -82,6 +116,15 @@ const layouts = [
   {height:13, slots:Array.from({length:9},(_,i) => [52.7+i*1.67,64,2+i])},
   {height:12, slots:[[74,64,2],[76.1,64,2],[78.2,64,2],[80.3,64,2],[82.4,64,2],[74.9,61.1,1],[77,61.1,1],[79.1,61.1,1],[81.2,61.1,1]]},
   {height:2.4, slots:Array.from({length:9},(_,i) => [86.4+(i%3)*1.75,63.4-Math.floor(i/3)*2.65,2])}
+];
+const buildLayouts = [
+  {height:13.9, width:8.5, slots:[
+    ...[8,15.65,23.3,30.95,38.6].map(left => [left,76.65,2]),
+    ...[9.7,17,24.3,31.55,38.9].map(left => [left,71.2,1])
+  ]},
+  {height:13.9, width:2.8, slots:Array.from({length:9},(_,i) => [47.1+i*2.48,76.55,10-i])},
+  {height:10.55, width:1.04, slots:Array.from({length:9},(_,i) => [70.55+i*1.185,76.4,2])},
+  {height:1.9, width:.98, slots:Array.from({length:9},(_,i) => [82.35+i*1.04,76,2])}
 ];
 const pieces = document.getElementById('pieces');
 const answer = document.getElementById('answer');
@@ -91,8 +134,9 @@ const groups = places.map((place, index) => {
   const group = document.createElement('div');
   group.className = 'group';
   group.dataset.place = index;
-  group.setAttribute('role','img');
-  const layout = layouts[index];
+  group.setAttribute('role', building ? 'group' : 'img');
+  if (building) group.setAttribute('aria-label',place);
+  const layout = (building ? buildLayouts : layouts)[index];
   for (const [left, base, depth] of layout.slots) {
     const piece = new Image();
     piece.src = sprites[index];
@@ -101,7 +145,27 @@ const groups = places.map((place, index) => {
     piece.style.setProperty('--base', base + '%');
     piece.style.setProperty('--size', layout.height + '%');
     piece.style.setProperty('--depth', depth);
-    group.append(piece);
+    if (!building) {
+      group.append(piece);
+      continue;
+    }
+    const slot = document.createElement('button');
+    slot.type = 'button';
+    slot.className = 'slot';
+    slot.setAttribute('aria-label', ['Mie','Sută','Zece','Unitate'][index] + ' ' + (group.children.length + 1));
+    slot.setAttribute('aria-pressed','false');
+    slot.style.setProperty('--x', left + '%');
+    slot.style.setProperty('--base', base + '%');
+    slot.style.setProperty('--size', layout.height + '%');
+    slot.style.setProperty('--width', layout.width + '%');
+    slot.style.setProperty('--depth', depth);
+    slot.append(piece);
+    slot.addEventListener('click', () => {
+      slot.setAttribute('aria-pressed',String(slot.getAttribute('aria-pressed') !== 'true'));
+      result.value = '';
+      feedback.textContent = '';
+    });
+    group.append(slot);
   }
   pieces.append(group);
   return group;
@@ -114,7 +178,12 @@ function nextNumber() {
     candidate = 1000 + Math.floor(Math.random() * 9000);
   } while (candidate === number || (!String(candidate).includes('0') && Math.random() < .5));
   number = candidate;
-  String(number).split('').forEach((digit,index) => {
+  if (building) {
+    target.textContent = number;
+    for (const group of groups) {
+      for (const slot of group.children) slot.setAttribute('aria-pressed','false');
+    }
+  } else String(number).padStart(4,'0').split('').forEach((digit,index) => {
     const group = groups[index];
     group.setAttribute('aria-label', digit + ' ' + places[index]);
     Array.from(group.children).forEach((piece, slot) => {
@@ -129,6 +198,14 @@ function nextNumber() {
 
 document.getElementById('exercise').addEventListener('submit', event => {
   event.preventDefault();
+  if (building) {
+    const [thousands, hundreds, tens, units] = groups.map(group => group.querySelectorAll('[aria-pressed="true"]').length);
+    const correct = thousands * 1000 + hundreds * 100 + tens * 10 + units === number;
+    result.value = correct ? '✓' : '×';
+    result.toggleAttribute('data-wrong', !correct);
+    feedback.textContent = correct ? 'Corect!' : 'Mai încearcă!';
+    return;
+  }
   const digits = answer.value.replace(/\s/g,'');
   const correct = /^\d+$/.test(digits) && Number(digits) === number;
   result.value = correct ? '✓' : digits ? '×' : '';
