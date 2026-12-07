@@ -74,6 +74,12 @@ left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--wid
 @media (orientation:portrait) {
   .group img:not([data-active]){display:none}
 }
+@media (orientation:landscape) {
+  main.build #teaching-mode{
+    left:27%;top:34.5%;width:6.7%;height:11.5%;z-index:1;cursor:pointer
+  }
+  main.build output{pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -81,13 +87,14 @@ left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--wid
 <h1>Scrie ce număr s-a format</h1>
 <a class="art-tab" href="./">Scrie numărul</a>
 <a class="art-tab build-tab" href="?mod=formeaza">Formează</a>
-<p id="target" hidden></p>
+<p id="target" aria-live="polite" hidden></p>
 <div class="legend" aria-hidden="true"><span>🟨 1 000</span><span>🟩 100</span><span>🟥 10</span><span>🟦 1</span></div>
 <div class="pieces" id="pieces"></div>
 <form id="exercise" novalidate>
   <label for="answer">Numărul format</label>
   <input id="answer" inputmode="numeric" autocomplete="off" maxlength="6" type="text">
   <output id="result" for="answer" aria-hidden="true"></output>
+  <button type="button" id="teaching-mode" aria-pressed="false" title="Mod predare" hidden>Mod predare</button>
   <span id="feedback" class="sr" role="status"></span>
   <button type="submit">Verifică!</button>
   <button type="button" id="next">Următorul exercițiu</button>
@@ -129,6 +136,9 @@ const buildLayouts = [
 const pieces = document.getElementById('pieces');
 const answer = document.getElementById('answer');
 const result = document.getElementById('result');
+const teachingButton = document.getElementById('teaching-mode');
+let teaching = false;
+teachingButton.hidden = !building;
 const feedback = document.getElementById('feedback');
 const groups = places.map((place, index) => {
   const group = document.createElement('div');
@@ -162,8 +172,11 @@ const groups = places.map((place, index) => {
     slot.append(piece);
     slot.addEventListener('click', () => {
       slot.setAttribute('aria-pressed',String(slot.getAttribute('aria-pressed') !== 'true'));
-      result.value = '';
-      feedback.textContent = '';
+      if (teaching) {
+        showSelectedValue();
+      } else {
+        clearFeedback();
+      }
     });
     group.append(slot);
   }
@@ -172,7 +185,51 @@ const groups = places.map((place, index) => {
 });
 let number;
 
+function selectedValue() {
+  return groups.reduce((total, group) =>
+    total * 10 + group.querySelectorAll('[aria-pressed="true"]').length, 0);
+}
+
+function showSelectedValue() {
+  const value = selectedValue();
+  target.textContent = value === 0 ? '' : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+}
+
+function clearFeedback() {
+  result.value = '';
+  result.removeAttribute('data-wrong');
+  feedback.textContent = '';
+}
+
+function setTeaching(active) {
+  teaching = active;
+  teachingButton.setAttribute('aria-pressed', String(active));
+  clearFeedback();
+  if (active) {
+    result.value = '✓';
+    showSelectedValue();
+  } else {
+    target.textContent = number;
+  }
+}
+
+function clearSelection() {
+  for (const group of groups) {
+    for (const slot of group.children) slot.setAttribute('aria-pressed','false');
+  }
+}
+
+teachingButton.addEventListener('click', () => setTeaching(!teaching));
+window.addEventListener('pageshow', event => {
+  if (event.persisted && teaching) setTeaching(false);
+});
+
 function nextNumber() {
+  if (teaching) {
+    clearSelection();
+    showSelectedValue();
+    return;
+  }
   let candidate;
   do {
     candidate = 1000 + Math.floor(Math.random() * 9000);
@@ -180,9 +237,7 @@ function nextNumber() {
   number = candidate;
   if (building) {
     target.textContent = number;
-    for (const group of groups) {
-      for (const slot of group.children) slot.setAttribute('aria-pressed','false');
-    }
+    clearSelection();
   } else String(number).padStart(4,'0').split('').forEach((digit,index) => {
     const group = groups[index];
     group.setAttribute('aria-label', digit + ' ' + places[index]);
@@ -191,16 +246,14 @@ function nextNumber() {
     });
   });
   answer.value = '';
-  result.value = '';
-  result.removeAttribute('data-wrong');
-  feedback.textContent = '';
+  clearFeedback();
 }
 
 document.getElementById('exercise').addEventListener('submit', event => {
   event.preventDefault();
   if (building) {
-    const [thousands, hundreds, tens, units] = groups.map(group => group.querySelectorAll('[aria-pressed="true"]').length);
-    const correct = thousands * 1000 + hundreds * 100 + tens * 10 + units === number;
+    if (teaching) return;
+    const correct = selectedValue() === number;
     result.value = correct ? '✓' : '×';
     result.toggleAttribute('data-wrong', !correct);
     feedback.textContent = correct ? 'Corect!' : 'Mai încearcă!';
