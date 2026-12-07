@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reprezentare · Clasa a II-a · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6ead6;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.58vh);width:min(100vw,177.58dvh);aspect-ratio:1671/941;container-type:inline-size;background:url("../tabla-reprezentare-clasa-a-ii-a-scrie-numarul.webp?v=859d6c18") center/100% 100%}
+button,a,input{font:inherit}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #16663e;outline-offset:1px}
+[hidden]{display:none!important}
+.hit{position:absolute;background:transparent;border:0;border-radius:6px;cursor:pointer;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.read{inset:6.4% auto auto 4.2%;width:21.2%;height:10.3%}
+.build{inset:5.7% auto auto 25.9%;width:20.8%;height:11.5%}
+main[data-build]{background-image:url("../tabla-reprezentare-clasa-a-ii-a-reprezinta.webp?v=6483582e")}
+.back{inset:86.3% auto auto 3.6%;width:5.7%;height:8%}
+.home{inset:80% 3.5% auto auto;width:12%;height:14.5%}
+.check{inset:85.7% auto auto 56.4%;width:10%;height:8.5%}
+.next{inset:85.7% auto auto 67%;width:16.5%;height:8.5%}
+#status{inset:73% auto auto 73.4%;width:7%;height:12%;font-size:clamp(16px,4cqw,65px);font-weight:800;color:#16663e}
+#status[data-wrong]{color:#a22620}
+#status[data-idle]{color:#52645b}
+#status[aria-pressed="true"]{background:#16663e18}
+#hint{position:absolute;left:81%;right:4%;top:74%;font-size:clamp(9px,1.8cqw,28px);font-weight:750;color:#16663e}
+.rod{position:absolute;left:var(--x);bottom:34.2%;width:4.7%;height:39.7%;transform:translateX(-50%)}
+.rod-add{left:0;top:104%;width:100%;height:14%}
+.bead{position:absolute;left:50%;bottom:var(--y);width:67%;height:10.3%;transform:translateX(-50%);border-radius:48%;border:0;padding:0;
+ background:radial-gradient(ellipse at 34% 25%,var(--light),var(--color) 39%,var(--dark) 88%);
+ box-shadow:inset 0 -.16cqw .22cqw #0005,0 .11cqw .14cqw #0005}
+button.bead{cursor:pointer}
+#answer-cells input{width:88%;height:100%;min-width:0;padding:0;border:0;border-radius:.5cqw;background:transparent;color:inherit;text-align:center;font:inherit;caret-color:#452817}
+#answer-cells input::placeholder{color:#16663e;opacity:1}
+body > .amfs-home,body > .amfs-back{display:none!important}
+#target,#answer-cells{position:absolute;left:45.93%;top:73.5%;width:28.27%;height:11%;display:grid;grid-template-columns:repeat(4,1fr);place-items:center;margin:0;font-size:clamp(13px,3.8cqw,62px);font-weight:750}
+main[data-build] #target{left:43.9%;top:72.6%;width:33.24%;height:11.9%}
+main[data-build] .rod{bottom:40.6%;height:42%}
+.rod{bottom:37.7%;height:41.7%;width:5.7%}
+main[data-build] .rod{bottom:40.6%}
+.rod-add{top:103%;height:25%}
+.read{inset:5.3% auto auto 3.8%;width:21.7%;height:15.5%}
+.build{inset:6.1% auto auto 25.6%;width:21.5%;height:14.5%}
+.back{inset:86.4% auto auto 3.4%;width:6.1%;height:8%}
+.home{inset:80% 3.4% auto auto;width:12%;height:14.5%}
+.check{inset:86% auto auto 56.4%;width:10%;height:7.8%}
+.next{inset:86% auto auto 67%;width:16.5%;height:7.8%}
+#status{inset:73.5% auto auto 74.6%;width:5.7%;height:11.2%}
+main[data-build] #status{inset:72.7% auto auto 77.3%;width:6.1%;height:11.6%}
+#hint{top:64%;left:77%;right:5%}
+</style>
+</head>
+<body>
+<main aria-label="Reprezentare · Clasa a II-a">
+<a class="hit read" href="./" aria-label="Scrie numărul"></a>
+<a class="hit build" href="?mod=reprezinta" aria-label="Reprezintă"></a>
+<div id="abacus" aria-label="Numărătoare"></div>
+<form novalidate>
+  <div id="answer-cells" role="group" aria-label="Scrie numărul reprezentat la numărătoare">
+    <input aria-label="Mii" inputmode="numeric" autocomplete="off" maxlength="1">
+    <input aria-label="Sute" inputmode="numeric" autocomplete="off" maxlength="1">
+    <input aria-label="Zeci" inputmode="numeric" autocomplete="off" maxlength="1">
+    <input aria-label="Unități" inputmode="numeric" autocomplete="off" maxlength="1">
+  </div>
+  <span id="build-caption" class="sr" hidden>Reprezintă la numărătoare numărul afișat!</span>
+  <p id="target" aria-live="polite" hidden></p>
+  <button type="button" class="hit" id="status" aria-label="Mod predare" aria-pressed="false"></button>
+  <span id="hint" role="status"></span>
+  <span id="announcement" class="sr" role="status"></span>
+  <button class="hit check" aria-label="Verifică"></button>
+  <button type="button" class="hit next" aria-label="Următorul exercițiu"></button>
+</form>
+<a id="back" class="hit back" data-amfs-back href="../" aria-label="Înapoi la dulap"></a>
+<a class="hit home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const building = new URLSearchParams(location.search).get('mod') === 'reprezinta';
+const main = document.querySelector('main');
+const target = document.getElementById('target');
+const answerCells = document.getElementById('answer-cells');
+const fields = Array.from(answerCells.querySelectorAll('input'));
+const status = document.getElementById('status');
+const hint = document.getElementById('hint');
+const announcement = document.getElementById('announcement');
+main.toggleAttribute('data-build', building);
+main.querySelector(building ? '.build' : '.read').setAttribute('aria-current','page');
+answerCells.hidden = building;
+target.hidden = !building;
+const statusLabel = building ? 'Afișează automat numărul reprezentat' : 'Arată numărul de pe numărătoare';
+status.setAttribute('aria-label', statusLabel);
+status.title = statusLabel;
+document.getElementById('build-caption').hidden = !building;
+const places = [
+  {name:'mii', x:50.53, buildX:48.4, colors:['#fff285','#efb718','#8f5705']},
+  {name:'sute', x:56.8, buildX:56.4, colors:['#89d243','#258527','#0b3715']},
+  {name:'zeci', x:63.2, buildX:64.4, colors:['#ff7762','#d52315','#6e100b']},
+  {name:'unități', x:69.47, buildX:72.27, colors:['#719dff','#124cd4','#061d67']}
+];
+const abacus = document.getElementById('abacus');
+const rods = places.map(({x, buildX, colors}) => {
+  const rod = document.createElement('div');
+  rod.className = 'rod';
+  rod.style.setProperty('--x', (building ? buildX : x) + '%');
+  ['--light','--color','--dark'].forEach((key,i) => rod.style.setProperty(key,colors[i]));
+  abacus.append(rod);
+  return rod;
+});
+let digits = [0,0,0,0];
+let number;
+let teaching = false;
+
+function redraw() {
+  rods.forEach((rod,index) => {
+    const count = digits[index];
+    const label = places[index].name + ': ' + count;
+    rod.setAttribute('role', building ? 'group' : 'img');
+    rod.setAttribute('aria-label', label);
+    const focused = document.activeElement?.dataset.action;
+    const hadFocus = rod.contains(document.activeElement);
+    rod.replaceChildren();
+    if (building && count < 9) {
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'hit rod-add';
+      add.dataset.action = 'add';
+      add.setAttribute('aria-label', 'Adaugă o bilă la ' + places[index].name);
+      add.onclick = () => change(index, 1);
+      rod.append(add);
+    }
+    for (let i=0;i<count;i++) {
+      const removable = building;
+      const bead = document.createElement(removable ? 'button' : 'span');
+      bead.className = 'bead';
+      bead.style.setProperty('--y', (i * 9.5) + '%');
+      if (removable) {
+        bead.type = 'button';
+        bead.dataset.action = 'remove';
+        bead.tabIndex = i === count - 1 ? 0 : -1;
+        bead.setAttribute('aria-label', 'Scoate o bilă de la ' + places[index].name);
+        bead.onclick = () => change(index, -1);
+      }
+      rod.append(bead);
+    }
+    if (hadFocus) (rod.querySelector('[data-action="' + focused + '"]:not([tabindex="-1"])') ?? rod.querySelector('button:not([tabindex="-1"])'))?.focus({preventScroll:true});
+  });
+}
+function clearFeedback() {
+  status.textContent = '✓';
+  status.toggleAttribute('data-idle', !teaching);
+  status.removeAttribute('data-wrong');
+  hint.textContent = '';
+  announcement.textContent = '';
+}
+function showDigits(container, value) {
+  container.replaceChildren(...Array.from(value.padStart(4,' '), digit => {
+    const cell = document.createElement('span');
+    cell.textContent = digit;
+    return cell;
+  }));
+}
+function representedNumber() {
+  return Number(digits.join(''));
+}
+function refreshHint() {
+  if (building) {
+    const value = String(teaching ? representedNumber() : number);
+    showDigits(target, value);
+    return;
+  }
+  const hasAnswer = fields.some(field => field.value);
+  const solution = teaching && !hasAnswer ? String(number).padStart(4,' ') : '';
+  fields.forEach((field,index) => { field.placeholder = solution[index]?.trim() ?? ''; });
+  hint.textContent = teaching && hasAnswer ? 'Corect este: ' + number : '';
+}
+function change(index, step) {
+  digits[index] += step;
+  clearFeedback();
+  redraw();
+  refreshHint();
+}
+function next() {
+  if (building && teaching) {
+    digits = [0,0,0,0];
+    clearFeedback();
+    redraw();
+    refreshHint();
+    return;
+  }
+  let candidate;
+  do candidate = Math.floor(Math.random() * 1001); while (candidate === number);
+  number = candidate;
+  digits = building ? [0,0,0,0] : Array.from(String(number).padStart(4,'0'), Number);
+  fields.forEach(field => { field.value = ''; });
+  clearFeedback();
+  redraw();
+  refreshHint();
+}
+status.onclick = () => {
+  teaching = !teaching;
+  status.setAttribute('aria-pressed',String(teaching));
+  clearFeedback();
+  refreshHint();
+  if (teaching && !building && fields.every(field => !field.value)) announcement.textContent = 'Corect este: ' + number;
+};
+fields.forEach((field,index) => {
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('input', () => {
+    field.value = field.value.replace(/\D/g, '').slice(0,1);
+    clearFeedback();
+    refreshHint();
+    if (field.value && index < fields.length - 1) fields[index + 1].focus();
+  });
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Backspace' && !field.value && index > 0) {
+      event.preventDefault();
+      fields[index - 1].focus();
+    }
+  });
+});
+main.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  if (teaching) return;
+  const entered = fields.map(field => field.value);
+  if (!building && entered.every(value => !value)) {
+    announcement.textContent = 'Scrie numărul.';
+    return;
+  }
+  const complete = /^\d+$/.test(entered.map(value => value || ' ').join('').trimStart());
+  const correct = building ? representedNumber() === number
+    : complete && Number(entered.join('')) === number;
+  status.textContent = correct ? '✓' : '×';
+  status.removeAttribute('data-idle');
+  status.toggleAttribute('data-wrong', !correct);
+  announcement.textContent = correct ? 'Corect!' : 'Mai încearcă!';
+};
+main.querySelector('.next').onclick = next;
+next();
+</script>
+</body>
+</html>
