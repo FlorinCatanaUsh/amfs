@@ -80,6 +80,18 @@ left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--wid
   }
   main.build output{pointer-events:none}
 }
+#answer.show-solution::placeholder{color:#196342;opacity:1}
+#solution-hint{color:#196342;font-weight:700}
+@media (orientation:landscape) {
+  main:not(.build) #teaching-mode{
+    left:73.3%;top:73.4%;width:6.9%;height:11.2%;z-index:1;cursor:pointer
+  }
+  main:not(.build) #solution-hint{
+    position:absolute;left:53.8%;bottom:26.5%;margin:0;padding:.18em .45em;
+    border-radius:.35em;background:#fff9ed;font-size:clamp(12px,2.1cqw,35px)
+  }
+  main output{pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -93,6 +105,7 @@ left:var(--x);bottom:calc(100% - var(--base));height:var(--size);width:var(--wid
 <form id="exercise" novalidate>
   <label for="answer">Numărul format</label>
   <input id="answer" inputmode="numeric" autocomplete="off" maxlength="6" type="text">
+  <span id="solution-hint" role="status" hidden></span>
   <output id="result" for="answer" aria-hidden="true"></output>
   <button type="button" id="teaching-mode" aria-pressed="false" title="Mod predare" hidden>Mod predare</button>
   <span id="feedback" class="sr" role="status"></span>
@@ -138,7 +151,12 @@ const answer = document.getElementById('answer');
 const result = document.getElementById('result');
 const teachingButton = document.getElementById('teaching-mode');
 let teaching = false;
-teachingButton.hidden = !building;
+const solutionHint = document.getElementById('solution-hint');
+teachingButton.hidden = false;
+if (!building) {
+  teachingButton.textContent = 'Arată numărul format';
+  teachingButton.title = teachingButton.textContent;
+}
 const feedback = document.getElementById('feedback');
 const groups = places.map((place, index) => {
   const group = document.createElement('div');
@@ -192,7 +210,21 @@ function selectedValue() {
 
 function showSelectedValue() {
   const value = selectedValue();
-  target.textContent = value === 0 ? '' : String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  target.textContent = value === 0 ? '' : formatValue(value);
+}
+
+function formatValue(value) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+}
+
+function showWritingSolution() {
+  const hasAnswer = answer.value !== '';
+  const value = formatValue(number);
+  answer.classList.toggle('show-solution', teaching && !hasAnswer);
+  answer.placeholder = teaching && !hasAnswer ? value : '';
+  solutionHint.hidden = !teaching || !hasAnswer;
+  solutionHint.textContent = solutionHint.hidden ? '' : 'Valoare: ' + value;
+  feedback.textContent = teaching && !hasAnswer ? 'Numărul format este ' + value : '';
 }
 
 function clearFeedback() {
@@ -205,8 +237,10 @@ function setTeaching(active) {
   teaching = active;
   teachingButton.setAttribute('aria-pressed', String(active));
   clearFeedback();
-  if (active) {
-    result.value = '✓';
+  if (active) result.value = '✓';
+  if (!building) {
+    showWritingSolution();
+  } else if (active) {
     showSelectedValue();
   } else {
     target.textContent = number;
@@ -220,12 +254,15 @@ function clearSelection() {
 }
 
 teachingButton.addEventListener('click', () => setTeaching(!teaching));
+if (!building) answer.addEventListener('input', () => {
+  if (teaching) showWritingSolution();
+});
 window.addEventListener('pageshow', event => {
   if (event.persisted && teaching) setTeaching(false);
 });
 
 function nextNumber() {
-  if (teaching) {
+  if (building && teaching) {
     clearSelection();
     showSelectedValue();
     return;
@@ -247,12 +284,16 @@ function nextNumber() {
   });
   answer.value = '';
   clearFeedback();
+  if (teaching) {
+    result.value = '✓';
+    showWritingSolution();
+  }
 }
 
 document.getElementById('exercise').addEventListener('submit', event => {
   event.preventDefault();
+  if (teaching) return;
   if (building) {
-    if (teaching) return;
     const correct = selectedValue() === number;
     result.value = correct ? '✓' : '×';
     result.toggleAttribute('data-wrong', !correct);
