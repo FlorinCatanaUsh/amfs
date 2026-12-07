@@ -75,10 +75,9 @@ main.toggleAttribute('data-build', building);
 main.querySelector(building ? '.build' : '.read').setAttribute('aria-current','page');
 answerCells.hidden = building;
 target.hidden = !building;
-if (building) {
-  status.setAttribute('aria-label', 'Afișează automat numărul reprezentat');
-  status.title = 'Afișează automat numărul reprezentat';
-}
+const statusLabel = building ? 'Afișează automat numărul reprezentat' : 'Arată numărul de pe numărătoare';
+status.setAttribute('aria-label', statusLabel);
+status.title = statusLabel;
 document.getElementById('build-caption').hidden = !building;
 const places = [
   {name:'sute', x:57.76, colors:['#89d243','#258527','#0b3715']},
@@ -134,8 +133,8 @@ function redraw() {
   });
 }
 function clearFeedback() {
-  status.textContent = teaching || building ? '✓' : '';
-  status.toggleAttribute('data-idle', building && !teaching);
+  status.textContent = '✓';
+  status.toggleAttribute('data-idle', !teaching);
   status.removeAttribute('data-wrong');
   hint.textContent = '';
   announcement.textContent = '';
