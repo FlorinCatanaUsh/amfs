@@ -30,11 +30,13 @@ main[data-build] .build{box-shadow:inset 0 0 0 .25cqw #764b29}
  background:radial-gradient(ellipse at 34% 25%,var(--light),var(--color) 39%,var(--dark) 88%);
  box-shadow:inset 0 -.16cqw .22cqw #0005,0 .11cqw .14cqw #0005}
 button.bead{cursor:pointer}
-#answer{position:absolute;left:54.9%;top:74.5%;width:15.5%;height:9.5%;border:0;background:transparent;text-align:center;padding:0;color:#452817;font-weight:750;font-size:clamp(13px,3.8cqw,62px)}
-#answer::placeholder{color:#16663e;opacity:1}
+#answer{position:absolute;left:55.28%;top:74.5%;width:14.85%;height:9.5%;border:0;background:transparent;color:transparent;caret-color:transparent;padding:0;cursor:text}
+#answer-cells{pointer-events:none}
+#answer-cells[data-hint]{color:#16663e}
+body > .amfs-home,body > .amfs-back{display:none!important}
 #build-caption{position:absolute;left:7.7%;top:72.4%;width:43.1%;height:12.3%;display:grid;place-items:center;
  background:#fff0d6;border:.32cqw solid #bb8b37;border-radius:1cqw;text-align:center;font:bold clamp(11px,3cqw,48px) Georgia,serif}
-#target{position:absolute;left:55.3%;top:74.5%;width:14.6%;height:9.5%;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;margin:0;font-size:clamp(13px,3.8cqw,62px);font-weight:750}
+#target,#answer-cells{position:absolute;left:55.28%;top:74.5%;width:14.85%;height:9.5%;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;margin:0;font-size:clamp(13px,3.8cqw,62px);font-weight:750}
 </style>
 </head>
 <body>
@@ -45,6 +47,7 @@ button.bead{cursor:pointer}
 <form novalidate>
   <label for="answer" class="sr">Scrie numărul reprezentat la numărătoare</label>
   <input id="answer" inputmode="numeric" autocomplete="off" maxlength="3">
+  <div id="answer-cells" aria-hidden="true"></div>
   <span id="build-caption" hidden>Reprezintă numărul:</span>
   <p id="target" aria-live="polite" hidden></p>
   <button type="button" class="hit" id="status" aria-label="Mod predare" aria-pressed="false"></button>
@@ -53,7 +56,7 @@ button.bead{cursor:pointer}
   <button class="hit check" aria-label="Verifică"></button>
   <button type="button" class="hit next" aria-label="Următorul exercițiu"></button>
 </form>
-<a class="hit back" href="../" aria-label="Înapoi la dulap"></a>
+<a id="back" class="hit back" data-amfs-back href="../" aria-label="Înapoi la dulap"></a>
 <a class="hit home" href="/" aria-label="Prima pagină"></a>
 </main>
 <script>
@@ -61,12 +64,14 @@ const building = new URLSearchParams(location.search).get('mod') === 'reprezinta
 const main = document.querySelector('main');
 const answer = document.getElementById('answer');
 const target = document.getElementById('target');
+const answerCells = document.getElementById('answer-cells');
 const status = document.getElementById('status');
 const hint = document.getElementById('hint');
 const announcement = document.getElementById('announcement');
 main.toggleAttribute('data-build', building);
 main.querySelector(building ? '.build' : '.read').setAttribute('aria-current','page');
 answer.hidden = building;
+answerCells.hidden = building;
 target.hidden = !building;
 document.getElementById('build-caption').hidden = !building;
 const places = [
@@ -128,17 +133,22 @@ function clearFeedback() {
   hint.textContent = '';
   announcement.textContent = '';
 }
+function showDigits(container, value) {
+  container.replaceChildren(...Array.from(value.padStart(3,' '), digit => {
+    const cell = document.createElement('span');
+    cell.textContent = digit;
+    return cell;
+  }));
+}
 function refreshHint() {
   if (building) {
-    const text = teaching ? (digits.some(Boolean) ? String(Number(digits.join(''))).padStart(3,' ') : '') : String(number).padStart(3,' ');
-    target.replaceChildren(...Array.from(text, digit => {
-      const cell = document.createElement('span');
-      cell.textContent = digit;
-      return cell;
-    }));
+    const value = teaching ? (digits.some(Boolean) ? String(Number(digits.join(''))) : '') : String(number);
+    showDigits(target, value);
     return;
   }
-  answer.placeholder = teaching && !answer.value ? String(number) : '';
+  const inCells = teaching && !answer.value;
+  showDigits(answerCells, inCells ? String(number) : answer.value);
+  answerCells.toggleAttribute('data-hint', inCells);
   hint.textContent = teaching && answer.value ? 'Corect este: ' + number : '';
 }
 function change(index, step) {
@@ -164,7 +174,12 @@ status.onclick = () => {
   refreshHint();
   if (teaching && !building && !answer.value) announcement.textContent = 'Corect este: ' + number;
 };
-answer.oninput = () => { clearFeedback(); refreshHint(); };
+answer.oninput = () => {
+  const digitsOnly = answer.value.replace(/\D/g, '');
+  if (answer.value !== digitsOnly) answer.value = digitsOnly;
+  clearFeedback();
+  refreshHint();
+};
 main.querySelector('form').onsubmit = event => {
   event.preventDefault();
   if (teaching) return;
