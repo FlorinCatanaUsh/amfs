@@ -218,7 +218,7 @@ function showWritingSolution() {
   answer.classList.toggle('show-solution', teaching && !hasAnswer);
   answer.placeholder = teaching && !hasAnswer ? value : '';
   solutionHint.hidden = !teaching || !hasAnswer;
-  solutionHint.textContent = solutionHint.hidden ? '' : 'Valoare: ' + value;
+  solutionHint.textContent = solutionHint.hidden ? '' : 'Corect este: ' + value;
   feedback.textContent = teaching && !hasAnswer ? 'Numărul format este ' + value : '';
 }
 
