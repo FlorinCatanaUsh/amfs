@@ -80,6 +80,7 @@ function createExercises() {
 }
 
 const exercises = createExercises();
+const touchInput = window.matchMedia('(pointer: coarse)');
 let queue = [];
 let exercise;
 let fields = [];
@@ -144,7 +145,8 @@ function next() {
   fields = Array.from({length: exercise.length}, (_, index) => {
     const field = document.createElement('input');
     field.type = 'text';
-    field.inputMode = 'numeric';
+    field.readOnly = touchInput.matches;
+    field.inputMode = touchInput.matches ? 'none' : 'numeric';
     field.maxLength = 1;
     field.setAttribute('aria-label', 'Cifra ' + orders[exercise.length - 1 - index]);
     field.addEventListener('focus', () => field.select());
