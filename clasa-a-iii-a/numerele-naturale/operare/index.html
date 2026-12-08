@@ -22,7 +22,8 @@ button,a{touch-action:manipulation}
 #answer{left:45.7%;top:71.1%;width:13.2%;height:9.75%;grid-template-columns:repeat(3,1fr)}
 main[data-length="4"] #answer{left:41.15%;width:17.75%;grid-template-columns:repeat(4,1fr)}
 #digits button,#answer input{min-width:0;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:center;border-radius:.5cqw;font-size:3.4cqw;font-weight:750}
-#digits button{cursor:pointer}
+#digits button{position:relative;cursor:pointer}
+#digits img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #digits button:hover{background:#fff5}
 #answer input::placeholder{color:#16663e;opacity:1}
 #verify{inset:85% auto auto 46.5%;width:9.8%;height:8.3%}
@@ -143,6 +144,11 @@ for (let digit = 0; digit < 10; digit++) {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = digit;
+  button.setAttribute('aria-label', 'Cifra ' + digit);
+  const tile = document.createElement('img');
+  tile.alt = '';
+  tile.addEventListener('load', () => button.replaceChildren(tile), {once: true});
+  tile.src = '/assets/jetoane/' + digit + '.webp';
   button.addEventListener('click', () => {
     const selected = fields.indexOf(lastField);
     const empty = fields.findIndex(field => field.value === '');
