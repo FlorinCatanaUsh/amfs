@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Așază cifrele · Clasa a III-a · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:var(--board) center/100% 100%}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.hit{position:absolute;background:transparent;border:0;border-radius:.5cqw;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#prompt{position:absolute;inset:27% 19% auto 25%;height:21%;display:grid;place-items:center;margin:0;text-align:center;font-size:3.3cqw;line-height:1.15;font-weight:750}
+#digits,#answer{position:absolute;display:grid;align-items:stretch}
+#digits{inset:50.9% 21.3% auto 26.55%;height:9.75%;grid-template-columns:repeat(10,1fr);gap:1%}
+#answer{left:45.7%;top:71.1%;width:13.2%;height:9.75%;grid-template-columns:repeat(3,1fr)}
+main[data-length="4"] #answer{left:41.15%;width:17.75%;grid-template-columns:repeat(4,1fr)}
+#digits button,#answer input{min-width:0;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:center;border-radius:.5cqw;font-size:3.4cqw;font-weight:750}
+#digits button{position:relative;cursor:pointer}
+#digits button:disabled{visibility:hidden}
+#digits img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#digits button:hover{background:#fff5}
+#answer input[data-digit]:not([data-digit=""]){background:var(--tile) center / contain no-repeat;color:transparent;caret-color:#452817}
+#answer input::selection{background:transparent;color:transparent}
+#answer input::placeholder{color:#16663e;opacity:1}
+#verify{inset:85% auto auto 46.5%;width:9.8%;height:8.3%}
+#next{inset:85% auto auto 57%;width:16.5%;height:8.2%}
+#solution{inset:69.7% auto auto 61.6%;width:7%;height:12.3%;font-size:4.2cqw;color:#16663e;font-weight:800}
+#solution[data-wrong]{color:#a22620}
+#back{inset:85% auto auto 1.8%;width:8.9%;height:10.8%}
+#home{inset:80% auto auto 84%;width:12.8%;height:15%}
+#feedback{position:absolute;top:82%;left:39%;right:29%;margin:0;text-align:center;font-weight:750;font-size:1.55cqw;color:#16663e}
+#feedback[data-wrong]{color:#a22620}
+body>.amfs-back,body>.amfs-home{display:none!important}
+#other-tab{inset:2.5% auto auto 13%;width:12%;height:13.6%}
+#other-tab{left:1%;width:12%}
+#three,#four,#yes,#no{font-size:0}
+#three,#four{left:2.5%;width:12.75%;height:9%}
+#three{top:29.1%}
+#four{top:41.1%}
+#yes,#no{top:5.7%;width:6%;height:10.8%}
+#yes{left:59%}
+#no{left:91.2%}
+#prompt{inset:23% 19% auto 20%;height:18%;font-size:2.85cqw}
+#digits{inset:43.45% auto auto 43.1%;height:9.85%;width:18.6%;gap:0;grid-template-columns:repeat(3,23.5%);justify-content:space-between}
+main[data-length="4"] #digits{left:36.1%;width:25.6%;grid-template-columns:repeat(4,17.1%)}
+#answer button{position:relative;min-width:0;padding:0;border:0;background:transparent;font-size:3.4cqw;font-weight:750;cursor:pointer}
+#answer img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#back{left:4%;top:81.8%;height:10.8%}
+</style>
+</head>
+<body>
+<main data-length="3" aria-label="Operare · Clasa a III-a">
+<h1 class="sr">Așază cifrele</h1>
+<a class="hit" id="other-tab" href="../" aria-label="Cel mai mare sau cel mai mic"></a>
+<button class="hit" id="three" type="button">3 jetoane</button>
+<button class="hit" id="four" type="button">4 jetoane</button>
+<button class="hit" id="yes" type="button">DA, schimbă jetoanele</button>
+<button class="hit" id="no" type="button">NU, păstrează jetoanele</button>
+<p id="prompt"></p>
+<div id="digits" aria-label="Jetoane cu cifre"></div>
+<form autocomplete="off" novalidate>
+<div id="answer" role="group" aria-label="Răspunsul tău"></div>
+<button class="hit" id="solution" type="button" aria-label="Arată răspunsul corect" aria-pressed="false"></button>
+<button class="hit" id="verify" type="submit" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p id="feedback" role="status"></p>
+</form>
+<a class="hit" id="back" href="../../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const board = document.querySelector('main');
+const prompt = document.querySelector('#prompt');
+const bank = document.querySelector('#digits');
+const answer = document.querySelector('#answer');
+const status = document.querySelector('#solution');
+const feedback = document.querySelector('#feedback');
+const three = document.querySelector('#three');
+const four = document.querySelector('#four');
+const yes = document.querySelector('#yes');
+const no = document.querySelector('#no');
+const asks = [
+  ['cel mai mic număr', 1, null], ['cel mai mare număr', -1, null],
+  ['cel mai mic număr par', 1, 0], ['cel mai mare număr par', -1, 0],
+  ['cel mai mic număr impar', 1, 1], ['cel mai mare număr impar', -1, 1]
+];
+let length = 3;
+let changeTiles = true;
+let tiles = [];
+let placed = [];
+let exercise;
+
+function tileSets(size) {
+  function choose(start, digits) {
+    if (digits.length === size) {
+      return digits.some(digit => digit % 2) && digits.some(digit => digit % 2 === 0) ? [digits] : [];
+    }
+    const sets = [];
+    for (let digit = start; digit <= 10 - (size - digits.length); digit++) {
+      sets.push(...choose(digit + 1, [...digits, digit]));
+    }
+    return sets;
+  }
+  return choose(0, []);
+}
+
+const sets = {3: tileSets(3), 4: tileSets(4)};
+function drawTiles() {
+  const choices = sets[length].filter(set => !set.every(digit => tiles.includes(digit)));
+  tiles = choices[Math.floor(Math.random() * choices.length)].slice();
+  for (let index = tiles.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [tiles[index], tiles[other]] = [tiles[other], tiles[index]];
+  }
+}
+
+function numbers(digits, prefix = '') {
+  if (!digits.length) return [Number(prefix)];
+  return digits.flatMap((digit, index) => !prefix && digit === 0 ? [] :
+    numbers(digits.filter((_, position) => position !== index), prefix + digit));
+}
+
+function syncControls() {
+  const image = '../../tabla-operare-clasa-a-iii-a-tab2-' + length + '-jetoane-' + (changeTiles ? 'da' : 'nu') + '.webp';
+  board.style.setProperty('--board', 'url("' + image + '")');
+  board.dataset.length = length;
+  for (const [button, pressed] of [[three, length === 3], [four, length === 4], [yes, changeTiles], [no, !changeTiles]]) {
+    button.setAttribute('aria-pressed', String(pressed));
+  }
+}
+
+function report(message = '', mark = '', wrong = false) {
+  feedback.textContent = message;
+  status.textContent = mark;
+  feedback.toggleAttribute('data-wrong', wrong);
+  status.toggleAttribute('data-wrong', wrong);
+}
+
+function tileButton(digit, label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  if (digit !== undefined) {
+    button.textContent = digit;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('load', () => button.replaceChildren(image), {once:true});
+    image.src = '/assets/jetoane/' + digit + '.webp';
+  }
+  button.addEventListener('click', action);
+  return button;
+}
+
+function renderTiles() {
+  const slots = placed.map((digit, index) => {
+    const button = tileButton(digit, digit === undefined ? 'Căsuța ' + (index + 1) + ', goală' : 'Pune cifra ' + digit + ' înapoi', () => {
+      placed[index] = undefined;
+      report();
+      renderTiles();
+      bank.children[tiles.indexOf(digit)]?.focus();
+    });
+    button.disabled = digit === undefined;
+    return button;
+  });
+  const bankButtons = tiles.map(digit => {
+    const button = tileButton(digit, 'Alege cifra ' + digit, () => {
+      const index = placed.indexOf(undefined);
+      if (index < 0 || placed.includes(digit)) return;
+      placed[index] = digit;
+      report();
+      renderTiles();
+      (bank.querySelector('button:not(:disabled)') || document.querySelector('#verify')).focus();
+    });
+    button.disabled = placed.includes(digit);
+    return button;
+  });
+  bank.replaceChildren(...bankButtons);
+  answer.replaceChildren(...slots);
+}
+
+function next(forceTiles = false) {
+  if (forceTiles || changeTiles || !tiles.length) drawTiles();
+  const options = asks.filter(ask => ask !== exercise?.ask);
+  const ask = options[Math.floor(Math.random() * options.length)];
+  const [, direction, parity] = ask;
+  const valid = numbers(tiles).filter(number => parity === null || number % 2 === parity);
+  exercise = {ask, solution: direction === 1 ? Math.min(...valid) : Math.max(...valid)};
+  placed = Array(length).fill(undefined);
+  syncControls();
+  prompt.textContent = 'Folosește fiecare jeton o singură dată. Scrie ' + ask[0] + '.';
+  report();
+  renderTiles();
+}
+
+three.addEventListener('click', () => { if (length !== 3) { length = 3; next(true); } });
+four.addEventListener('click', () => { if (length !== 4) { length = 4; next(true); } });
+yes.addEventListener('click', () => { changeTiles = true; syncControls(); });
+no.addEventListener('click', () => { changeTiles = false; syncControls(); });
+document.querySelector('#next').addEventListener('click', () => next());
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (placed.includes(undefined)) { report('Folosește toate jetoanele.', '', true); return; }
+  const correct = placed[0] !== 0 && Number(placed.join('')) === exercise.solution;
+  report(correct ? 'Corect!' : 'Mai încearcă!', correct ? '✓' : '×', !correct);
+});
+status.addEventListener('click', () => report('Corect este: ' + exercise.solution, '✓'));
+next();
+</script>
+</body>
+</html>
