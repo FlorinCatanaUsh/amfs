@@ -23,6 +23,7 @@ button,a{touch-action:manipulation}
 main[data-length="4"] #answer{left:41.15%;width:17.75%;grid-template-columns:repeat(4,1fr)}
 #digits button,#answer input{min-width:0;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:center;border-radius:.5cqw;font-size:3.4cqw;font-weight:750}
 #digits button{position:relative;cursor:pointer}
+#digits button:disabled{visibility:hidden}
 #digits img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #digits button:hover{background:#fff5}
 #answer input::placeholder{color:#16663e;opacity:1}
@@ -71,7 +72,7 @@ function createExercises() {
       while (!matches(String(number))) number += step;
       const orders = length === 3 ? 'trei' : 'patru';
       const condition = ruleIndex < 2 ? label + ' de ' + orders + ' cifre' : 'de ' + orders + ' cifre, ' + label;
-      return {length, prompt: 'Scrie cel mai ' + size + ' număr ' + condition + '.', solution: String(number)};
+      return {length, distinct: ruleIndex >= 3, prompt: 'Scrie cel mai ' + size + ' număr ' + condition + '.', solution: String(number)};
     });
   }));
 }
@@ -80,6 +81,7 @@ const exercises = createExercises();
 let queue = [];
 let exercise;
 let fields = [];
+const digitButtons = [];
 const board = document.querySelector('main');
 const prompt = document.querySelector('#prompt');
 const answer = document.querySelector('#answer');
@@ -99,8 +101,22 @@ function hideSolution() {
   showFeedback();
 }
 
+function refreshDigitButtons() {
+  const used = new Set(fields.map(field => field.value));
+  digitButtons.forEach((button, digit) => {
+    button.disabled = exercise.distinct && used.has(String(digit));
+  });
+}
+
 function enterDigit(index, digit) {
-  fields[index].value = digit;
+  const field = fields[index];
+  if (digit && exercise.distinct && fields.some((other, position) => position !== index && other.value === digit)) {
+    field.value = field.dataset.digit || '';
+    return;
+  }
+  field.value = digit;
+  field.dataset.digit = digit;
+  refreshDigitButtons();
   hideSolution();
   if (digit && index + 1 < fields.length) fields[index + 1].focus();
 }
@@ -126,6 +142,9 @@ function next() {
     field.setAttribute('aria-label', 'Cifra ' + orders[exercise.length - 1 - index]);
     field.addEventListener('focus', () => field.select());
     field.addEventListener('input', () => enterDigit(index, field.value.replace(/\D/g, '').slice(-1)));
+    field.addEventListener('click', () => {
+      if (exercise.distinct && field.value) enterDigit(index, '');
+    });
     field.addEventListener('keydown', event => {
       if (event.key === 'Backspace' && !field.value && index > 0) {
         event.preventDefault();
@@ -135,6 +154,7 @@ function next() {
     return field;
   });
   answer.replaceChildren(...fields);
+  refreshDigitButtons();
   hideSolution();
 }
 
@@ -158,6 +178,7 @@ for (let digit = 0; digit < 10; digit++) {
       lastField = fields[index + 1] || null;
     }
   });
+  digitButtons.push(button);
   document.querySelector('#digits').append(button);
 }
 
