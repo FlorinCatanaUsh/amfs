@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operare · Clasa a III-a · AMFS</title>
+<link rel="preload" as="image" href="../tabla-operare-clasa-a-iii-a-tab1-3-cifre.webp">
+<link rel="preload" as="image" href="../tabla-operare-clasa-a-iii-a-tab1-4-cifre.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../tabla-operare-clasa-a-iii-a-tab1-3-cifre.webp") center/100% 100%}
+main[data-length="4"]{background-image:url("../tabla-operare-clasa-a-iii-a-tab1-4-cifre.webp")}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.hit{position:absolute;background:transparent;border:0;border-radius:.5cqw;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#prompt{position:absolute;inset:27% 19% auto 25%;height:21%;display:grid;place-items:center;margin:0;text-align:center;font-size:3.3cqw;line-height:1.15;font-weight:750}
+#digits,#answer{position:absolute;display:grid;align-items:stretch}
+#digits{inset:50.9% 21.3% auto 26.55%;height:9.75%;grid-template-columns:repeat(10,1fr);gap:1%}
+#answer{left:45.7%;top:71.1%;width:13.2%;height:9.75%;grid-template-columns:repeat(3,1fr)}
+main[data-length="4"] #answer{left:41.15%;width:17.75%;grid-template-columns:repeat(4,1fr)}
+#digits button,#answer input{min-width:0;width:100%;height:100%;padding:0;border:0;background:transparent;text-align:center;border-radius:.5cqw;font-size:3.4cqw;font-weight:750}
+#digits button{cursor:pointer}
+#digits button:hover{background:#fff5}
+#answer input::placeholder{color:#16663e;opacity:1}
+#verify{inset:85% auto auto 46.5%;width:9.8%;height:8.3%}
+#next{inset:85% auto auto 57%;width:16.5%;height:8.2%}
+#solution{inset:69.7% auto auto 61.6%;width:7%;height:12.3%;font-size:4.2cqw;color:#16663e;font-weight:800}
+#solution[data-wrong]{color:#a22620}
+#back{inset:85% auto auto 1.8%;width:8.9%;height:10.8%}
+#home{inset:80% auto auto 84%;width:12.8%;height:15%}
+#feedback{position:absolute;top:82%;left:39%;right:29%;margin:0;text-align:center;font-weight:750;font-size:1.55cqw;color:#16663e}
+#feedback[data-wrong]{color:#a22620}
+body>.amfs-back,body>.amfs-home{display:none!important}
+</style>
+</head>
+<body>
+<main data-length="3" aria-label="Operare · Clasa a III-a">
+<h1 class="sr">Cel mai mare sau cel mai mic număr</h1>
+<p id="prompt"></p>
+<div id="digits" aria-label="Jetoane cu cifre"></div>
+<form autocomplete="off" novalidate>
+<div id="answer" role="group" aria-label="Răspunsul tău"></div>
+<button class="hit" id="solution" type="button" aria-label="Arată răspunsul corect" aria-pressed="false"></button>
+<button class="hit" id="verify" type="submit" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p id="feedback" role="status"></p>
+</form>
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const rules = [
+  ['par', digits => Number(digits.at(-1)) % 2 === 0],
+  ['impar', digits => Number(digits.at(-1)) % 2 === 1],
+  ['cu cifre identice', digits => new Set(digits).size === 1],
+  ['cu cifre diferite', digits => new Set(digits).size === digits.length],
+  ['cu cifre pare diferite', digits => new Set(digits).size === digits.length && [...digits].every(digit => Number(digit) % 2 === 0)],
+  ['cu cifre impare diferite', digits => new Set(digits).size === digits.length && [...digits].every(digit => Number(digit) % 2 === 1)]
+];
+
+function createExercises() {
+  return [3, 4].flatMap(length => rules.flatMap(([label, matches], ruleIndex) => {
+    const minimum = 10 ** (length - 1);
+    const maximum = 10 ** length - 1;
+    return [[minimum, 1, 'mic'], [maximum, -1, 'mare']].map(([start, step, size]) => {
+      let number = start;
+      while (!matches(String(number))) number += step;
+      const orders = length === 3 ? 'trei' : 'patru';
+      const condition = ruleIndex < 2 ? label + ' de ' + orders + ' cifre' : 'de ' + orders + ' cifre, ' + label;
+      return {length, prompt: 'Scrie cel mai ' + size + ' număr ' + condition + '.', solution: String(number)};
+    });
+  }));
+}
+
+const exercises = createExercises();
+let queue = [];
+let exercise;
+let fields = [];
+const board = document.querySelector('main');
+const prompt = document.querySelector('#prompt');
+const answer = document.querySelector('#answer');
+const feedback = document.querySelector('#feedback');
+const solution = document.querySelector('#solution');
+
+function showFeedback(message = '', mark = '', wrong = false) {
+  feedback.textContent = message;
+  solution.textContent = mark;
+  feedback.toggleAttribute('data-wrong', wrong);
+  solution.toggleAttribute('data-wrong', wrong);
+}
+
+function hideSolution() {
+  solution.setAttribute('aria-pressed', 'false');
+  fields.forEach(field => { field.placeholder = ''; });
+  showFeedback();
+}
+
+function enterDigit(index, digit) {
+  fields[index].value = digit;
+  hideSolution();
+  if (digit && index + 1 < fields.length) fields[index + 1].focus();
+}
+
+function next() {
+  if (!queue.length) {
+    queue = exercises.slice();
+    for (let index = queue.length - 1; index > 0; index--) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [queue[index], queue[other]] = [queue[other], queue[index]];
+    }
+    if (queue.at(-1) === exercise) [queue[0], queue[queue.length - 1]] = [queue.at(-1), queue[0]];
+  }
+  exercise = queue.pop();
+  board.dataset.length = exercise.length;
+  prompt.textContent = exercise.prompt;
+  const orders = ['unităților', 'zecilor', 'sutelor', 'miilor'];
+  fields = Array.from({length: exercise.length}, (_, index) => {
+    const field = document.createElement('input');
+    field.type = 'text';
+    field.inputMode = 'numeric';
+    field.maxLength = 1;
+    field.setAttribute('aria-label', 'Cifra ' + orders[exercise.length - 1 - index]);
+    field.addEventListener('focus', () => field.select());
+    field.addEventListener('input', () => enterDigit(index, field.value.replace(/\D/g, '').slice(-1)));
+    field.addEventListener('keydown', event => {
+      if (event.key === 'Backspace' && !field.value && index > 0) {
+        event.preventDefault();
+        fields[index - 1].focus();
+      }
+    });
+    return field;
+  });
+  answer.replaceChildren(...fields);
+  hideSolution();
+}
+
+let lastField = null;
+answer.addEventListener('focusin', event => { lastField = event.target; });
+for (let digit = 0; digit < 10; digit++) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = digit;
+  button.addEventListener('click', () => {
+    const selected = fields.indexOf(lastField);
+    const empty = fields.findIndex(field => field.value === '');
+    const index = selected >= 0 ? selected : empty;
+    if (index >= 0) {
+      enterDigit(index, String(digit));
+      lastField = fields[index + 1] || null;
+    }
+  });
+  document.querySelector('#digits').append(button);
+}
+
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  hideSolution();
+  if (fields.some(field => !field.value)) {
+    showFeedback('Completează toate căsuțele.', '', true);
+    return;
+  }
+  const correct = fields.map(field => field.value).join('') === exercise.solution;
+  showFeedback(correct ? 'Corect!' : 'Mai încearcă!', correct ? '✓' : '×', !correct);
+});
+solution.addEventListener('click', () => {
+  if (solution.getAttribute('aria-pressed') === 'true') {
+    hideSolution();
+    return;
+  }
+  solution.setAttribute('aria-pressed', 'true');
+  fields.forEach((field, index) => { field.placeholder = exercise.solution[index]; });
+  showFeedback('Corect este: ' + exercise.solution, '✓');
+});
+document.querySelector('#next').addEventListener('click', next);
+next();
+</script>
+</body>
+</html>
