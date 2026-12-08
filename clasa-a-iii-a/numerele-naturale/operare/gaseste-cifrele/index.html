@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Găsește cifrele · Clasa a III-a · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.778vh);width:min(100vw,177.778dvh);aspect-ratio:16/9;container-type:inline-size;background:url("../../tabla-operare-clasa-a-iii-a-tab4-gaseste-cifrele.webp") center/100% 100%}
+button,input{font:inherit;color:inherit}
+button,a{touch-action:manipulation}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.hit{position:absolute;background:transparent;border:0;border-radius:.5cqw;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#first,#second,#third{top:2.5%;width:12%;height:13.5%}
+#first{left:1%}#second{left:13%}#third{left:25%}
+#clues{position:absolute;inset:22% 7% 33.4% 56.9%;margin:0;padding:0;list-style:none;display:grid;grid-template-rows:repeat(4,1fr);gap:1.55cqw}
+#clues li{display:grid;place-items:center;padding:0 1.2%;text-align:center;font-size:clamp(10px,1.7cqw,29px);line-height:1.13;font-weight:750}
+#answer{position:absolute;inset:82.6% auto auto 20.7%;width:18.9%;height:12.2%;display:grid;grid-template-columns:repeat(4,1fr);gap:3%}
+#answer input{width:100%;height:100%;min-width:0;padding:0;border:0;border-radius:1cqw;background:transparent;text-align:center;font-size:4.15cqw;font-weight:750}
+#answer input::placeholder{color:#16663e;opacity:1}
+#verify{inset:85.7% auto auto 54.35%;width:10%;height:8.6%}
+#next{inset:85.7% auto auto 64.9%;width:16.5%;height:8.6%}
+#solution{inset:82.3% auto auto 42.4%;width:7%;height:12.5%;font-size:4.2cqw;color:#16663e;font-weight:800}
+#solution[data-wrong],#feedback[data-wrong]{color:#a22620}
+#feedback{position:absolute;top:80.5%;left:51.5%;right:16%;margin:0;text-align:center;font-weight:750;font-size:1.5cqw;color:#16663e}
+#back{inset:82% auto auto 4%;width:9%;height:10.4%}
+#home{inset:80% auto auto 84%;width:12.8%;height:15%}
+body>.amfs-back,body>.amfs-home{display:none!important}
+</style>
+</head>
+<body>
+<main aria-label="Găsește cifrele · Clasa a III-a">
+<nav aria-label="Exercițiile de la Operare">
+<a class="hit" id="first" href="../" aria-label="Cel mai mare sau cel mai mic"></a>
+<a class="hit" id="second" href="../asaza-cifrele/" aria-label="Așază cifrele"></a>
+<a class="hit" id="third" href="../toate-numerele/" aria-label="Toate numerele"></a>
+<span class="sr" aria-current="page">Găsește cifrele</span>
+</nav>
+<h1 class="sr">Găsește numărul secret cu ajutorul indiciilor</h1>
+<ol id="clues" aria-label="Indicii"></ol>
+<form autocomplete="off" novalidate>
+<div id="answer" role="group" aria-label="Numărul secret">
+<input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra miilor">
+<input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra sutelor">
+<input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra zecilor">
+<input type="text" inputmode="numeric" maxlength="1" aria-label="Cifra unităților">
+</div>
+<button class="hit" id="solution" type="button" aria-label="Arată numărul secret" aria-pressed="false"></button>
+<button class="hit" id="verify" type="submit" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p id="feedback" role="status"></p>
+</form>
+<a class="hit" id="back" href="../../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const orders = ['miilor', 'sutelor', 'zecilor', 'unităților'];
+const labels = ['zero','unu','doi','trei','patru','cinci','șase','șapte','opt','nouă'];
+const clueList = document.querySelector('#clues');
+const fields = [...document.querySelectorAll('#answer input')];
+const feedback = document.querySelector('#feedback');
+const solution = document.querySelector('#solution');
+let exercise;
+
+function shuffled(values) {
+  const copy = values.slice();
+  for (let index = copy.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[other]] = [copy[other], copy[index]];
+  }
+  return copy;
+}
+
+function clue(text, check) {
+  return {text, check};
+}
+
+const example = {
+  number: '9188',
+  clues: [
+    clue('Cifra unităților este cel mai mare număr par de o cifră.', d => d[3] === 8),
+    clue('Cifra miilor este mai mare decât cifra unităților.', d => d[0] > d[3]),
+    clue('Cifra sutelor este diferența dintre cifra miilor și cifra unităților.', d => d[1] === d[0] - d[3]),
+    clue('Cifra zecilor este vecinul mai mic al cifrei miilor.', d => d[2] === d[0] - 1)
+  ]
+};
+
+function createExercise(number) {
+  const digits = [...number].map(Number);
+  const [first, ...rest] = shuffled([0,1,2,3]);
+  const anchor = digits[first];
+  const known = [first];
+  const description = anchor === 8 ? 'cel mai mare număr par de o cifră' :
+    anchor === 9 ? 'cel mai mare număr impar de o cifră' : 'rezultatul calculului ' + (anchor + 3) + ' − 3';
+  const clues = [clue('Cifra ' + orders[first] + ' este ' + description + '.', d => d[first] === anchor)];
+  for (const index of rest) {
+    const source = known[Math.floor(Math.random() * known.length)];
+    const difference = digits[index] - digits[source];
+    const name = 'Cifra ' + orders[index] + ' este ';
+    const origin = 'cifra ' + orders[source];
+    let description;
+    if (difference === 0) description = 'egală cu ' + origin;
+    else if (difference === -1) description = 'vecinul mai mic al cifrei ' + orders[source];
+    else if (difference === 1) description = 'vecinul mai mare al cifrei ' + orders[source];
+    else if (digits[source] > 0 && digits[index] === 2 * digits[source]) description = 'dublul cifrei ' + orders[source];
+    else if (digits[index] > 0 && digits[source] === 2 * digits[index]) description = 'jumătatea cifrei ' + orders[source];
+    else description = 'cu ' + labels[Math.abs(difference)] + ' mai ' + (difference > 0 ? 'mare' : 'mică') + ' decât ' + origin;
+    clues.push(clue(name + description + '.', d => d[index] === d[source] + difference));
+    known.push(index);
+  }
+  return {number, clues};
+}
+
+function report(message = '', mark = '', wrong = false) {
+  feedback.textContent = message;
+  solution.textContent = mark;
+  feedback.toggleAttribute('data-wrong', wrong);
+  solution.toggleAttribute('data-wrong', wrong);
+}
+
+function clearSolution() {
+  solution.setAttribute('aria-pressed', 'false');
+  fields.forEach(field => {field.placeholder = '';});
+  report();
+}
+
+function next() {
+  if (!exercise) exercise = example;
+  else {
+    let candidate = String(1000 + Math.floor(Math.random() * 8999));
+    if (Number(candidate) >= Number(exercise.number)) candidate = String(Number(candidate) + 1);
+    exercise = createExercise(candidate);
+  }
+  clueList.replaceChildren(...exercise.clues.map(({text}) => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  fields.forEach(field => {field.value = '';});
+  clearSolution();
+}
+
+fields.forEach((field, index) => {
+  field.addEventListener('focus', () => field.select());
+  field.addEventListener('input', () => {
+    field.value = field.value.replace(/\D/g,'').slice(-1);
+    clearSolution();
+    if (field.value) fields[index + 1]?.focus();
+  });
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Backspace' && !field.value && index > 0) {
+      event.preventDefault();
+      fields[index - 1].focus();
+    }
+  });
+});
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  clearSolution();
+  if (fields.some(field => !field.value)) {report('Completează cele patru căsuțe.', '', true); return;}
+  const correct = fields.map(field => field.value).join('') === exercise.number;
+  report(correct ? 'Corect! Ai găsit numărul secret.' : 'Mai încearcă!', correct ? '✓' : '×', !correct);
+});
+solution.addEventListener('click', () => {
+  if (solution.getAttribute('aria-pressed') === 'true') {clearSolution(); return;}
+  solution.setAttribute('aria-pressed', 'true');
+  fields.forEach((field, index) => {field.placeholder = exercise.number[index];});
+  report('Numărul secret este ' + exercise.number + '.', '✓');
+});
+document.querySelector('#next').addEventListener('click', next);
+next();
+</script>
+</body>
+</html>
