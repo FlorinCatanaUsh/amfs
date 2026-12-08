@@ -26,6 +26,8 @@ main[data-length="4"] #answer{left:41.15%;width:17.75%;grid-template-columns:rep
 #digits button:disabled{visibility:hidden}
 #digits img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #digits button:hover{background:#fff5}
+#answer input[data-digit]:not([data-digit=""]){background:var(--tile) center / contain no-repeat;color:transparent;caret-color:#452817}
+#answer input::selection{background:transparent;color:transparent}
 #answer input::placeholder{color:#16663e;opacity:1}
 #verify{inset:85% auto auto 46.5%;width:9.8%;height:8.3%}
 #next{inset:85% auto auto 57%;width:16.5%;height:8.2%}
@@ -101,6 +103,10 @@ function hideSolution() {
   showFeedback();
 }
 
+function tileUrl(digit) {
+  return '/assets/jetoane/' + digit + '.webp';
+}
+
 function refreshDigitButtons() {
   const used = new Set(fields.map(field => field.value));
   digitButtons.forEach((button, digit) => {
@@ -116,6 +122,7 @@ function enterDigit(index, digit) {
   }
   field.value = digit;
   field.dataset.digit = digit;
+  field.style.setProperty('--tile', digit ? 'url("' + tileUrl(digit) + '")' : 'none');
   refreshDigitButtons();
   hideSolution();
   if (digit && index + 1 < fields.length) fields[index + 1].focus();
@@ -168,7 +175,7 @@ for (let digit = 0; digit < 10; digit++) {
   const tile = document.createElement('img');
   tile.alt = '';
   tile.addEventListener('load', () => button.replaceChildren(tile), {once: true});
-  tile.src = '/assets/jetoane/' + digit + '.webp';
+  tile.src = tileUrl(digit);
   button.addEventListener('click', () => {
     const selected = fields.indexOf(lastField);
     const empty = fields.findIndex(field => field.value === '');
