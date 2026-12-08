@@ -10,14 +10,14 @@ LINK = """<link rel="stylesheet" href="/amfs-home.css">
 
 FULLSCREEN = """<style>
 .amfs-fullscreen-control,.amfs-rotate-notice {
-  position:fixed; z-index:101; top:max(6px,env(safe-area-inset-top));
-  right:max(6px,env(safe-area-inset-right)); margin:0; padding:5px 9px;
+  position:fixed; z-index:101; bottom:max(6px,env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); margin:0; padding:5px 9px;
   border:1px solid #163d34; border-radius:8px; background:#fffaf0;
   color:#163d34; font:600 13px/1.3 system-ui,sans-serif;
 }
 .amfs-fullscreen-control {cursor:pointer}
 .amfs-fullscreen-control[hidden],.amfs-rotate-notice[hidden] {display:none!important}
-.amfs-fullscreen-control:not([hidden]) + .amfs-rotate-notice {top:39px}
+.amfs-fullscreen-control:not([hidden]) + .amfs-rotate-notice {bottom:calc(max(6px,env(safe-area-inset-bottom)) + 34px)}
 body:has(#board:not([hidden]) #fullscreen) > .amfs-fullscreen-control {display:none}
 </style>
 <script id="amfs-fullscreen">
@@ -39,7 +39,7 @@ body:has(#board:not([hidden]) #fullscreen) > .amfs-fullscreen-control {display:n
   function refreshControls() {
     button.hidden = !supported;
     button.textContent = document.fullscreenElement ? 'Ieși din ecran complet' : 'Ecran complet';
-    notice.hidden = !(mobile.matches && portrait.matches && (!supported || document.fullscreenElement));
+    notice.hidden = !(mobile.matches && portrait.matches);
   }
 
   async function enterFullscreen() {
