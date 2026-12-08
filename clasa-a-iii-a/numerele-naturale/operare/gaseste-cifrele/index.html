@@ -73,17 +73,17 @@ function shuffled(values) {
   return copy;
 }
 
-function clue(text, check) {
-  return {text, check};
+function clue(order, text, check) {
+  return {order, text, check};
 }
 
 const example = {
   number: '9188',
   clues: [
-    clue('Cifra unităților este cel mai mare număr par de o cifră.', d => d[3] === 8),
-    clue('Cifra miilor este mai mare decât cifra unităților.', d => d[0] > d[3]),
-    clue('Cifra sutelor este diferența dintre cifra miilor și cifra unităților.', d => d[1] === d[0] - d[3]),
-    clue('Cifra zecilor este vecinul mai mic al cifrei miilor.', d => d[2] === d[0] - 1)
+    clue(3, 'Cifra unităților este cel mai mare număr par de o cifră.', d => d[3] === 8),
+    clue(0, 'Cifra miilor este mai mare decât cifra unităților.', d => d[0] > d[3]),
+    clue(1, 'Cifra sutelor este diferența dintre cifra miilor și cifra unităților.', d => d[1] === d[0] - d[3]),
+    clue(2, 'Cifra zecilor este vecinul mai mic al cifrei miilor.', d => d[2] === d[0] - 1)
   ]
 };
 
@@ -94,7 +94,7 @@ function createExercise(number) {
   const known = [first];
   const description = anchor === 8 ? 'cel mai mare număr par de o cifră' :
     anchor === 9 ? 'cel mai mare număr impar de o cifră' : 'rezultatul calculului ' + (anchor + 3) + ' − 3';
-  const clues = [clue('Cifra ' + orders[first] + ' este ' + description + '.', d => d[first] === anchor)];
+  const clues = [clue(first, 'Cifra ' + orders[first] + ' este ' + description + '.', d => d[first] === anchor)];
   for (const index of rest) {
     const source = known[Math.floor(Math.random() * known.length)];
     const difference = digits[index] - digits[source];
@@ -107,7 +107,7 @@ function createExercise(number) {
     else if (digits[source] > 0 && digits[index] === 2 * digits[source]) description = 'dublul cifrei ' + orders[source];
     else if (digits[index] > 0 && digits[source] === 2 * digits[index]) description = 'jumătatea cifrei ' + orders[source];
     else description = 'cu ' + labels[Math.abs(difference)] + ' mai ' + (difference > 0 ? 'mare' : 'mică') + ' decât ' + origin;
-    clues.push(clue(name + description + '.', d => d[index] === d[source] + difference));
+    clues.push(clue(index, name + description + '.', d => d[index] === d[source] + difference));
     known.push(index);
   }
   return {number, clues};
@@ -133,7 +133,8 @@ function next() {
     if (Number(candidate) >= Number(exercise.number)) candidate = String(Number(candidate) + 1);
     exercise = createExercise(candidate);
   }
-  clueList.replaceChildren(...exercise.clues.map(({text}) => {
+  const orderedClues = exercise.clues.slice().sort((a, b) => a.order - b.order);
+  clueList.replaceChildren(...orderedClues.map(({text}) => {
     const item = document.createElement('li');
     item.textContent = text;
     return item;
