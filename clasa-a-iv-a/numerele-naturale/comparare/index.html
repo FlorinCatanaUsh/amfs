@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="/assets/analytics.js"></script>
+<title>Comparare · Clasa a IV-a · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("comparare.webp") center/100% 100%}
+.hit{position:absolute;background:transparent;border:0;border-radius:8px;cursor:pointer}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cell{position:absolute;top:var(--y);height:8.1%;display:grid;place-items:center;margin:0;text-align:center;font:750 3.4cqw system-ui;color:#452817}
+.left,.right{width:23.1%;display:flex;justify-content:flex-end;align-items:center}
+.left{left:var(--x)}
+.right{left:var(--right)}
+.cell .digit{width:calc(100% / 7)}
+.sign{left:calc(var(--sign));width:4.55%;appearance:none;padding:0;border:0;border-radius:.65cqw;background:transparent;text-align-last:center;cursor:pointer}
+.mark{left:calc(var(--mark));width:4.75%;color:#16663e}
+.mark[data-wrong]{color:#a22620}
+#verify{inset:85.4% auto auto 37.2%;width:9.9%;height:8.4%}
+#next{inset:85.4% auto auto 47.8%;width:16.5%;height:8.4%}
+#back{inset:85.8% auto auto 2.6%;width:9%;height:10.7%}
+#home{inset:80% auto auto 84%;width:13%;height:15%}
+body>.amfs-back,body>.amfs-home{display:none!important}
+.sign-options{position:absolute;z-index:5;left:calc(var(--sign) - 4.95%);top:calc(var(--y) + var(--picker-offset));display:flex;gap:.45cqw;padding:.53cqw;background:linear-gradient(#fff0cc,#e7bd83);border:1px solid #91582f;border-radius:.85cqw;box-shadow:0 .25cqw .65cqw #45281755,inset 0 1px #fff9}
+.sign-options[hidden]{display:none}
+.sign-options button{width:max(24px,4.4cqw);height:max(24px,4.4cqw);padding:0;border:1px solid #a3693c;border-radius:.58cqw;background:repeating-linear-gradient(3deg,#8b4e2010 0 1px,transparent 1px 5px),linear-gradient(#ffdaa5,#edb675);box-shadow:inset 0 1px 0 #fff8,0 .15cqw 0 #a56a39;color:#452817;font:800 max(17px,3cqw)/1 system-ui;text-shadow:0 1px #fff7;cursor:pointer;touch-action:manipulation}
+.sign-options button:hover{background:#ffe5bd}
+.sign-options button[aria-pressed="true"]{background:linear-gradient(#e9f7ff,#acd6f4);border-color:#245a96;box-shadow:inset 0 0 0 1px #245a96;color:#15376b}
+.sign-options button:focus-visible{outline:2px solid #245a96;outline-offset:2px}
+</style>
+</head>
+<body data-comparare-lesson>
+<main aria-label="Comparare · Clasa a IV-a">
+<h1 class="sr">Compară numerele folosind unul din semnele: mai mic, egal sau mai mare</h1>
+<form>
+<div id="pairs"></div>
+<button class="hit" id="verify" type="submit" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p class="sr" id="feedback" role="status"></p>
+</form>
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+function compare(a,b) { return a === b ? '=' : a < b ? '<' : '>'; }
+function generatePairs() {
+  const randomInt = limit => Math.floor(Math.random() * limit);
+  const pairs = [
+    [randomInt(100000) * 10, [1]],
+    [randomInt(10000) * 100, [10, 1]],
+    [(1 + randomInt(999)) * 1000, [100]]
+  ].map(([prefix, places]) => {
+    const unit = places[0];
+    const a = prefix + randomInt(unit * 10);
+    let b = a;
+    for (const place of places) {
+      const digit = Math.floor(a / place) % 10;
+      const different = (digit + 1 + randomInt(9)) % 10;
+      b += (different - digit) * place;
+    }
+    return randomInt(2) ? {a,b,expected:compare(a,b)} : {a:b,b:a,expected:compare(b,a)};
+  });
+  const equal = randomInt(12) === 0 ? 1000000 : randomInt(1000000);
+  pairs.push({a:equal,b:equal,expected:'='});
+  for (let index = pairs.length - 1; index > 0; index--) {
+    const other = randomInt(index + 1);
+    [pairs[index], pairs[other]] = [pairs[other], pairs[index]];
+  }
+  return pairs;
+}
+const pairs = document.querySelector('#pairs');
+const feedback = document.querySelector('#feedback');
+let exercises = [];
+let openPicker;
+function closePicker(restoreFocus = false) {
+  if (!openPicker) return;
+  const {button,options} = openPicker;
+  options.hidden = true;
+  button.setAttribute('aria-expanded','false');
+  openPicker = undefined;
+  if (restoreFocus) button.focus();
+}
+document.addEventListener('click', event => {
+  if (openPicker && !openPicker.group.contains(event.target)) closePicker();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && openPicker) {
+    event.preventDefault();
+    closePicker(true);
+  }
+});
+
+function showNumber(cell, number) {
+  const digits = String(number);
+  if (digits.length === 7) {
+    cell.classList.add('seven-digits');
+    cell.textContent = '1\u202f000\u202f000';
+    return;
+  }
+  for (const digit of digits) {
+    const span = document.createElement('span');
+    span.className = 'digit';
+    span.textContent = digit;
+    cell.append(span);
+  }
+}
+
+function next() {
+  closePicker();
+  feedback.textContent = '';
+  exercises = generatePairs().map(({a,b,expected}, index) => {
+    const group = document.createElement('div');
+    group.style.setProperty('--x', '18.9%');
+    group.style.setProperty('--right', '48%');
+    group.style.setProperty('--sign', '42.76%');
+    group.style.setProperty('--mark', '73.71%');
+    group.style.setProperty('--y', [27.85,42.4,56.9,70.75][index] + '%');
+    group.style.setProperty('--picker-offset', index === 3 ? '-9.3%' : '8.5%');
+    const left = document.createElement('span');
+    const right = document.createElement('span');
+    const sign = document.createElement('button');
+    sign.type = 'button';
+    sign.value = '';
+    sign.setAttribute('aria-expanded','false');
+    const options = document.createElement('div');
+    options.className = 'sign-options';
+    options.id = 'sign-options-' + index;
+    options.hidden = true;
+    options.setAttribute('role','group');
+    options.setAttribute('aria-label','Alege semnul');
+    sign.setAttribute('aria-controls',options.id);
+    const mark = document.createElement('span');
+    left.className = 'cell left';
+    right.className = 'cell right';
+    sign.className = 'cell sign';
+    mark.className = 'cell mark';
+    showNumber(left, a);
+    showNumber(right, b);
+    sign.setAttribute('aria-label', 'Compară ' + a + ' cu ' + b);
+    mark.setAttribute('aria-hidden', 'true');
+    sign.addEventListener('click', () => {
+      const wasOpen = openPicker?.button === sign;
+      closePicker();
+      if (wasOpen) return;
+      options.hidden = false;
+      sign.setAttribute('aria-expanded','true');
+      openPicker = {button:sign, options, group};
+      for (const option of options.children) {
+        option.setAttribute('aria-pressed', String(option.textContent === sign.value));
+      }
+      (options.querySelector('[aria-pressed="true"]') || options.firstElementChild).focus();
+    });
+    for (const [value,label] of [['<','mai mic'],['=','egal'],['>','mai mare']]) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = value;
+      option.setAttribute('aria-label',label);
+      option.addEventListener('click', () => {
+        sign.value = value;
+        sign.textContent = value;
+        sign.setAttribute('aria-label','Compară ' + a + ' cu ' + b + ', semn ales: ' + label);
+        mark.textContent = '';
+        mark.removeAttribute('data-wrong');
+        feedback.textContent = '';
+        closePicker(true);
+      });
+      options.append(option);
+    }
+    group.append(left, sign, right, mark, options);
+    return {group, sign, mark, expected};
+  });
+  pairs.replaceChildren(...exercises.map(({group}) => group));
+}
+
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  let total = 0;
+  let empty = 0;
+  for (const {sign, mark, expected} of exercises) {
+    const correct = sign.value === expected;
+    total += Number(correct);
+    empty += Number(!sign.value);
+    mark.textContent = sign.value ? (correct ? '✓' : '×') : '';
+    mark.toggleAttribute('data-wrong', Boolean(sign.value) && !correct);
+  }
+  feedback.textContent = total + ' din patru corecte.' + (empty ? ' Alege un semn în căsuțele rămase.' : '');
+});
+document.querySelector('#next').addEventListener('click', next);
+next();
+</script>
+<script src="/assets/comparare-fullscreen.js"></script>
+</body>
+</html>
