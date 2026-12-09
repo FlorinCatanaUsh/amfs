@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Împărțirea la două cifre</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eeeae2;color:#29241d;font:17px system-ui,sans-serif}
+main{width:min(100% - 24px,640px);margin:24px auto;background:#fffdf8;padding:clamp(14px,5vw,36px);border:1px solid #d5c6b1;border-radius:16px}
+h1{font-size:clamp(22px,6vw,32px);margin:0}p{line-height:1.45}
+.board{font-family:ui-monospace,monospace;font-size:clamp(14px,4vw,23px);font-weight:bold;--cell:clamp(20px,5.25vw,34px);margin:18px 0;overflow-x:auto;padding:3px}
+.row{display:grid;grid-template-columns:repeat(var(--columns),var(--cell));width:max-content;margin:3px 0;align-items:center;text-align:center}
+.cell{width:var(--cell);height:var(--cell);text-align:center;border:1px solid #9a8b76;border-radius:4px;background:white;color:inherit;font:inherit;padding:0}
+.cell::placeholder{color:inherit;opacity:.25}
+.product-overflow{grid-column:6 / 11;text-align:left;opacity:.25;font-size:.8em}
+.fixed{display:grid;place-items:center;background:#f1ebe0}.sign{display:grid;place-items:center}.line{height:5px;border-top:2px solid #514738;margin:2px 0 0 var(--cell);width:calc(2 * var(--cell))}
+:focus-visible{outline:2px solid #225b91;outline-offset:2px}.ok{background:#e2f4e4;border-color:#33723c}.wrong{background:#fce5e2;border-color:#a93730}
+select{font:inherit;margin:4px}.actions{align-items:center;display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;cursor:pointer;background:#eee4d5;padding:8px 12px;border:1px solid #9a8b76;border-radius:7px;color:inherit}button[type=submit]{background:#235646;color:white;border-color:#235646}
+#feedback{min-height:1.5em;margin-bottom:0}summary{cursor:pointer}details{margin-top:16px}
+
+.amfs-navigation{max-width:640px;margin:16px auto 0;width:min(100% - 24px,640px)}
+.amfs-back{display:inline-block;margin-bottom:12px;color:#163d34;font-weight:650}
+.amfs-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.amfs-tabs a{padding:9px 14px;border:1px solid #aa865c;border-radius:8px;background:#ecce9e;color:#412818;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #aa865c}
+.amfs-tabs a[aria-current="page"]{background:#79512d;color:white;box-shadow:inset 0 2px 4px #4e3221}
+main{margin-top:14px}
+</style>
+<script async src="/assets/analytics.js"></script>
+<header class="amfs-navigation"><a class="amfs-back" href="/clasa-a-iv-a/">← Clasa a IV-a</a><nav class="amfs-tabs" aria-label="Operații"><a href="/clasa-a-iv-a/operatii/" aria-current="page">Exerciții generate</a><a href="/clasa-a-iv-a/operatii/sablon-gol/">Șablon gol</a></nav></header>
+<main>
+<h1>Împărțirea la două cifre</h1>
+<p>Completează câte o cifră în fiecare căsuță. Calculează pe rând, apoi apasă <strong>Verifică!</strong></p>
+<form id="exercise" autocomplete="off">
+<div class="board" id="board" aria-label="Grila împărțirii"></div>
+<div class="actions">
+<label>Deîmpărțitul <select id="length"><option value="5">5 cifre</option><option value="6">6 cifre</option></select></label>
+<button type="submit">Verifică!</button>
+<button type="button" id="next">Următorul exercițiu</button>
+<button type="button" id="reset">Șterge răspunsurile</button>
+</div>
+<p id="feedback" role="status"></p>
+</form>
+<details><summary>Exemplu rezolvat</summary>
+<p><strong>52 416 : 24 = 2 184</strong></p>
+<ol>
+<li>24 intră în 52 de 2 ori. Scădem 48 și coborâm 4. Obținem 44.</li>
+<li>24 intră în 44 o dată. Scădem 24 și coborâm 1. Obținem 201.</li>
+<li>24 intră în 201 de 8 ori. Scădem 192 și coborâm 6. Obținem 96.</li>
+<li>24 intră în 96 de 4 ori. Scădem 96 și obținem restul 0.</li>
+</ol>
+</details>
+</main>
+<script>
+const board=document.querySelector('#board');
+const feedback=document.querySelector('#feedback');
+const length=document.querySelector('#length');
+let current;
+let fields=[];
+
+function row(){
+ const element=document.createElement('div');
+ element.className='row';
+ board.append(element);
+ return element;
+}
+function fixed(parent,column,value,sign=false){
+ const cell=document.createElement('span');
+ cell.className=sign?'sign':'cell fixed';
+ cell.style.gridColumn=column;
+ cell.textContent=value;
+ parent.append(cell);
+}
+function input(parent,column,value,label){
+ const cell=document.createElement('input');
+ cell.className='cell';
+ cell.style.gridColumn=column;
+ cell.inputMode='numeric';
+ cell.maxLength=1;
+ cell.setAttribute('aria-label',label);
+ const field={cell,value};
+ function adjacent(offset){
+  return fields[fields.indexOf(field)+offset]?.cell;
+ }
+ cell.addEventListener('focus',()=>cell.select());
+ cell.addEventListener('keydown',event=>{
+  if(event.key!=='Tab' && event.key!=='Enter') return;
+  const target=adjacent(event.key==='Tab' && event.shiftKey?-1:1);
+  if(target){
+   event.preventDefault();
+   target.focus();
+  }
+ });
+ cell.addEventListener('input',()=>{
+  cell.value=cell.value.replace(/[^0-9]/g,'');
+  cell.classList.remove('ok','wrong');
+  cell.removeAttribute('aria-invalid');
+  feedback.textContent='';
+  field.onInput?.(cell.value);
+  if(cell.value) adjacent(1)?.focus();
+ });
+ parent.append(cell);
+ return field;
+}
+function numberFields(parent,end,value,label,unitsFirst=false){
+ const digits=[...String(value)];
+ const cells=digits.map((digit,index)=>input(parent,end-digits.length+1+index,digit,
+  label+', cifra '+(index+1)));
+ fields.push(...(unitsFirst?[...cells].reverse():cells));
+ return cells;
+}
+function separator(end,width){
+ const element=document.createElement('div');
+ element.className='line';
+ element.style.marginLeft='calc('+ (end-width) +' * var(--cell))';
+ element.style.width='calc('+width+' * var(--cell))';
+ board.append(element);
+}
+function show(dividend,divisor){
+ current={dividend,divisor};
+ board.replaceChildren();
+ feedback.textContent='';
+ fields=[];
+ const digits=[...String(dividend)];
+ const size=digits.length;
+ const steps=[];
+ let partial=0;
+ digits.forEach((digit,index)=>{
+  partial=partial*10+Number(digit);
+  if(!steps.length && partial<divisor) return;
+  const digitOfQuotient=Math.floor(partial/divisor);
+  const product=digitOfQuotient*divisor;
+  steps.push({end:index+2,partial,digitOfQuotient,product});
+  partial-=product;
+ });
+ board.style.setProperty('--columns',size+5+steps.length);
+ const header=row();
+ digits.forEach((digit,index)=>fixed(header,index+2,digit));
+ fixed(header,size+2,':',true);
+ [...String(divisor)].forEach((digit,index)=>fixed(header,size+3+index,digit));
+ fixed(header,size+5,'=',true);
+ steps.forEach((step,index)=>{
+  const quotient=input(header,size+6+index,String(step.digitOfQuotient),'Câtul, cifra '+(index+1));
+  fields.push(quotient);
+  const productRow=row();
+  const productWidth=String(step.product).length;
+  fixed(productRow,step.end-productWidth,'−',true);
+  const productCells=numberFields(productRow,step.end,step.product,'Produsul '+(index+1),true);
+  const hint=document.createElement('span');
+  hint.className='product-overflow';
+  hint.style.gridColumn=(size+3)+' / -1';
+  productRow.append(hint);
+  quotient.onInput=digit=>{
+   const value=digit===''?'':String(Number(digit)*divisor);
+   const fits=value.length<=productCells.length;
+   hint.textContent=fits?'':value;
+   const displayed=(fits?value:'').padStart(productCells.length,' ');
+   productCells.forEach(({cell},position)=>{cell.placeholder=displayed[position].trim()});
+  };
+  separator(step.end,String(step.partial).length);
+  const next=steps[index+1];
+  if(next) numberFields(row(),next.end,next.partial,'Numărul după coborârea cifrei');
+ });
+ numberFields(row(),size+1,partial,'Restul');
+ fields.at(-1).cell.enterKeyHint='done';
+}
+function newExercise(){
+ const size=Number(length.value);
+ const low=10**(size-1);
+ const high=10**size-1;
+ const divisor=12+Math.floor(Math.random()*78);
+ const min=Math.ceil(low/divisor);
+ const max=Math.floor(high/divisor);
+ let quotient=min+Math.floor(Math.random()*(max-min+1));
+ if(current?.divisor===divisor && current.dividend===quotient*divisor){
+  quotient=quotient===max?min:quotient+1;
+ }
+ show(divisor*quotient,divisor);
+ fields[0].cell.focus();
+}
+document.querySelector('#exercise').addEventListener('submit',event=>{
+ event.preventDefault();
+ for(const {cell,value} of fields){
+  const matches=cell.value===value;
+  cell.classList.toggle('ok',matches);
+  cell.classList.toggle('wrong',!matches);
+  cell.setAttribute('aria-invalid',String(!matches));
+ }
+ feedback.textContent=fields.every(({cell,value})=>cell.value===value)?'Corect! Restul este 0.':
+ fields.some(({cell})=>!cell.value)?'Completează căsuțele rămase și verifică din nou.':
+ 'Mai încearcă! Verifică cifrele marcate cu roșu.';
+});
+document.querySelector('#reset').addEventListener('click',()=>{show(current.dividend,current.divisor);fields[0].cell.focus()});
+document.querySelector('#next').addEventListener('click',newExercise);
+length.addEventListener('change',newExercise);
+show(52416,24);
+</script>
+</html>
