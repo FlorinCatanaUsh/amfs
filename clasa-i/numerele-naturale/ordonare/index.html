@@ -83,7 +83,11 @@ function makeRow(name) {
     button.addEventListener('click', () => {
       if (selected === slot) selected = null;
       else if (selected) move(selected, slot);
-      else if (slot.value !== null) selected = slot;
+      else if (slot.value !== null) {
+        const firstEmpty = target.find(destination => destination.value === null);
+        if (slot.name === 'source' && firstEmpty) move(slot,firstEmpty);
+        else selected = slot;
+      }
       render();
     });
     button.addEventListener('dragstart', event => {
