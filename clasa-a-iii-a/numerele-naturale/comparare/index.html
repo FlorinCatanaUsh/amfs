@@ -49,23 +49,50 @@ body>.amfs-back,body>.amfs-home{display:none!important}
 <script>
 function compare(a,b) { return a === b ? '=' : a < b ? '<' : '>'; }
 function generatePairs() {
-  const signs = ['<','<','<','=','=', '>','>','>'];
+  const randomInt = limit => Math.floor(Math.random() * limit);
+  const signs = ['<','<','<','>','>','>'];
   for (let index = signs.length - 1; index > 0; index--) {
-    const other = Math.floor(Math.random() * (index + 1));
+    const other = randomInt(index + 1);
     [signs[index], signs[other]] = [signs[other], signs[index]];
   }
+  signs.push('=', '=');
   const seen = new Set();
-  return signs.map(expected => {
+  const exercises = signs.map((expected, index) => {
     let a, b, key;
     do {
-      a = Math.floor(Math.random() * 10001);
-      b = expected === '=' ? a : Math.floor(Math.random() * 10001);
+      a = randomInt(index < 3 ? 10000 : 10001);
+      const units = a % 10;
+      const tens = Math.floor(a / 10) % 10;
+      const differentUnits = (units + 1 + randomInt(9)) % 10;
+      switch (index) {
+        case 0:
+          b = a - units + differentUnits;
+          break;
+        case 1: {
+          const differentTens = (tens + 1 + randomInt(9)) % 10;
+          b = a - a % 100 + 10 * differentTens + differentUnits;
+          break;
+        }
+        case 2: {
+          const prefix = Math.floor(a / 10);
+          const differentPrefix = (prefix + 1 + randomInt(999)) % 1000;
+          b = 10 * differentPrefix + units;
+          break;
+        }
+        default:
+          b = expected === '=' ? a : randomInt(10001);
+      }
       if (compare(a,b) !== expected) [a,b] = [b,a];
       key = a + ':' + b;
     } while (seen.has(key) || compare(a,b) !== expected);
     seen.add(key);
     return {a, b, expected};
   });
+  for (let index = exercises.length - 1; index > 0; index--) {
+    const other = randomInt(index + 1);
+    [exercises[index], exercises[other]] = [exercises[other], exercises[index]];
+  }
+  return exercises;
 }
 const pairs = document.querySelector('#pairs');
 const feedback = document.querySelector('#feedback');
