@@ -25,6 +25,12 @@ main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,1
 body>.amfs-back,body>.amfs-home{display:none!important}
 #alege{inset:0 auto auto 18%;width:17%;height:13.4%}
 #complete-tab{inset:0 auto auto 35%;width:17.2%;height:13.4%}
+.sign-options{position:absolute;z-index:5;left:calc(var(--x) + 4.02%);top:calc(var(--y) + 8.5%);display:flex;gap:.45cqw;padding:.53cqw;background:linear-gradient(#fff0cc,#e7bd83);border:1px solid #91582f;border-radius:.85cqw;box-shadow:0 .25cqw .65cqw #45281755,inset 0 1px #fff9}
+.sign-options[hidden]{display:none}
+.sign-options button{width:max(24px,4.4cqw);height:max(24px,4.4cqw);padding:0;border:1px solid #a3693c;border-radius:.58cqw;background:repeating-linear-gradient(3deg,#8b4e2010 0 1px,transparent 1px 5px),linear-gradient(#ffdaa5,#edb675);box-shadow:inset 0 1px 0 #fff8,0 .15cqw 0 #a56a39;color:#452817;font:800 max(17px,3cqw)/1 system-ui;text-shadow:0 1px #fff7;cursor:pointer;touch-action:manipulation}
+.sign-options button:hover{background:#ffe5bd}
+.sign-options button[aria-pressed="true"]{background:linear-gradient(#e9f7ff,#acd6f4);border-color:#245a96;box-shadow:inset 0 0 0 1px #245a96;color:#15376b}
+.sign-options button:focus-visible{outline:2px solid #245a96;outline-offset:2px}
 </style>
 </head>
 <body data-comparare-lesson>
@@ -65,8 +71,29 @@ function generatePairs() {
 const pairs = document.querySelector('#pairs');
 const feedback = document.querySelector('#feedback');
 let exercises = [];
+let openPicker;
+function closePicker(restoreFocus = false) {
+  if (!openPicker) return;
+  const {button,options} = openPicker;
+  options.hidden = true;
+  button.setAttribute('aria-expanded','false');
+  openPicker = undefined;
+  if (restoreFocus) button.focus();
+}
+document.addEventListener('click', event => {
+  if (openPicker && !openPicker.group.contains(event.target)) closePicker();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && openPicker) {
+    event.preventDefault();
+    closePicker(true);
+  }
+});
+
+
 
 function next() {
+  closePicker();
   feedback.textContent = '';
   exercises = generatePairs().map(({a,b,expected}, index) => {
     const group = document.createElement('div');
@@ -74,7 +101,17 @@ function next() {
     group.style.setProperty('--y', [28.45,41.98,55.55,69.02][index % 4] + '%');
     const left = document.createElement('span');
     const right = document.createElement('span');
-    const sign = document.createElement('select');
+    const sign = document.createElement('button');
+    sign.type = 'button';
+    sign.value = '';
+    sign.setAttribute('aria-expanded','false');
+    const options = document.createElement('div');
+    options.className = 'sign-options';
+    options.id = 'sign-options-' + index;
+    options.hidden = true;
+    options.setAttribute('role','group');
+    options.setAttribute('aria-label','Alege semnul');
+    sign.setAttribute('aria-controls',options.id);
     const mark = document.createElement('span');
     left.className = 'cell left';
     right.className = 'cell right';
@@ -84,13 +121,35 @@ function next() {
     right.textContent = b;
     sign.setAttribute('aria-label', 'Compară ' + a + ' cu ' + b);
     mark.setAttribute('aria-hidden', 'true');
-    for (const value of ['', '<', '=', '>']) sign.add(new Option(value, value));
-    sign.addEventListener('change', () => {
-      mark.textContent = '';
-      mark.removeAttribute('data-wrong');
-      feedback.textContent = '';
+    sign.addEventListener('click', () => {
+      const wasOpen = openPicker?.button === sign;
+      closePicker();
+      if (wasOpen) return;
+      options.hidden = false;
+      sign.setAttribute('aria-expanded','true');
+      openPicker = {button:sign, options, group};
+      for (const option of options.children) {
+        option.setAttribute('aria-pressed', String(option.textContent === sign.value));
+      }
+      (options.querySelector('[aria-pressed="true"]') || options.firstElementChild).focus();
     });
-    group.append(left, sign, right, mark);
+    for (const [value,label] of [['<','mai mic'],['=','egal'],['>','mai mare']]) {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = value;
+      option.setAttribute('aria-label',label);
+      option.addEventListener('click', () => {
+        sign.value = value;
+        sign.textContent = value;
+        sign.setAttribute('aria-label','Compară ' + a + ' cu ' + b + ', semn ales: ' + label);
+        mark.textContent = '';
+        mark.removeAttribute('data-wrong');
+        feedback.textContent = '';
+        closePicker(true);
+      });
+      options.append(option);
+    }
+    group.append(left, sign, right, mark, options);
     return {group, sign, mark, expected};
   });
   pairs.replaceChildren(...exercises.map(({group}) => group));
