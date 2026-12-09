@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="/assets/analytics.js"></script>
+<title>Comparare · Clasa I · AMFS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../tabla-comparare-clasa-i.webp") center/100% 100%}
+.hit{position:absolute;background:transparent;border:0;border-radius:8px;cursor:pointer}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cell{position:absolute;top:var(--y);height:8.1%;display:grid;place-items:center;margin:0;text-align:center;font:750 3.4cqw system-ui;color:#452817}
+.left{left:var(--x);width:6.8%}
+.right{left:calc(var(--x) + 15.8%);width:6.8%}
+.sign{left:calc(var(--x) + 9%);width:4.55%;appearance:none;padding:0;border:0;border-radius:.65cqw;background:transparent;text-align-last:center;cursor:pointer}
+.mark{left:calc(var(--x) + 23.75%);width:4.75%;color:#16663e}
+.mark[data-wrong]{color:#a22620}
+#verify{inset:85.4% auto auto 37.2%;width:9.9%;height:8.4%}
+#next{inset:85.4% auto auto 47.8%;width:16.5%;height:8.4%}
+#back{inset:85.8% auto auto 2.6%;width:9%;height:10.7%}
+#home{inset:80% auto auto 84%;width:13%;height:15%}
+body>.amfs-back,body>.amfs-home{display:none!important}
+</style>
+</head>
+<body>
+<main aria-label="Comparare · Clasa I">
+<h1 class="sr">Compară numerele folosind unul din semnele: mai mic, egal sau mai mare</h1>
+<form>
+<div id="pairs"></div>
+<button class="hit" id="verify" type="submit" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p class="sr" id="feedback" role="status"></p>
+</form>
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+function compare(a,b) { return a === b ? '=' : a < b ? '<' : '>'; }
+function generatePairs() {
+  const signs = ['<','<','<','=','=', '>','>','>'];
+  for (let index = signs.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [signs[index], signs[other]] = [signs[other], signs[index]];
+  }
+  const seen = new Set();
+  return signs.map(expected => {
+    let a, b, key;
+    do {
+      a = Math.floor(Math.random() * 101);
+      b = expected === '=' ? a : Math.floor(Math.random() * 101);
+      if (compare(a,b) !== expected) [a,b] = [b,a];
+      key = a + ':' + b;
+    } while (seen.has(key) || compare(a,b) !== expected);
+    seen.add(key);
+    return {a, b, expected};
+  });
+}
+const pairs = document.querySelector('#pairs');
+const feedback = document.querySelector('#feedback');
+let exercises = [];
+
+function next() {
+  feedback.textContent = '';
+  exercises = generatePairs().map(({a,b,expected}, index) => {
+    const group = document.createElement('div');
+    group.style.setProperty('--x', (index < 4 ? 10.37 : 50) + '%');
+    group.style.setProperty('--y', [28.45,41.98,55.55,69.02][index % 4] + '%');
+    const left = document.createElement('span');
+    const right = document.createElement('span');
+    const sign = document.createElement('select');
+    const mark = document.createElement('span');
+    left.className = 'cell left';
+    right.className = 'cell right';
+    sign.className = 'cell sign';
+    mark.className = 'cell mark';
+    left.textContent = a;
+    right.textContent = b;
+    sign.setAttribute('aria-label', 'Compară ' + a + ' cu ' + b);
+    mark.setAttribute('aria-hidden', 'true');
+    for (const value of ['', '<', '=', '>']) sign.add(new Option(value, value));
+    sign.addEventListener('change', () => {
+      mark.textContent = '';
+      mark.removeAttribute('data-wrong');
+      feedback.textContent = '';
+    });
+    group.append(left, sign, right, mark);
+    return {group, sign, mark, expected};
+  });
+  pairs.replaceChildren(...exercises.map(({group}) => group));
+}
+
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  let total = 0;
+  let empty = 0;
+  for (const {sign, mark, expected} of exercises) {
+    const correct = sign.value === expected;
+    total += Number(correct);
+    empty += Number(!sign.value);
+    mark.textContent = sign.value ? (correct ? '✓' : '×') : '';
+    mark.toggleAttribute('data-wrong', Boolean(sign.value) && !correct);
+  }
+  feedback.textContent = total + ' din opt corecte.' + (empty ? ' Alege un semn în căsuțele rămase.' : '');
+});
+document.querySelector('#next').addEventListener('click', next);
+next();
+</script>
+</body>
+</html>
