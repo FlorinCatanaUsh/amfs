@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script async src="/assets/analytics.js"></script>
+<title>Alege · Comparare · Clasa a II-a</title>
+<link rel="preload" as="image" href="/clasa-i/numerele-naturale/tabla-alege-clasa-i-2.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("/clasa-i/numerele-naturale/tabla-alege-clasa-i-1.webp") center/100% 100%}
+.hit{position:absolute;background:transparent;border:0;border-radius:8px;cursor:pointer}
+:focus-visible{outline:2px solid #16663e;outline-offset:-2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+main[data-range]{background-image:url("/clasa-i/numerele-naturale/tabla-alege-clasa-i-2.webp")}
+.word,.bound,.choice,.mark{position:absolute;display:grid;place-items:center;text-align:center;color:#452817;font:750 3.9cqw system-ui}
+.word,.bound{top:13%;height:11.5%;pointer-events:none}
+.word{left:44.75%;width:21.5%;font-size:3.3cqw}
+.bound{left:80.3%;width:11.4%}
+.second{top:26.3%}
+[hidden]{display:none!important}
+.choice{left:var(--x);top:var(--y);width:10.8%;height:12.75%;padding:0;border:0;border-radius:.55cqw;background:transparent;cursor:pointer;touch-action:manipulation}
+.choice[aria-pressed="true"]{color:#143969;background:radial-gradient(ellipse,#f2fbff,#a6d9fc);box-shadow:inset 0 0 0 .28cqw #245a96,0 0 .75cqw #398ee6b3}
+.mark{left:var(--x);top:var(--y);width:4.7%;height:8.5%;color:#16663e;font-size:3.2cqw;pointer-events:none}
+.mark[data-wrong]{color:#a22620}
+#compare{inset:0 auto auto 1.4%;width:17.2%;height:13.4%}
+#single{inset:83.1% auto auto 15.6%;width:11.5%;height:13.4%}
+#range{inset:83.1% auto auto 27.3%;width:11.5%;height:13.4%}
+#verify{inset:85% auto auto 46.5%;width:9.9%;height:8.4%}
+#next{inset:85% auto auto 57%;width:16.5%;height:8.4%}
+#back{inset:85% auto auto 2.2%;width:9%;height:10.8%}
+#home{inset:80% auto auto 84%;width:13%;height:15%}
+body>.amfs-back,body>.amfs-home{display:none!important}
+</style>
+</head>
+<body data-comparare-lesson>
+<main aria-label="Alege · Clasa a II-a">
+<a class="hit" id="compare" href="../" aria-label="Compară" data-comparare-link></a>
+<h1 class="sr" id="instruction"></h1>
+<span class="word" id="word" aria-hidden="true"></span>
+<span class="bound" id="bound" aria-hidden="true"></span>
+<span class="word second" id="word2" aria-hidden="true" hidden>mai mici</span>
+<span class="bound second" id="bound2" aria-hidden="true" hidden></span>
+<div id="choices" role="group" aria-labelledby="instruction"></div>
+<button class="hit" id="single" type="button" aria-label="Cu o variantă"></button>
+<button class="hit" id="range" type="button" aria-label="Cu două variante"></button>
+<button class="hit" id="verify" type="button" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p class="sr" id="feedback" role="status"></p>
+<a class="hit" id="back" href="../../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const all = Array.from({length:1001}, (_, index) => index);
+const random = (min,max) => min + Math.floor(Math.random() * (max - min + 1));
+function shuffle(list) {
+  const values = list.slice();
+  for (let index = values.length - 1; index > 0; index--) {
+    const other = random(0,index);
+    [values[index],values[other]] = [values[other],values[index]];
+  }
+  return values;
+}
+function generate(range) {
+  const greater = range || random(0,1) === 1;
+  const bound = random(5, range ? 991 : 995);
+  const upper = range ? random(bound + 6,997) : null;
+  const matches = number => range ? bound < number && number < upper : greater ? number > bound : number < bound;
+  const correct = shuffle(all.filter(matches)).slice(0,random(3,5));
+  const bounds = range ? [bound,upper] : [bound];
+  const incorrect = shuffle(all.filter(number => !matches(number) && !bounds.includes(number)));
+  return {greater,bound,upper,matches,numbers:shuffle([...correct,...bounds,...incorrect.slice(0,8-correct.length-bounds.length)])};
+}
+const get = id => document.getElementById(id);
+const board = document.querySelector('main');
+const feedback = get('feedback');
+let range = false;
+let rows = [];
+function next() {
+  const exercise = generate(range);
+  const word = exercise.greater ? 'mai mari' : 'mai mici';
+  board.toggleAttribute('data-range',range);
+  get('single').setAttribute('aria-pressed',String(!range));
+  get('range').setAttribute('aria-pressed',String(range));
+  get('word').textContent = word;
+  get('bound').textContent = exercise.bound;
+  get('word2').hidden = get('bound2').hidden = !range;
+  get('bound2').textContent = exercise.upper ?? '';
+  get('instruction').textContent = 'Alege numerele ' + word + ' decât ' + exercise.bound +
+    (range ? ' și mai mici decât ' + exercise.upper : '') + '.';
+  feedback.textContent = '';
+  rows = exercise.numbers.map((number,index) => {
+    const column = index % 4;
+    const secondRow = index >= 4;
+    const button = document.createElement('button');
+    const mark = document.createElement('span');
+    button.type = 'button';
+    button.className = 'choice';
+    button.textContent = number;
+    button.style.setProperty('--x',[16.99,34.87,52.69,70.51][column] + '%');
+    button.style.setProperty('--y',(secondRow ? 61.32 : 43.57) + '%');
+    button.setAttribute('aria-pressed','false');
+    mark.className = 'mark';
+    mark.setAttribute('aria-hidden','true');
+    mark.style.setProperty('--x',[28.85,46.79,64.71,82.66][column] + '%');
+    mark.style.setProperty('--y',((secondRow ? 65.65 : 47.86) - (column === 0 ? .55 : 0)) + '%');
+    button.addEventListener('click',() => {
+      button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed') !== 'true'));
+      mark.textContent = '';
+      mark.removeAttribute('data-wrong');
+      feedback.textContent = '';
+    });
+    return {button,mark,matches:exercise.matches(number)};
+  });
+  get('choices').replaceChildren(...rows.flatMap(({button,mark}) => [button,mark]));
+}
+get('single').addEventListener('click',() => {if (range) {range = false; next();}});
+get('range').addEventListener('click',() => {if (!range) {range = true; next();}});
+get('next').addEventListener('click',next);
+get('verify').addEventListener('click',() => {
+  let total = 0;
+  for (const {button,mark,matches} of rows) {
+    const correct = (button.getAttribute('aria-pressed') === 'true') === matches;
+    total += Number(correct);
+    mark.textContent = correct ? '✓' : '×';
+    mark.toggleAttribute('data-wrong',!correct);
+  }
+  feedback.textContent = total + ' din opt corecte.';
+});
+next();
+</script>
+<script src="/assets/comparare-fullscreen.js"></script>
+</body>
+</html>
