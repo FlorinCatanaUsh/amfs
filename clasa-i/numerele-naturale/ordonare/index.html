@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordonare · Clasa I · AMFS</title>
+<script async src="/assets/analytics.js"></script>
+<link rel="preload" as="image" href="fular-crescator.webp">
+<link rel="preload" as="image" href="fular-descrescator.webp">
+<link rel="preload" as="image" href="fes-turtit.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("tabla.webp") center/100% 100%}
+button,a.hit{appearance:none;position:absolute;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #164889;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#instruction{position:absolute;left:14.6%;top:14%;width:70.8%;height:16.5%;display:block}
+#lock{left:86.25%;top:14%;width:7.8%;height:16.5%;display:flex;align-items:end;justify-content:center;padding-bottom:.6cqw}
+#lock img{display:block;width:94%;max-height:100%;object-fit:contain;object-position:bottom;pointer-events:none}
+.slot{left:calc(6.96% + 12.95% * var(--i));width:8.42%;height:10%;border-radius:.3cqw;color:#ffe7a2;font:800 4cqw/1 Georgia,serif;text-shadow:0 .09em .08em #290b07;display:grid;place-items:center}
+.source{top:33.9%}
+.target{top:67%}
+.slot[data-filled]{background:repeat center/3.5cqw url("tesatura-jeton.webp");box-shadow:inset 0 0 0 .24cqw #a97623,inset 0 0 0 .42cqw #f6d076,0 .16cqw .22cqw #50371d66;border:.12cqw solid #65262c;cursor:grab}
+.slot[aria-pressed="true"],.slot[data-over]{outline:.28cqw solid #2872b7;outline-offset:.14cqw}
+.slot:disabled{cursor:default}
+.mark{position:absolute;left:calc(15.75% + 12.96% * var(--i));top:70.8%;width:3.47%;height:6.2%;display:grid;place-items:center;color:#16663e;font:800 2.85cqw system-ui;pointer-events:none}
+.mark[data-wrong]{color:#a22620}
+#verify{inset:84.9% auto auto 46.5%;width:9.9%;height:8.6%}
+#next{inset:84.9% auto auto 57%;width:16.5%;height:8.6%}
+#back{inset:85.3% auto auto 2.6%;width:9%;height:10.8%}
+#home{inset:80% auto auto 84%;width:13%;height:15%}
+</style>
+</head>
+<body data-comparare-lesson>
+<main aria-label="Ordonare · Clasa I">
+<img id="instruction" alt="">
+<button id="lock" type="button" aria-label="Fixează cerința" aria-pressed="false"><img src="fes-drept.webp" alt=""></button>
+<div id="source" role="group" aria-label="Jetoane de ordonat"></div>
+<div id="target" role="group" aria-label="Așază numerele de la stânga la dreapta"></div>
+<p class="sr" id="feedback" role="status"></p>
+<button id="verify" type="button" aria-label="Verifică!"></button>
+<button id="next" type="button" aria-label="Următorul exercițiu"></button>
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const count = 7;
+const get = id => document.getElementById(id);
+let ascending = true;
+let locked = false;
+let selected = null;
+let dragged = null;
+let numbers = [];
+function generate(previous) {
+  let result;
+  do {
+    const values = new Set();
+    while (values.size < count) values.add(Math.floor(Math.random() * 101));
+    result = [...values];
+  } while (result.join() === previous.join() ||
+    result.every((value,index) => index === 0 || value > result[index - 1]) ||
+    result.every((value,index) => index === 0 || value < result[index - 1]));
+  return result;
+}
+const source = makeRow('source');
+const target = makeRow('target');
+const marks = target.map((_,index) => {
+  const mark = document.createElement('span');
+  mark.className = 'mark';
+  mark.style.setProperty('--i',index);
+  mark.setAttribute('aria-hidden','true');
+  get('target').append(mark);
+  return mark;
+});
+function makeRow(name) {
+  return Array.from({length:count}, (_, index) => {
+    const button = document.createElement('button');
+    const slot = {button,name,index,value:null};
+    button.type = 'button';
+    button.className = 'slot ' + name;
+    button.style.setProperty('--i',index);
+    button.addEventListener('click', () => {
+      if (selected === slot) selected = null;
+      else if (selected) move(selected, slot);
+      else if (slot.value !== null) selected = slot;
+      render();
+    });
+    button.addEventListener('dragstart', event => {
+      if (slot.value === null) return event.preventDefault();
+      dragged = slot;
+      event.dataTransfer.setData('text/plain',String(slot.value));
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    button.addEventListener('dragend', () => {dragged = null;});
+    button.addEventListener('dragover', event => {if (dragged) event.preventDefault();});
+    button.addEventListener('drop', event => {
+      if (!dragged) return;
+      event.preventDefault();
+      move(dragged,slot);
+      dragged = null;
+      render();
+    });
+    get(name).append(button);
+    return slot;
+  });
+}
+function clearFeedback() {
+  get('feedback').textContent = '';
+  for (const mark of marks) {
+    mark.textContent = '';
+    mark.removeAttribute('data-wrong');
+  }
+}
+function move(from,to) {
+  if (from !== to) {
+    [from.value,to.value] = [to.value,from.value];
+    clearFeedback();
+  }
+  selected = null;
+}
+function render() {
+  for (const slot of [...source,...target]) {
+    const filled = slot.value !== null;
+    slot.button.textContent = slot.value ?? '';
+    slot.button.draggable = filled;
+    slot.button.disabled = slot.name === 'source' && !filled && !selected && !dragged;
+    slot.button.toggleAttribute('data-filled',filled);
+    slot.button.setAttribute('aria-pressed',String(selected === slot));
+    const label = slot.name === 'source' ? 'Jetonul ' : 'Poziția ';
+    slot.button.setAttribute('aria-label',label + (slot.index + 1) + ', ' + (filled ? slot.value : 'gol'));
+  }
+}
+function next() {
+  if (!locked) ascending = Math.random() < .5;
+  const order = ascending ? 'crescător' : 'descrescător';
+  get('instruction').src = 'fular-' + (ascending ? 'crescator' : 'descrescator') + '.webp';
+  get('instruction').alt = 'Ordonează ' + order + ' numerele!';
+  numbers = generate(numbers);
+  source.forEach((slot,index) => {slot.value = numbers[index];});
+  target.forEach(slot => {slot.value = null;});
+  selected = dragged = null;
+  clearFeedback();
+  render();
+}
+get('lock').addEventListener('click', () => {
+  locked = !locked;
+  get('lock').setAttribute('aria-pressed',String(locked));
+  get('lock').title = locked ? 'Reia alegerea aleatorie' : 'Fixează cerința afișată';
+  get('lock').firstElementChild.src = locked ? 'fes-turtit.webp' : 'fes-drept.webp';
+});
+get('next').addEventListener('click',next);
+get('verify').addEventListener('click',() => {
+  const sorted = [...numbers].sort((a,b) => ascending ? a-b : b-a);
+  let correct = 0;
+  let empty = 0;
+  target.forEach(({value},index) => {
+    const right = value === sorted[index];
+    correct += Number(right);
+    empty += Number(value === null);
+    marks[index].textContent = value === null ? '' : right ? '✓' : '×';
+    marks[index].toggleAttribute('data-wrong',value !== null && !right);
+  });
+  get('feedback').textContent = correct + ' din șapte corecte.' + (empty ? ' Completează pozițiile rămase.' : '');
+});
+next();
+</script>
+<script src="/assets/comparare-fullscreen.js"></script>
+</body>
+</html>
