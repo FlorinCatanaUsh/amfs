@@ -200,6 +200,8 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
 .reprezentare-link:hover,.reprezentare-link:focus-visible{outline:3px solid #fff3da;outline-offset:-3px}
 .operare-link{position:absolute;inset:3% 3% 64% 67%;border-radius:8px}
 .operare-link:hover,.operare-link:focus-visible{outline:3px solid #fff3da;outline-offset:-3px}
+.comparare-link{position:absolute;inset:36% 67% 35% 3%;border-radius:8px}
+.comparare-link:hover,.comparare-link:focus-visible{outline:3px solid #fff3da;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -210,6 +212,7 @@ main.lesson-view{width:100%;height:100vh;height:100dvh;padding:clamp(4px,1vmin,1
 <a class="writing-link" href="?lectie=scriere" aria-label="Scrierea numerelor"></a>
 <a class="formare-link" href="./formare/" aria-label="Deschide lecția Formare"></a>
 <a class="operare-link" href="./operare/" aria-label="Deschide lecția Operare"></a>
+<a class="comparare-link" href="./comparare/" aria-label="Deschide lecția Comparare" data-comparare-link></a>
 <a class="reprezentare-link" href="./reprezentare/" aria-label="Deschide lecția Reprezentare"></a>
 <div class="cabinet-footer"><a class="cabinet-back" href="/clasa-a-iii-a/" aria-label="Înapoi la clasă">← Înapoi</a></div>
 </div>
@@ -402,5 +405,6 @@ window.addEventListener('popstate',() => {
 });
 render();
 </script>
+<script src="/assets/comparare-fullscreen.js"></script>
 </body>
 </html>
