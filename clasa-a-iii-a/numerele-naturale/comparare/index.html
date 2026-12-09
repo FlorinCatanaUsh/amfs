@@ -74,9 +74,10 @@ function generatePairs() {
           break;
         }
         case 2: {
-          const prefix = Math.floor(a / 10);
-          const differentPrefix = (prefix + 1 + randomInt(999)) % 1000;
-          b = 10 * differentPrefix + units;
+          const thousands = Math.floor(a / 1000);
+          const hundreds = Math.floor(a / 100) % 10;
+          const differentHundreds = (hundreds + 1 + randomInt(9)) % 10;
+          b = 1000 * thousands + 100 * differentHundreds + randomInt(100);
           break;
         }
         default:
