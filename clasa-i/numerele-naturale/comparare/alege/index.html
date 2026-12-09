@@ -36,10 +36,10 @@ body>.amfs-back,body>.amfs-home{display:none!important}
 #complete-tab{inset:0 auto auto 35%;width:17.2%;height:13.4%}
 </style>
 </head>
-<body>
+<body data-comparare-lesson>
 <main aria-label="Alege · Clasa I">
-<a class="hit" id="complete-tab" href="../completeaza/" aria-label="Completează"></a>
-<a class="hit" id="compare" href="../" aria-label="Compară"></a>
+<a class="hit" id="complete-tab" href="../completeaza/" aria-label="Completează" data-comparare-link></a>
+<a class="hit" id="compare" href="../" aria-label="Compară" data-comparare-link></a>
 <h1 class="sr" id="instruction"></h1>
 <span class="word" id="word" aria-hidden="true"></span>
 <span class="bound" id="bound" aria-hidden="true"></span>
@@ -133,5 +133,6 @@ get('verify').addEventListener('click',() => {
 });
 next();
 </script>
+<script src="/assets/comparare-fullscreen.js"></script>
 </body>
 </html>

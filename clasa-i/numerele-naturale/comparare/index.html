@@ -27,10 +27,10 @@ body>.amfs-back,body>.amfs-home{display:none!important}
 #complete-tab{inset:0 auto auto 35%;width:17.2%;height:13.4%}
 </style>
 </head>
-<body>
+<body data-comparare-lesson>
 <main aria-label="Comparare · Clasa I">
-<a class="hit" id="complete-tab" href="./completeaza/" aria-label="Completează"></a>
-<a class="hit" id="alege" href="./alege/" aria-label="Alege"></a>
+<a class="hit" id="complete-tab" href="./completeaza/" aria-label="Completează" data-comparare-link></a>
+<a class="hit" id="alege" href="./alege/" aria-label="Alege" data-comparare-link></a>
 <h1 class="sr">Compară numerele folosind unul din semnele: mai mic, egal sau mai mare</h1>
 <form>
 <div id="pairs"></div>
@@ -112,5 +112,6 @@ document.querySelector('form').addEventListener('submit', event => {
 document.querySelector('#next').addEventListener('click', next);
 next();
 </script>
+<script src="/assets/comparare-fullscreen.js"></script>
 </body>
 </html>
