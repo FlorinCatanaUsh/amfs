@@ -95,6 +95,8 @@ function next() {
       mark.textContent = '';
       mark.removeAttribute('data-wrong');
       feedback.textContent = '';
+      const digitsToAdvance = value === 100 ? 3 : 2;
+      if (term.value.length >= digitsToAdvance) answers[index - shown + 1]?.term.focus();
     });
     answers.push({term,mark,value});
   });
