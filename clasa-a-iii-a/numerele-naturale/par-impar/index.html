@@ -60,7 +60,7 @@ const previous={};
 const random=n=>Math.floor(Math.random()*n);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function generate(){
-  const max=tab==='sorteaza'?10000:999;
+  const max=tab==='sorteaza'?10000:9999;
   const count=2+random(3), values=new Set();
   for(let parity=0;parity<2;parity++){
     const target=parity===0?count:6-count;
