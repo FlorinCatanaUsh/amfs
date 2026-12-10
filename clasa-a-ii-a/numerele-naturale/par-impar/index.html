@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Par/Impar · Clasa a II-a · AMFS</title>
+<script async src="/assets/analytics.js"></script>
+<link rel="preload" as="image" href="../clasa-a-ii-a-par-impar-tab2.webp?v=4c4576bd">
+<link rel="preload" as="image" href="../jeton-3-cifre.webp?v=bb4f467e">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../clasa-a-ii-a-par-impar-tab1.webp?v=cc09b0f1") center/100% 100% no-repeat;user-select:none}
+main[data-tab="alege"]{background-image:url("../clasa-a-ii-a-par-impar-tab2.webp?v=4c4576bd")}
+.hit,.slot,.choice{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #185994;outline-offset:1px}
+.slot,.number,.choice,.mark,.ghost{position:absolute;display:grid;place-items:center;left:var(--x);top:var(--y);width:var(--w);height:var(--h)}
+.slot,.ghost{font:800 3.05cqw/1 Georgia,serif;color:#48250f;border-radius:1cqw;touch-action:none}
+.slot[data-filled],.ghost{background:url("../jeton-3-cifre.webp?v=bb4f467e") center/156.5% 125% no-repeat}
+.slot[aria-pressed="true"],.slot[data-over]{outline:.24cqw solid #2260a0;outline-offset:.1cqw}
+.slot[data-dragging]{opacity:.25}
+.ghost{pointer-events:none;z-index:20}
+.number{font:800 2.85cqw/1 Georgia,serif;pointer-events:none}
+.choice{border-radius:.5cqw}
+.choice[aria-pressed="true"]{background:#2363a94a;box-shadow:inset 0 0 0 .25cqw #245a96}
+.choice[aria-pressed="true"]::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#0f468519}
+.mark{font:900 3.15cqw/1 system-ui;color:#16703c;pointer-events:none}
+.mark[data-wrong]{color:#b12123}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+#sort{left:2.5%;top:3%;width:18%;height:13%}
+#choose{left:20.5%;top:3%;width:17.6%;height:13%}
+#verify{left:36.4%;top:86.5%;width:10.1%;height:9%}
+#next{left:47%;top:86.5%;width:16.7%;height:9%}
+main[data-tab="alege"] #verify{left:46.4%;top:84.6%}
+main[data-tab="alege"] #next{left:57%;top:84.6%}
+#back{left:2.5%;top:85%;width:9.2%;height:11%}
+#home{left:84%;top:80%;width:13%;height:15%}
+body>.amfs-back,body>.amfs-home{display:none!important}
+</style>
+</head>
+<body data-comparare-lesson>
+<main data-tab="sorteaza" aria-label="Par sau impar">
+<button class="hit" id="sort" type="button" aria-label="Sortează" aria-pressed="true"></button>
+<button class="hit" id="choose" type="button" aria-label="Alege" aria-pressed="false"></button>
+<h1 class="sr" id="instruction">Pune fiecare jeton în cutia potrivită!</h1>
+<div id="exercise" role="group" aria-labelledby="instruction"></div>
+<button class="hit" id="verify" type="button" aria-label="Verifică!"></button>
+<button class="hit" id="next" type="button" aria-label="Următorul exercițiu"></button>
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+<p class="sr" id="feedback" role="status"></p>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const board=document.querySelector('main'), exercise=get('exercise');
+let tab='sorteaza', slots=[], rows=[], selected=null, drag=null, ignoreClickUntil=0;
+const previous={};
+const random=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=random(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function generate(){
+  const max=1000;
+  const count=2+random(3), values=new Set();
+  for(let parity=0;parity<2;parity++){
+    const target=parity===0?count:6-count;
+    for(let i=0;i<target;i++){
+      let n;do{n=2*random(Math.floor((max-parity)/2)+1)+parity;}while(values.has(n));
+      values.add(n);
+    }
+  }
+  const numbers=shuffle([...values]);
+  if(numbers.join()===previous[tab])return generate();
+  previous[tab]=numbers.join();
+  return numbers;
+}
+function position(el,x,y,w,h){for(const [key,value] of Object.entries({x,y,w,h}))el.style.setProperty('--'+key,value+'%');return el;}
+function element(tag,cls,x,y,w,h){const el=position(document.createElement(tag),x,y,w,h);el.className=cls;if(tag==='button')el.type='button';exercise.append(el);return el;}
+function makeMark(x,y,w,h){const m=element('span','mark',x,y,w,h);m.setAttribute('aria-hidden','true');return m;}
+function mark(m,right){m.textContent=right?'✓':'×';m.toggleAttribute('data-wrong',!right);}
+function clearMark(m){if(m){m.textContent='';m.removeAttribute('data-wrong');}}
+function clearFeedback(){get('feedback').textContent='';}
+function fmt(n){return String(n);}
+function renderSlots(){
+  for(const s of slots){
+    s.el.textContent=s.value===null?'':fmt(s.value);
+    s.el.toggleAttribute('data-filled',s.value!==null);
+    s.el.setAttribute('aria-pressed',String(selected===s));
+    s.el.setAttribute('aria-label',(s.parity===null?'Raft':s.parity===0?'Cutia PARE':'Cutia IMPARE')+', locul '+(s.index+1)+', '+(s.value===null?'gol':s.value));
+  }
+}
+function move(from,to){
+  if(from!==to && from.value!==null){[from.value,to.value]=[to.value,from.value];clearMark(from.mark);clearMark(to.mark);clearFeedback();}
+  selected=null;renderSlots();
+}
+function clickSlot(s){
+  if(Date.now()<ignoreClickUntil)return;
+  if(selected===s){selected=null;renderSlots();}
+  else if(selected){move(selected,s);}
+  else if(s.value!==null){selected=s;renderSlots();}
+}
+function endDrag(e,cancel=false){
+  if(!drag||drag.id!==e.pointerId)return;
+  const d=drag;drag=null;
+  if(d.ghost){
+    const target=cancel?null:slots.find(s=>{const r=s.el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;});
+    d.ghost.remove();d.s.el.removeAttribute('data-dragging');
+    for(const s of slots)s.el.removeAttribute('data-over');
+    ignoreClickUntil=Date.now()+350;
+    if(target)move(d.s,target);else renderSlots();
+  }
+}
+function makeSlot(x,y,w,h,parity,index,value=null,m=null){
+  const el=element('button','slot',x,y,w,h);
+  const s={el,parity,index,value,mark:m};
+  el.addEventListener('click',()=>clickSlot(s));
+  el.addEventListener('pointerdown',e=>{
+    if(s.value===null||e.button!==0||drag)return;
+    drag={s,id:e.pointerId,x:e.clientX,y:e.clientY,ghost:null};
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.ghost&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    const rect=board.getBoundingClientRect();
+    if(!drag.ghost){
+      const size=el.getBoundingClientRect();
+      drag.ghost=document.createElement('span');drag.ghost.className='ghost';drag.ghost.textContent=fmt(s.value);
+      drag.ghost.style.width=size.width+'px';drag.ghost.style.height=size.height+'px';board.append(drag.ghost);
+      el.setAttribute('data-dragging','');
+    }
+    drag.ghost.style.left=(e.clientX-rect.left)+'px';drag.ghost.style.top=(e.clientY-rect.top)+'px';drag.ghost.style.transform='translate(-50%,-50%)';
+    for(const slot of slots){const r=slot.el.getBoundingClientRect();slot.el.toggleAttribute('data-over',slot!==s&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);}
+  });
+  el.addEventListener('pointerup',e=>endDrag(e));
+  el.addEventListener('pointercancel',e=>endDrag(e,true));
+  slots.push(s);
+}
+function sorting(numbers){
+  [9.85,23.42,37.0,50.55,64.12,77.67].forEach((x,i)=>makeSlot(x,33.3,11.65,8.1,null,i,numbers[i]));
+  for(let p=0;p<2;p++)for(let i=0;i<4;i++){
+    const x=(p?53.05:10.65)+(i%2)*17.12;
+    const y=(p?56.48:56.8)+Math.floor(i/2)*10.65;
+    const m=makeMark(x+12.52,y+.85,4.0,7.4);
+    makeSlot(x+.18,y+.18,11.66,9.0,p,i,null,m);
+  }
+  renderSlots();
+}
+function choosing(numbers){
+  numbers.forEach((value,i)=>{
+    const col=i>=3?1:0, row=i%3, dx=col*41.0, y=38.2+row*14.5;
+    const n=element('span','number',12.65+dx,y+1.6,9.35,7.9);n.textContent=fmt(value);
+    const m=makeMark(44.8+dx,y+1.5,3.45,6.2);
+    const buttons=[element('button','choice',23.7+dx,y,7.9,9.3),element('button','choice',33.85+dx,y,10.7,9.3)];
+    const r={value,answer:null,buttons,mark:m};
+    buttons.forEach((b,p)=>{
+      b.setAttribute('aria-label',value+' este '+(p?'impar':'par'));
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{
+        r.answer=r.answer===p?null:p;
+        buttons.forEach((button,q)=>button.setAttribute('aria-pressed',String(r.answer===q)));
+        clearMark(m);clearFeedback();
+      });
+    });
+    rows.push(r);
+  });
+}
+function next(){
+  if(drag?.ghost)drag.ghost.remove();
+  drag=null;selected=null;slots=[];rows=[];exercise.replaceChildren();clearFeedback();
+  const numbers=generate();
+  if(tab==='sorteaza')sorting(numbers);else choosing(numbers);
+}
+function switchTab(mode){
+  if(tab===mode)return;
+  tab=mode;board.dataset.tab=mode;
+  get('sort').setAttribute('aria-pressed',String(mode==='sorteaza'));
+  get('choose').setAttribute('aria-pressed',String(mode==='alege'));
+  get('instruction').textContent=mode==='sorteaza'?'Pune fiecare jeton în cutia potrivită!':'Alege pentru fiecare jeton ce fel de număr este!';
+  next();
+}
+get('sort').onclick=()=>switchTab('sorteaza');
+get('choose').onclick=()=>switchTab('alege');
+get('next').onclick=next;
+get('verify').onclick=()=>{
+  let correct=0,answered=0;
+  if(tab==='sorteaza'){
+    for(const s of slots.filter(s=>s.parity!==null)){
+      if(s.value===null){clearMark(s.mark);continue;}
+      answered++;const right=s.value%2===s.parity;correct+=Number(right);mark(s.mark,right);
+    }
+  }else{
+    for(const r of rows){
+      if(r.answer===null){clearMark(r.mark);continue;}
+      answered++;const right=r.answer===r.value%2;correct+=Number(right);mark(r.mark,right);
+    }
+  }
+  get('feedback').textContent=correct+' din șase corecte.'+(answered<6?' Completează răspunsurile rămase.':'');
+};
+next();
+</script>
+<script src="/assets/comparare-fullscreen.js"></script>
+</body>
+</html>
