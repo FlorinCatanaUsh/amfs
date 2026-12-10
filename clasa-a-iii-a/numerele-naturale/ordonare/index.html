@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ordonare · Clasa a III-a · AMFS</title>
 <script async src="/assets/analytics.js"></script>
-<link rel="preload" as="image" href="panglica-crescator.webp">
-<link rel="preload" as="image" href="panglica-descrescator.webp">
+<link rel="preload" as="image" href="panglica-crescator.webp?v=2">
+<link rel="preload" as="image" href="panglica-descrescator.webp?v=2">
 <link rel="preload" as="image" href="carte-inchisa.webp">
 <style>
 *{box-sizing:border-box}
@@ -149,7 +149,7 @@ function render() {
 function next() {
   if (!locked) ascending = Math.random() < .5;
   const order = ascending ? 'crescător' : 'descrescător';
-  get('instruction').src = 'panglica-' + (ascending ? 'crescator' : 'descrescator') + '.webp';
+  get('instruction').src = 'panglica-' + (ascending ? 'crescator' : 'descrescator') + '.webp?v=2';
   get('instruction').alt = 'Ordonează ' + order + ' numerele:';
   numbers = generate(numbers);
   source.forEach((slot,index) => {slot.value = numbers[index];});
