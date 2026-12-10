@@ -10,10 +10,10 @@ if(window.AFRAME)AFRAME.registerComponent('amfs-walk',{
  for(const b of document.querySelectorAll('#moves button')){const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);this.keys[k]=true;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>this.keys[k]=false);}
  this.scene.addEventListener('exit-vr',()=>{this.left={x:0,y:0};this.right={x:0,y:0};});
  },
- tick(t,dt){if(!this.cam||!dt)return;let x=(this.keys.KeyD||this.keys.ArrowRight?1:0)-(this.keys.KeyA||this.keys.ArrowLeft?1:0),y=(this.keys.KeyS||this.keys.ArrowDown?1:0)-(this.keys.KeyW||this.keys.ArrowUp?1:0);
+ tick(t,dt){if(!this.cam)this.cam=document.getElementById('cam');if(!this.cam||!dt)return;let x=(this.keys.KeyD||this.keys.ArrowRight?1:0)-(this.keys.KeyA||this.keys.ArrowLeft?1:0),y=(this.keys.KeyS||this.keys.ArrowDown?1:0)-(this.keys.KeyW||this.keys.ArrowUp?1:0);
  const xr=this.scene.renderer&&this.scene.renderer.xr,s=xr&&xr.getSession();let turn=0;
  if(s){x=0;y=0;for(const src of s.inputSources){if(!src.gamepad)continue;const a=src.gamepad.axes, i=a.length>=4?2:0;if(src.handedness==='left'||src.handedness==='none'){x=a[i]||0;y=a[i+1]||0;}else if(src.handedness==='right')turn=a[i]||0;}if(Math.abs(turn)>.7&&this.turnReady){this.el.object3D.rotation.y-=Math.sign(turn)*Math.PI/6;this.turnReady=false;}if(Math.abs(turn)<.25)this.turnReady=true;}
- const dead=v=>Math.abs(v)<.18?0:v;x=dead(x);y=dead(y);if(!x&&!y)return;this.cam.object3D.getWorldDirection(this.dir);this.dir.y=0;this.dir.normalize();const p=this.el.object3D.position,step=Math.min(dt,60)*.001*.95,n=Math.max(1,Math.hypot(x,y)),dx=(-this.dir.x*y-this.dir.z*x)*step/n,dz=(-this.dir.z*y+this.dir.x*x)*step/n;
+ const dead=v=>Math.abs(v)<.18?0:v;x=dead(x);y=dead(y);if(!x&&!y)return;const camera=this.cam.getObject3D('camera');if(!camera)return;camera.getWorldDirection(this.dir);this.dir.y=0;this.dir.normalize();const p=this.el.object3D.position,step=Math.min(dt,60)*.001*.95,n=Math.max(1,Math.hypot(x,y)),dx=(-this.dir.x*y-this.dir.z*x)*step/n,dz=(-this.dir.z*y+this.dir.x*x)*step/n;
  const ok=(a,b)=>a>-3.65&&a<3.65&&b>-4.15&&b<4.15&&!(window.blockers||[]).some(q=>Math.abs(a-q[0])<q[2]+.16&&Math.abs(b-q[1])<q[3]+.16);
  if(ok(p.x+dx,p.z))p.x+=dx;if(ok(p.x,p.z+dz))p.z+=dz;
  }
