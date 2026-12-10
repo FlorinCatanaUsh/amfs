@@ -1,60 +1,61 @@
 <!doctype html>
-<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMFS – Laborator VR</title>
-<style>body{margin:0;background:#eee3cf;font:16px system-ui,sans-serif}.toolbar{position:fixed;top:12px;left:12px;z-index:10;max-width:calc(100% - 24px);background:#fff8e9f2;border-radius:12px;padding:10px 14px;color:#493620;box-shadow:0 2px 12px #0003}.toolbar a,.toolbar button{display:inline-block;font:inherit;font-weight:bold;color:white;background:#31584a;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}.toolbar p{margin:8px 0 0;font-size:13px}.toolbar[hidden]{display:none}</style>
-<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script></head><body>
-<div class="toolbar" id="toolbar"><a href="/">Înapoi la AMFS</a> <button id="enter" type="button" hidden>Intră în VR</button><p id="status">Se încarcă scena 3D...</p></div>
-<a-scene renderer="antialias: true; colorManagement: true" xr-mode-ui="enabled: true; XRMode: vr" background="color: #f4ede0">
-<a-entity light="type: ambient; intensity: 1.1; color: #fff3df"></a-entity><a-entity light="type: directional; intensity: 1.2; color: #fff5e3" position="-3 3 2"></a-entity>
-<a-box position="0 -.1 0" width="8" height="0.2" depth="9" color="#bba181"></a-box>
-<a-box position="0 1.65 -4.5" width="8" height="3.3" depth="0.15" color="#e9dfc5"></a-box>
-<a-box position="0 1.65 4.5" width="8" height="3.3" depth="0.15" color="#e9dfc5"></a-box>
-<a-box position="-4 1.65 0" width="0.15" height="3.3" depth="9" color="#e8dfcb"></a-box>
-<a-box position="4 1.65 0" width="0.15" height="3.3" depth="9" color="#e8dfcb"></a-box>
-<a-box position="0 3.35 0" width="8" height="0.12" depth="9" color="#f4ede0"></a-box>
-<a-box position="0 1.95 -4.33" width="4.45" height="1.65" depth="0.18" color="#704927"></a-box>
-<a-box position="0 1.95 -4.21" width="4.22" height="1.43" depth="0.08" color="#21483d"></a-box>
-<a-text value="AMFS\n12 + 8 = 20\n5 x 4 = 20" position="0 1.98 -4.15" align="center" color="#fff4d5" width="4.4"></a-text>
-<a-box position="0 1.1 -4.12" width="4.35" height="0.07" depth="0.22" color="#8a5b39"></a-box>
-<a-box position="-2 .76 -1.9" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-2.48 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2.48 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2 .43 -1.21" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="-2 .73 -1.02" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-2.17 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-2.17 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="-2 .76 -0.15" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-2.48 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2.48 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2 .43 0.5399999999999999" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="-2 .73 0.73" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-2.17 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-2.17 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="-2 .76 1.6" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-2.48 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2.48 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-1.52 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-2 .43 2.29" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="-2 .73 2.48" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-2.17 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-2.17 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-1.83 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="0 .76 -1.9" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-0.48 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-0.48 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0 .43 -1.21" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="0 .73 -1.02" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-0.17 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-0.17 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="0 .76 -0.15" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-0.48 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-0.48 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0 .43 0.5399999999999999" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="0 .73 0.73" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-0.17 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-0.17 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="0 .76 1.6" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="-0.48 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="-0.48 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0.48 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="0 .43 2.29" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="0 .73 2.48" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="-0.17 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="-0.17 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="0.17 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="2 .76 -1.9" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="1.52 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="1.52 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 -2.12" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 -1.68" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2 .43 -1.21" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="2 .73 -1.02" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="1.83 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="1.83 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 -1.3599999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 -1.06" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="2 .76 -0.15" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="1.52 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="1.52 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 -0.37" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 0.07" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2 .43 0.5399999999999999" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="2 .73 0.73" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="1.83 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="1.83 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 0.3899999999999999" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 0.69" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="2 .76 1.6" width="1.15" height="0.08" depth="0.56" color="#c79b66"></a-box><a-box position="1.52 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="1.52 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 1.3800000000000001" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2.48 .36 1.82" width="0.065" height="0.72" depth="0.065" color="#6e5948"></a-box><a-box position="2 .43 2.29" width="0.43" height="0.09" depth="0.43" color="#a37346"></a-box><a-box position="2 .73 2.48" width="0.43" height="0.46" depth="0.07" color="#b78958"></a-box><a-box position="1.83 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="1.83 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 2.14" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box><a-box position="2.17 .21 2.44" width="0.045" height="0.42" depth="0.045" color="#6e5948"></a-box>
-<a-box position="-3.89 2.03 -2" width="0.08" height="1.4" depth="1.4" color="#9cc7dd"></a-box>
-<a-box position="-3.89 2.03 0" width="0.08" height="1.4" depth="1.4" color="#9cc7dd"></a-box>
-<a-box position="-3.89 2.03 2" width="0.08" height="1.4" depth="1.4" color="#9cc7dd"></a-box>
-<a-box position="-3.83 2.03 -2" width="0.04" height="1.4" depth="0.045" color="#f7f0dd"></a-box>
-<a-box position="-3.83 2.03 -2" width="0.04" height="0.045" depth="1.4" color="#f7f0dd"></a-box>
-<a-box position="-3.83 2.03 0" width="0.04" height="1.4" depth="0.045" color="#f7f0dd"></a-box>
-<a-box position="-3.83 2.03 0" width="0.04" height="0.045" depth="1.4" color="#f7f0dd"></a-box>
-<a-box position="-3.83 2.03 2" width="0.04" height="1.4" depth="0.045" color="#f7f0dd"></a-box>
-<a-box position="-3.83 2.03 2" width="0.04" height="0.045" depth="1.4" color="#f7f0dd"></a-box>
-<a-box position="3.45 1.15 -3.1" width="0.85" height="2.3" depth="1.5" color="#916139"></a-box>
-<a-box position="3.02 0.5499999999999999 -3.1" width="0.06" height="0.04" depth="1.43" color="#e0b988"></a-box>
-<a-box position="3.02 1.2 -3.1" width="0.06" height="0.04" depth="1.43" color="#e0b988"></a-box>
-<a-box position="3.02 1.85 -3.1" width="0.06" height="0.04" depth="1.43" color="#e0b988"></a-box>
-<a-box position="0 .88 -3.05" width="1.5" height="0.09" depth="0.65" color="#af8050"></a-box>
-<a-box position="-0.65 .42 -3.3" width="0.07" height="0.84" depth="0.07" color="#6e5948"></a-box>
-<a-box position="-0.65 .42 -2.8" width="0.07" height="0.84" depth="0.07" color="#6e5948"></a-box>
-<a-box position="0.65 .42 -3.3" width="0.07" height="0.84" depth="0.07" color="#6e5948"></a-box>
-<a-box position="0.65 .42 -2.8" width="0.07" height="0.84" depth="0.07" color="#6e5948"></a-box>
-<a-box position="-0.45 1.04 -3.05" width="0.19" height="0.23" depth="0.19" color="#bd4745"></a-box>
-<a-box position="-0.22 1.04 -3.05" width="0.19" height="0.23" depth="0.19" color="#d9a83b"></a-box>
-<a-box position="0 1.04 -3.05" width="0.19" height="0.23" depth="0.19" color="#467eaa"></a-box>
-<a-box position="0.22 1.04 -3.05" width="0.19" height="0.23" depth="0.19" color="#4b9b66"></a-box>
-<a-box position="0.45 1.04 -3.05" width="0.19" height="0.23" depth="0.19" color="#bd4745"></a-box>
-<a-box position="-2 3.22 0" width="1.5" height="0.08" depth="0.45" color="#fff8df"></a-box>
-<a-box position="2 3.22 0" width="1.5" height="0.08" depth="0.45" color="#fff8df"></a-box>
-<a-entity position="0 0 3.5"><a-camera position="0 1.6 0" wasd-controls="enabled: false" look-controls="enabled: true"></a-camera></a-entity>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMFS – Prima pagină VR</title>
+<style>body{margin:0;background:#233e51;font:16px system-ui,sans-serif}.toolbar{position:fixed;top:12px;left:12px;z-index:10;max-width:calc(100% - 24px);background:#fff8e9f2;border-radius:12px;padding:10px 14px;color:#493620;box-shadow:0 2px 12px #0003}.toolbar a,.toolbar button{display:inline-block;font:inherit;font-weight:bold;color:white;background:#31584a;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}.toolbar p{margin:8px 0 0;font-size:13px}.toolbar[hidden],button[hidden]{display:none}</style>
+<script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+<script>
+if(window.AFRAME){
+AFRAME.registerComponent('amfs-relief',{
+ init:function(){
+  const T=AFRAME.THREE, el=this.el, geometry=new T.PlaneGeometry(1,1,256,144);
+  const smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  // Polygons follow the original artwork, in normalized image coordinates.
+  const masks=[
+    {d:11.2,p:[[.22,.025],[.78,.005],[.79,.15],[.68,.22],[.28,.21],[.21,.12]]},
+    {d:10.1,p:[[.07,.31],[.22,.20],[.29,.26],[.38,.22],[.64,.22],[.70,.29],[.77,.20],[.93,.30],[.93,.63],[.07,.64]]},
+    {d:7.7,p:[[.0,.62],[.28,.59],[.32,.56],[.39,.60],[.39,.74],[.33,.79],[.0,.76]]},
+    {d:7.7,p:[[.61,.59],[.68,.56],[.72,.60],[1,.62],[1,.76],[.67,.76],[.61,.70]]},
+    {d:6.25,p:[[.78,.45],[.96,.41],[.98,.69],[.96,.85],[.91,.85],[.91,.72],[.80,.70],[.77,.82],[.75,.82],[.77,.64]]},
+    {d:5.15,p:[[.075,.85],[.10,.83],[.10,.78],[.12,.78],[.12,.73],[.165,.72],[.17,.77],[.19,.79],[.19,.84],[.21,.85],[.21,.94],[.075,.94]]},
+    {d:5.10,p:[[.22,.85],[.24,.84],[.24,.73],[.34,.73],[.34,.84],[.355,.85],[.355,.94],[.22,.94]]},
+    {d:5.05,p:[[.365,.85],[.38,.84],[.38,.72],[.485,.72],[.49,.84],[.50,.86],[.50,.94],[.365,.94]]},
+    {d:5.10,p:[[.51,.85],[.52,.83],[.565,.72],[.58,.74],[.60,.79],[.61,.75],[.635,.83],[.64,.86],[.64,.94],[.51,.94]]},
+    {d:5.15,p:[[.645,.85],[.66,.83],[.66,.76],[.68,.72],[.72,.71],[.75,.75],[.76,.81],[.79,.84],[.80,.86],[.80,.94],[.645,.94]]},
+    {d:8.0,p:[[0,0],[.15,0],[.15,.16],[.09,.24],[.085,.76],[.04,.78],[.035,.25],[0,.21]]},
+    {d:8.0,p:[[.87,0],[1,0],[1,.77],[.96,.76],[.96,.33],[.92,.22],[.87,.14]]}
+  ];
+  function weight(x,y,p){let inside=false, dist=Infinity;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));dist=Math.min(dist,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy));if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return smooth(-.017,.017,inside?dist:-dist);}
+  function depth(x,y){let d=14-8.3*smooth(.52,1,y);for(const m of masks){const w=weight(x,y,m.p);d=d+(Math.min(d,m.d)-d)*w;}return d;}
+  const pos=geometry.attributes.position,uv=geometry.attributes.uv;
+  for(let i=0;i<pos.count;i++){const u=uv.getX(i),v=uv.getY(i),d=depth(u,1-v);pos.setXYZ(i,(u-.5)*1.62*d,(v-.5)*.91125*d,-d);}
+  pos.needsUpdate=true;geometry.computeBoundingSphere();
+  const material=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false});
+  const mesh=new T.Mesh(geometry,material);el.setObject3D('mesh',mesh);
+  new T.TextureLoader().load('/atelierul-de-matematica.webp?v=e988b7ec',texture=>{if('colorSpace' in texture&&T.SRGBColorSpace)texture.colorSpace=T.SRGBColorSpace;else if(T.sRGBEncoding)texture.encoding=T.sRGBEncoding;texture.anisotropy=4;material.map=texture;material.needsUpdate=true;el.emit('relief-ready');},undefined,()=>el.emit('relief-error'));
+  const targets=[
+    [.0745,.715,.137,.235,'/clasa-pregatitoare/'],
+    [.221,.715,.1335,.235,'/clasa-i/'],
+    [.364,.715,.139,.235,'/clasa-a-ii-a/'],
+    [.5075,.715,.1325,.235,'/clasa-a-iii-a/'],
+    [.6465,.715,.146,.235,'/clasa-a-iv-a/'],
+    [.767,.427,.208,.268,'/tabla/']
+  ];
+  let navigating=false;
+  el.addEventListener('click',async e=>{const hit=e.detail&&e.detail.intersection;if(!hit||!hit.uv||navigating)return;const u=hit.uv.x,v=1-hit.uv.y;const t=targets.find(a=>u>=a[0]&&u<=a[0]+a[2]&&v>=a[1]&&v<=a[1]+a[3]);if(!t)return;navigating=true;const scene=el.sceneEl;if(scene.is('vr-mode')){try{await scene.exitVR();}catch(err){}}location.assign(t[4]);});
+ }
+});
+}
+</script></head><body>
+<div class="toolbar" id="toolbar"><a href="/">Înapoi la AMFS</a> <button id="enter" type="button" hidden>Intră în VR</button> <a href="/vr/clasa-demo/">Sala demo</a><p id="status">Se încarcă imaginea originală...</p></div>
+<a-scene renderer="antialias: true; colorManagement: true" xr-mode-ui="enabled: true; XRMode: vr" background="color: #233e51" cursor="rayOrigin: mouse" raycaster="objects: .interactive">
+<a-entity id="relief" class="interactive" position="0 1.6 0" amfs-relief></a-entity>
+<a-entity id="rig"><a-camera position="0 1.6 0" camera="fov: 60" wasd-controls="enabled: false" look-controls="enabled: true"></a-camera>
+<a-entity laser-controls="hand: left" raycaster="objects: .interactive; far: 30; showLine: true" line="color: #fff3cc; opacity: .8"></a-entity>
+<a-entity laser-controls="hand: right" raycaster="objects: .interactive; far: 30; showLine: true" line="color: #fff3cc; opacity: .8"></a-entity></a-entity>
 </a-scene>
 <script>
-const scene=document.querySelector('a-scene'), status=document.getElementById('status'), enter=document.getElementById('enter'), toolbar=document.getElementById('toolbar');
-function ready(){status.textContent='Privește în jur prin glisare sau mișcarea capului. Pentru ochelari folosește Intră în VR.';if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enter.hidden=!ok;if(!ok)status.textContent='Previzualizare 3D: glisează pentru a privi în jur. VR imersiv indisponibil în acest browser.';}).catch(()=>{status.textContent='Previzualizare 3D: glisează pentru a privi în jur.';});else status.textContent='Previzualizare 3D: glisează pentru a privi în jur.';}
-if(scene.hasLoaded)ready();else scene.addEventListener('loaded',ready,{once:true});
+const scene=document.querySelector('a-scene'), status=document.getElementById('status'), enter=document.getElementById('enter'), toolbar=document.getElementById('toolbar'), relief=document.getElementById('relief');
+relief.addEventListener('relief-ready',()=>{status.textContent='Imaginea originală, cu profunzime stereoscopică simulată. Alege o clasă cu laserul sau mouse-ul.';if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enter.hidden=!ok;}).catch(()=>{});});
+relief.addEventListener('relief-error',()=>{status.textContent='Imaginea nu s-a încărcat. Reîncarcă pagina.';});
 enter.addEventListener('click',()=>{try{Promise.resolve(scene.enterVR()).catch(()=>{status.textContent='Nu s-a putut porni VR. Încearcă butonul cu ochelari din scenă.';});}catch(e){status.textContent='Nu s-a putut porni VR.';}});
 scene.addEventListener('enter-vr',()=>{toolbar.hidden=true;});scene.addEventListener('exit-vr',()=>{toolbar.hidden=false;});
 setTimeout(()=>{if(!window.AFRAME)status.textContent='Biblioteca 3D nu s-a încărcat. Reîncarcă pagina.';},3000);
