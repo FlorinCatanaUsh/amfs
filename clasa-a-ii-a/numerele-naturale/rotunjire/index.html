@@ -213,6 +213,7 @@ function chooseEndpoint(side,k){
  mark.textContent=e.marks[i];mark.toggleAttribute('data-wrong',mark.textContent==='×');
  get('feedback').textContent=e.marks[i]==='✓'?'Corect!':'Mai încearcă!';
  paintTV(side);
+ if(e.marks[i]==='✓' && tvDialog.open && expandedSide===side)tvDialog.close();
 }
 function paintTV(side){
  const t=televisions[side],e=entry(),i=e.tvRows[side];
