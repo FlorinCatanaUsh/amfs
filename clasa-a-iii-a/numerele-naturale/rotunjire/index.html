@@ -33,6 +33,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 #tv-dialog{padding:0;border:0;background:transparent;overflow:visible;width:min(96vw,172dvh);max-width:96vw;max-height:96dvh}
 #tv-dialog::backdrop{background:#000c}
 #tv-dialog #tv{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:859/478;box-shadow:0 0 1rem #0008}
+.rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .11cqw #fff) drop-shadow(0 0 .28cqw #fff2bd) drop-shadow(0 0 .45cqw #ffe08a)}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a III-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
@@ -151,7 +152,20 @@ const art=new Image();art.onload=()=>{
  for(const {b,c,x,y,w,h} of ruleButtons){c.width=Math.round(w*art.naturalWidth/W);c.height=Math.round(h*art.naturalHeight/H);
   const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(art,(x-w/2)*art.naturalWidth/W,(y-h/2)*art.naturalHeight/H,w*art.naturalWidth/W,h*art.naturalHeight/H,0,0,c.width,c.height);
   const data=ctx.getImageData(0,0,c.width,c.height),p=data.data;
-  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],bl=p[i+2];const strength=Math.max(0,Math.min(1,(60-(r-bl))/36))*Math.max(0,Math.min(1,(g-90)/100));p[i]=255;p[i+1]=255;p[i+2]=245;p[i+3]=Math.round(250*strength);}
+  const plaque=b.id.startsWith('digit-')||b.id.startsWith('mode-');
+  const alpha=new Uint8ClampedArray(p.length/4);
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  for(let i=0;i<p.length;i+=4){
+   const r=p[i],g=p[i+1],bl=p[i+2];
+   const strength=plaque?clamp((102-(r-bl))/44)*clamp((r-65)/75):clamp((60-(r-bl))/36)*clamp((g-90)/100);
+   alpha[i/4]=Math.round(255*strength);
+  }
+  for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){
+   const k=yy*c.width+xx,i=k*4;
+   let a=alpha[k];
+   if(plaque)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]);}
+   p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=a;
+  }
   ctx.putImageData(data,0,0);b.setAttribute('data-lit','');
  }
 };art.src='../clasa-a-iii-a-numerele-naturale-rotunjire.webp?v=09351753';
