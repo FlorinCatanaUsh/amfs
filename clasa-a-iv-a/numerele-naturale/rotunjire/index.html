@@ -56,6 +56,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .rule[id^="digit-"][aria-pressed=true]:not([data-lit]),.rule[id^="mode-"][aria-pressed=true]:not([data-lit]){background:none;box-shadow:none;border-bottom:1px solid #fff}
  .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .08cqw white) drop-shadow(0 0 .15cqw #fff6ca)}
 .tv-label{top:27.7%;height:16%;width:21%}
+.rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .12cqw white) drop-shadow(0 0 .25cqw #fff6ca)}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
@@ -194,13 +195,13 @@ const art=new Image();art.onload=()=>{
   const clamp=v=>Math.max(0,Math.min(1,v));
   for(let i=0;i<p.length;i+=4){
    const r=p[i],g=p[i+1],bl=p[i+2];
-   const strength=plaque?clamp((g-bl+12)/12)*clamp((r-80)/80)*clamp((32-(r-bl))/20):clamp((60-(r-bl))/36)*clamp((g-90)/100);
+   const strength=plaque?clamp((55-(r-bl))/32)*clamp((r-55)/55):clamp((60-(r-bl))/36)*clamp((g-90)/100);
    alpha[i/4]=Math.round(255*strength);
   }
   for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){
    const k=yy*c.width+xx,i=k*4;
    let a=alpha[k];
-   if(false)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]);}
+   if(plaque)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]*.85);}
    p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=a;
   }
   ctx.putImageData(data,0,0);b.setAttribute('data-lit','');
