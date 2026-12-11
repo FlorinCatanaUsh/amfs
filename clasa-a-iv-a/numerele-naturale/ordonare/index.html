@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordonare · Clasa a IV-a · AMFS</title>
+<script async src="/assets/analytics.js"></script>
+<link rel="preload" as="image" href="/clasa-a-iii-a/numerele-naturale/ordonare/panglica-crescator.webp?v=2">
+<link rel="preload" as="image" href="/clasa-a-iii-a/numerele-naturale/ordonare/panglica-descrescator.webp?v=2">
+<link rel="preload" as="image" href="/clasa-a-iii-a/numerele-naturale/ordonare/carte-inchisa.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eddc;color:#452817;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("/clasa-a-iii-a/numerele-naturale/ordonare/tabla.webp") center/100% 100%}
+button,a.hit{appearance:none;position:absolute;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #164889;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#instruction{position:absolute;left:6.5%;top:16.5%;width:73%;height:14%;object-fit:contain;display:block}
+#lock{left:81.7%;top:16.5%;width:10%;height:14%;display:flex;align-items:end;justify-content:center;padding-bottom:.6cqw}
+#lock img{display:block;width:94%;max-height:100%;object-fit:contain;object-position:bottom;pointer-events:none}
+.slot{left:calc(3.77% + 17.63% * var(--i));width:13.18%;height:7.47%;border-radius:.3cqw;color:#ffe8a6;font:800 3.5cqw/1 Georgia,serif;text-shadow:0 .09em .08em #290b07;padding-left:.6cqw;display:grid;place-items:center}
+.source{top:35.05%}
+.target{top:60.46%}
+.slot[data-filled]{background:url("/clasa-a-iii-a/numerele-naturale/ordonare/jeton-carte.webp") center/100% 100% no-repeat;cursor:grab}
+.slot[data-wide]{font-size:3.25cqw}
+.slot[aria-pressed="true"],.slot[data-over]{outline:.28cqw solid #2872b7;outline-offset:.14cqw}
+.slot:disabled{cursor:default}
+.mark{position:absolute;left:calc(17.2% + 17.63% * var(--i));top:61.63%;width:3.47%;height:6.2%;display:grid;place-items:center;color:#16663e;font:800 2.85cqw system-ui;pointer-events:none}
+.mark[data-wrong]{color:#a22620}
+#verify{inset:84.9% auto auto 46.5%;width:9.9%;height:8.6%}
+#next{inset:84.9% auto auto 57%;width:16.5%;height:8.6%}
+#back{inset:85.3% auto auto 2.6%;width:9%;height:10.8%}
+#home{inset:80% auto auto 84%;width:13%;height:15%}
+
+[hidden]{display:none!important}
+#tab-order{left:1.2%;top:.2%;width:18%;height:13%;z-index:5}
+#tab-sequence{left:19.1%;top:3%;width:18.1%;height:10%;z-index:5;cursor:default}
+.slot[data-wide]{font-size:3.1cqw}
+.slot[data-six]{font-size:2.8cqw}
+.slot[data-seven]{font-size:2.35cqw}
+</style>
+</head>
+<body data-comparare-lesson>
+<main data-tab="ordonare" aria-label="Ordonare · Clasa a IV-a">
+<button id="tab-order" type="button" aria-label="Ordonare" aria-pressed="true"></button>
+<button id="tab-sequence" type="button" aria-label="Șiruri – în pregătire" title="Șiruri – în pregătire" aria-pressed="false" disabled></button>
+<div id="order-panel">
+<img id="instruction" alt="">
+<button id="lock" type="button" aria-label="Fixează cerința" aria-pressed="false"><img src="/clasa-a-iii-a/numerele-naturale/ordonare/carte-deschisa.webp" alt=""></button>
+<div id="source" role="group" aria-label="Jetoane de ordonat"></div>
+<div id="target" role="group" aria-label="Așază numerele de la stânga la dreapta"></div>
+<p class="sr" id="feedback" role="status"></p>
+<button id="verify" type="button" aria-label="Verifică!"></button>
+<button id="next" type="button" aria-label="Următorul exercițiu"></button>
+
+</div>
+
+<a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
+</main>
+<script>
+const count = 5;
+const get = id => document.getElementById(id);
+let ascending = true;
+let locked = false;
+let selected = null;
+let dragged = null;
+let numbers = [];
+function generate(previous) {
+  const random = limit => Math.floor(Math.random() * limit);
+  let result;
+  do {
+    const decade = 100000 + random(90000) * 10;
+    const units = random(10);
+    const nearby = decade + (units + 1 + random(9)) % 10;
+    const values = new Set([decade + units, nearby, random(100000)]);
+    if (random(12) === 0) values.add(1000000);
+    while (values.size < count) values.add(random(1000001));
+    result = [...values];
+    for (let index = result.length - 1; index > 0; index--) {
+      const other = random(index + 1);
+      [result[index],result[other]] = [result[other],result[index]];
+    }
+  } while (result.join() === previous.join() ||
+    result.every((value,index) => index === 0 || value > result[index - 1]) ||
+    result.every((value,index) => index === 0 || value < result[index - 1]));
+  return result;
+}
+const source = makeRow('source');
+const target = makeRow('target');
+const marks = target.map((_,index) => {
+  const mark = document.createElement('span');
+  mark.className = 'mark';
+  mark.style.setProperty('--i',index);
+  mark.setAttribute('aria-hidden','true');
+  get('target').append(mark);
+  return mark;
+});
+function makeRow(name) {
+  return Array.from({length:count}, (_, index) => {
+    const button = document.createElement('button');
+    const slot = {button,name,index,value:null};
+    button.type = 'button';
+    button.className = 'slot ' + name;
+    button.style.setProperty('--i',index);
+    button.addEventListener('click', () => {
+      if (selected === slot) selected = null;
+      else if (selected) move(selected, slot);
+      else if (slot.value !== null) {
+        const firstEmpty = target.find(destination => destination.value === null);
+        if (slot.name === 'source' && firstEmpty) move(slot,firstEmpty);
+        else selected = slot;
+      }
+      render();
+    });
+    button.addEventListener('dragstart', event => {
+      if (slot.value === null) return event.preventDefault();
+      dragged = slot;
+      event.dataTransfer.setData('text/plain',String(slot.value));
+      event.dataTransfer.effectAllowed = 'move';
+    });
+    button.addEventListener('dragend', () => {dragged = null;});
+    button.addEventListener('dragover', event => {if (dragged) event.preventDefault();});
+    button.addEventListener('drop', event => {
+      if (!dragged) return;
+      event.preventDefault();
+      move(dragged,slot);
+      dragged = null;
+      render();
+    });
+    get(name).append(button);
+    return slot;
+  });
+}
+function clearFeedback() {
+  get('feedback').textContent = '';
+  for (const mark of marks) {
+    mark.textContent = '';
+    mark.removeAttribute('data-wrong');
+  }
+}
+function move(from,to) {
+  if (from !== to) {
+    [from.value,to.value] = [to.value,from.value];
+    clearFeedback();
+  }
+  selected = null;
+}
+function render() {
+  for (const slot of [...source,...target]) {
+    const filled = slot.value !== null;
+    slot.button.textContent = slot.value === null ? '' : String(slot.value).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+    slot.button.draggable = filled;
+    slot.button.disabled = slot.name === 'source' && !filled && !selected && !dragged;
+    slot.button.toggleAttribute('data-filled',filled);
+    slot.button.toggleAttribute('data-wide',filled && slot.value>=10000 && slot.value<100000);
+    slot.button.toggleAttribute('data-six',filled && slot.value>=100000 && slot.value<1000000);
+    slot.button.toggleAttribute('data-seven',slot.value===1000000);
+    slot.button.setAttribute('aria-pressed',String(selected === slot));
+    const label = slot.name === 'source' ? 'Jetonul ' : 'Poziția ';
+    slot.button.setAttribute('aria-label',label + (slot.index + 1) + ', ' + (filled ? slot.value : 'gol'));
+  }
+}
+function next() {
+  if (!locked) ascending = Math.random() < .5;
+  const order = ascending ? 'crescător' : 'descrescător';
+  get('instruction').src = '/clasa-a-iii-a/numerele-naturale/ordonare/panglica-' + (ascending ? 'crescator' : 'descrescator') + '.webp?v=2';
+  get('instruction').alt = 'Ordonează ' + order + ' numerele:';
+  numbers = generate(numbers);
+  source.forEach((slot,index) => {slot.value = numbers[index];});
+  target.forEach(slot => {slot.value = null;});
+  selected = dragged = null;
+  clearFeedback();
+  render();
+}
+get('lock').addEventListener('click', () => {
+  locked = !locked;
+  get('lock').setAttribute('aria-pressed',String(locked));
+  get('lock').title = locked ? 'Reia alegerea aleatorie' : 'Fixează cerința afișată';
+  get('lock').firstElementChild.src = locked ? '/clasa-a-iii-a/numerele-naturale/ordonare/carte-inchisa.webp' : '/clasa-a-iii-a/numerele-naturale/ordonare/carte-deschisa.webp';
+});
+get('next').addEventListener('click',next);
+get('verify').addEventListener('click',() => {
+  const sorted = [...numbers].sort((a,b) => ascending ? a-b : b-a);
+  let correct = 0;
+  let empty = 0;
+  target.forEach(({value},index) => {
+    const right = value === sorted[index];
+    correct += Number(right);
+    empty += Number(value === null);
+    marks[index].textContent = value === null ? '' : right ? '✓' : '×';
+    marks[index].toggleAttribute('data-wrong',value !== null && !right);
+  });
+  get('feedback').textContent = correct + ' din cinci corecte.' + (empty ? ' Completează pozițiile rămase.' : '');
+});
+next();
+</script>
+
+<script src="/assets/comparare-fullscreen.js"></script>
+</body>
+</html>
