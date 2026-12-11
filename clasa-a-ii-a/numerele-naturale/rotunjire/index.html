@@ -48,9 +48,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 .tv-marker{position:absolute;left:var(--p);top:52%;height:29%;width:0;pointer-events:none;opacity:.5}
 .tv-marker[data-found]{opacity:1}
 .tv-marker[hidden]{display:none}
-.tv-stem{position:absolute;top:0;left:-.55cqw;width:1.1cqw;height:30%;background:#fff9de}
+.tv-stem{position:absolute;top:0;left:-.55cqw;width:1.1cqw;height:23%;background:#fff9de}
 .tv-node{position:absolute;top:0;left:0;width:4cqw;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff6c2;border:.8cqw solid #ffbf26;border-radius:50%;box-shadow:0 0 1.3cqw #ffdc61}
-.tv-moving-box{position:absolute;top:29%;left:0;transform:translateX(-50%);width:18cqw;height:10cqw;display:grid;place-items:center;font:800 8.6cqw/1 Georgia,serif;color:#6b150e}
+.tv-moving-box{position:absolute;top:22%;left:0;transform:translateX(-50%);width:18cqw;height:9cqw;display:grid;place-items:center;font:800 8.6cqw/1 Georgia,serif;color:#6b150e}
 .tv-marker[data-found] .tv-moving-box{box-shadow:inset 0 0 0 .45cqw #fff6cf,0 0 1.5cqw #fff8ac}
 .tv-screen-off .tv-label{visibility:hidden}
 </style></head>
@@ -144,7 +144,7 @@ function makeTV(side){
  const fallback=document.createElement('div');fallback.className='tv-fallback';
  fallback.innerHTML='<div class="tv-fallback-title">Găsește numărul tău!</div><div class="tv-fallback-brand">Smart TV</div><div class="tv-fallback-axis"></div>';
  for(let k=0;k<=10;k++){const x=6.8+8.64*k;const tick=document.createElement('div');tick.className='tv-fallback-tick';tick.style.left=x+'%';fallback.append(tick);if(k%5===0){const box=document.createElement('div');box.className='tv-fallback-box';box.style.left=(k===0?10.9:k===10?89.1:50)+'%';const dot=document.createElement('div');dot.className='tv-fallback-dot';dot.style.left=x+'%';const stem=document.createElement('div');stem.className='tv-fallback-stem';stem.style.left=x+'%';fallback.append(box,stem,dot);}}
- const art=document.createElement('img');art.className='tv-art';art.alt='';art.onload=()=>tv.setAttribute('data-art','');art.src='/assets/smart-tv-axa-rotunjire.webp';
+ const art=document.createElement('img');art.className='tv-art';art.alt='';art.onload=()=>tv.setAttribute('data-art','');art.src='/assets/smart-tv-axa-rotunjire.webp?v=c51df2bc';
  const labels=[13.1,50,86.9].map(x=>{const el=document.createElement('span');el.className='tv-label';el.style.left=x+'%';return el;});
  const marker=document.createElement('div');marker.className='tv-marker';marker.hidden=true;marker.innerHTML='<span class="tv-stem"></span><span class="tv-node"></span><span class="tv-moving-box"></span>';
  const hit=document.createElement('div');hit.className='tv-hit';hit.tabIndex=0;hit.setAttribute('role','slider');hit.setAttribute('aria-label','Caută numărul pe axă');hit.setAttribute('aria-disabled','true');
