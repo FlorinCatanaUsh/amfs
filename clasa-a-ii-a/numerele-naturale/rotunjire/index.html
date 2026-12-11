@@ -27,11 +27,38 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 #back{left:2.5%;top:85%;width:9.2%;height:11%}
 #home{left:84%;top:80%;width:13%;height:15%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.round-tv{position:absolute;top:7.4%;width:19.5%;aspect-ratio:1686/933;container-type:inline-size;border-radius:.65cqw;background:linear-gradient(145deg,#222,#07090c);box-shadow:0 .45cqw .65cqw #55311655;overflow:hidden;user-select:none;isolation:isolate}
+.round-tv[data-side="0"]{left:4.2%}.round-tv[data-side="1"]{right:2.5%}
+.tv-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;pointer-events:none}
+.round-tv[data-art] .tv-art{display:block}.round-tv[data-art] .tv-fallback{display:none}
+.tv-fallback{position:absolute;inset:5% 2.8% 12.5%;border-radius:1.6cqw;background:radial-gradient(ellipse at 50% 70%,#02a7b3,#005679 75%,#00344e);color:#fff}
+.tv-fallback-title{position:absolute;top:4%;left:10%;width:80%;text-align:center;font:800 7cqw/1.1 Georgia,serif;color:#670e14;background:linear-gradient(#fff4d6,#eeb84b);border:1px solid #ffc752;border-radius:4cqw;padding:1cqw 0}
+.tv-fallback-brand{position:absolute;bottom:-13%;width:100%;text-align:center;font:700 3.9cqw/1 system-ui;color:#eee}
+.tv-fallback-box,.tv-moving-box{border:.8cqw solid #ffbc2e;border-radius:3cqw;background:linear-gradient(#fff8e9,#f7e3bb);box-shadow:inset 0 0 0 .45cqw #fff6cf,0 .8cqw 1cqw #001a2a55}
+.tv-fallback-box{position:absolute;top:23%;width:19.6%;height:22.3%;transform:translateX(-50%)}
+.tv-fallback-axis{position:absolute;left:6.8%;top:55.1%;width:86.4%;height:1.6%;background:#fff;border-radius:2cqw}
+.tv-fallback-tick{position:absolute;top:50.5%;width:1%;height:10%;background:#fff;transform:translateX(-50%);border-radius:2cqw}
+.tv-fallback-dot{position:absolute;top:55.8%;width:4%;aspect-ratio:1;border:1cqw solid #ffbf26;background:#fff;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 1.4cqw #ffdb42}
+.tv-fallback-stem{position:absolute;top:45%;height:11%;width:.7%;background:#fff;transform:translateX(-50%)}
+.tv-label{position:absolute;top:24.1%;height:18%;width:18%;display:grid;place-items:center;transform:translateX(-50%);font:800 10cqw/1 Georgia,serif;color:#6b150e;white-space:nowrap;pointer-events:none}
+.tv-label:nth-of-type(1){left:13.1%}
+.tv-hit{position:absolute;left:9.2%;top:42%;width:81.6%;height:22%;touch-action:none;cursor:crosshair;outline-offset:1px}
+.tv-hit[aria-disabled=true]{cursor:default}
+.tv-marker{position:absolute;left:var(--p);top:52%;height:29%;width:0;pointer-events:none;opacity:.5}
+.tv-marker[data-found]{opacity:1}
+.tv-marker[hidden]{display:none}
+.tv-stem{position:absolute;top:0;left:-.55cqw;width:1.1cqw;height:30%;background:#fff9de}
+.tv-node{position:absolute;top:0;left:0;width:4cqw;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff6c2;border:.8cqw solid #ffbf26;border-radius:50%;box-shadow:0 0 1.3cqw #ffdc61}
+.tv-moving-box{position:absolute;top:29%;left:0;transform:translateX(-50%);width:18cqw;height:10cqw;display:grid;place-items:center;font:800 8.6cqw/1 Georgia,serif;color:#6b150e}
+.tv-marker[data-found] .tv-moving-box{box-shadow:inset 0 0 0 .45cqw #fff6cf,0 0 1.5cqw #fff8ac}
+.tv-screen-off .tv-label{visibility:hidden}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a II-a">
 <h1 class="sr">Rotunjiți numerele la zeci sau sute</h1>
 <button id="zeci" class="mode" type="button" aria-label="Rotunjire la zeci" aria-pressed="true"><canvas aria-hidden="true"></canvas></button>
 <button id="sute" class="mode" type="button" aria-label="Rotunjire la sute" aria-pressed="false"><canvas aria-hidden="true"></canvas></button>
+<div id="round-tvs"></div>
 <form id="exercise" autocomplete="off"><div id="rows"></div>
 <button id="prev" type="button" aria-label="Exercițiul anterior" disabled></button>
 <button id="verify" type="submit" aria-label="Verifică!"></button>
@@ -58,12 +85,13 @@ function changeNumbers(values,mode,savedTens=null){
  });
 }
 const round=(n,mode)=>Math.floor((n+mode/2)/mode)*mode;
-function makeEntry(mode,numbers,savedTens=null){return {mode,numbers,savedTens:mode===10?numbers.slice(0,3):savedTens,answers:Array(6).fill(''),marks:Array(6).fill(''),revealed:Array(6).fill(false),feedback:''};}
+function makeEntry(mode,numbers,savedTens=null){return {mode,numbers,savedTens:mode===10?numbers.slice(0,3):savedTens,answers:Array(6).fill(''),marks:Array(6).fill(''),revealed:Array(6).fill(false),tvPositions:Array(6).fill(null),tvFound:Array(6).fill(false),tvRows:[null,null],feedback:''};}
 let history=[makeEntry(10,generate(10))],index=0,fields=[];
 const entry=()=>history[index];
 function place(el,x,y,w,h){for(const [k,v] of Object.entries({x,y,w,h}))el.style.setProperty('--'+k,v+'%');return el;}
 function render(){
   const e=entry();
+  refreshTVs();
   get('zeci').setAttribute('aria-pressed',String(e.mode===10));
   get('sute').setAttribute('aria-pressed',String(e.mode===100));
   get('prev').disabled=index===0;get('feedback').textContent=e.feedback;
@@ -85,7 +113,8 @@ function render(){
     }
     mark.addEventListener('click',()=>{e.revealed[i]=!e.revealed[i];paint();});
     paint();
-    input.addEventListener('focus',()=>input.select());
+    input.addEventListener('focus',()=>{activateTV(i);input.select();});
+    input.addEventListener('click',()=>activateTV(i));
     input.addEventListener('input',()=>{
       if(e.revealed[i]){paint();return;}
       input.value=input.value.replace(/[^0-9]/g,'').slice(0,4);e.answers[i]=input.value;e.marks[i]='';e.feedback='';mark.textContent='';mark.removeAttribute('data-wrong');get('feedback').textContent='';
@@ -104,6 +133,53 @@ get('zeci').onclick=()=>switchMode(10);get('sute').onclick=()=>switchMode(100);
 get('next').onclick=()=>{if(index+1<history.length)index++;else{const e=entry();history.push(makeEntry(e.mode,generate(e.mode,e.numbers)));index++;}render();};
 get('prev').onclick=()=>{if(index>0){index--;render();}};
 get('exercise').addEventListener('submit',ev=>{ev.preventDefault();const e=entry();let correct=0;e.marks=e.answers.map((a,i)=>{if(!a)return '';const ok=Number(a)===round(e.numbers[i],e.mode);correct+=Number(ok);return ok?'✓':'×';});e.feedback=correct+' din șase corecte.';const marks=get('rows').querySelectorAll('.mark');marks.forEach((m,i)=>{m.textContent=e.revealed[i]?'✓':e.marks[i];m.toggleAttribute('data-wrong',m.textContent==='×');});get('feedback').textContent=e.feedback;});
+
+/* Number line: one unit per position, even for rounding to hundreds. */
+const AXIS_LEFT=9.2, AXIS_RIGHT=90.8;
+function bounds(n,mode){const low=Math.floor(n/mode)*mode;return [low,low+mode/2,low+mode];}
+function numberAt(fraction,low,high){return low+Math.round(Math.max(0,Math.min(1,fraction))*(high-low));}
+function makeTV(side){
+ const tv=document.createElement('section');tv.className='round-tv tv-screen-off';tv.dataset.side=side;
+ tv.setAttribute('aria-label','Axa de rotunjire, coloana '+(side+1));
+ const fallback=document.createElement('div');fallback.className='tv-fallback';
+ fallback.innerHTML='<div class="tv-fallback-title">Găsește numărul tău!</div><div class="tv-fallback-brand">Smart TV</div><div class="tv-fallback-axis"></div>';
+ for(let k=0;k<=10;k++){const x=6.8+8.64*k;const tick=document.createElement('div');tick.className='tv-fallback-tick';tick.style.left=x+'%';fallback.append(tick);if(k%5===0){const box=document.createElement('div');box.className='tv-fallback-box';box.style.left=(k===0?10.9:k===10?89.1:50)+'%';const dot=document.createElement('div');dot.className='tv-fallback-dot';dot.style.left=x+'%';const stem=document.createElement('div');stem.className='tv-fallback-stem';stem.style.left=x+'%';fallback.append(box,stem,dot);}}
+ const art=document.createElement('img');art.className='tv-art';art.alt='';art.onload=()=>tv.setAttribute('data-art','');art.src='/assets/smart-tv-axa-rotunjire.webp';
+ const labels=[13.1,50,86.9].map(x=>{const el=document.createElement('span');el.className='tv-label';el.style.left=x+'%';return el;});
+ const marker=document.createElement('div');marker.className='tv-marker';marker.hidden=true;marker.innerHTML='<span class="tv-stem"></span><span class="tv-node"></span><span class="tv-moving-box"></span>';
+ const hit=document.createElement('div');hit.className='tv-hit';hit.tabIndex=0;hit.setAttribute('role','slider');hit.setAttribute('aria-label','Caută numărul pe axă');hit.setAttribute('aria-disabled','true');
+ tv.append(fallback,art,...labels,marker,hit);get('round-tvs').append(tv);
+ let pointer=null,last=null;
+ function update(fraction,drag=false){
+   const e=entry(),i=e.tvRows[side];if(i===null||e.tvFound[i])return;
+   const n=e.numbers[i],[low,,high]=bounds(n,e.mode);
+   let candidate=numberAt(fraction,low,high);
+   if(drag&&last!==null&&((last<n&&candidate>n)||(last>n&&candidate<n)))candidate=n;
+   last=candidate;e.tvPositions[i]=candidate;
+   if(candidate===n)e.tvFound[i]=true;
+   paintTV(side);
+ }
+ function move(ev,drag){const rect=hit.getBoundingClientRect();if(rect.width)update((ev.clientX-rect.left)/rect.width,drag);}
+ hit.addEventListener('pointerdown',ev=>{const i=entry().tvRows[side];if(i===null||entry().tvFound[i]||pointer!==null)return;ev.preventDefault();pointer=ev.pointerId;last=null;hit.setPointerCapture?.(pointer);move(ev,false);});
+ hit.addEventListener('pointermove',ev=>{if(pointer===ev.pointerId){ev.preventDefault();move(ev,true);}});
+ const end=ev=>{if(pointer===ev.pointerId){if(ev.type==='pointerup')move(ev,true);pointer=null;last=null;}};
+ hit.addEventListener('pointerup',end);hit.addEventListener('pointercancel',end);hit.addEventListener('lostpointercapture',end);
+ hit.addEventListener('keydown',ev=>{const e=entry(),i=e.tvRows[side];if(i===null||e.tvFound[i])return;const [low,,high]=bounds(e.numbers[i],e.mode);let v=e.tvPositions[i]??low;if(ev.key==='ArrowRight'||ev.key==='ArrowUp')v++;else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown')v--;else if(ev.key==='Home')v=low;else if(ev.key==='End')v=high;else return;ev.preventDefault();update((v-low)/(high-low));});
+ return {tv,labels,marker,hit,box:marker.querySelector('.tv-moving-box')};
+}
+let televisions=[];
+function paintTV(side){
+ const t=televisions[side],e=entry(),i=e.tvRows[side];
+ if(i===null){t.tv.classList.add('tv-screen-off');t.labels.forEach(l=>l.textContent='');t.marker.hidden=true;t.hit.setAttribute('aria-disabled','true');t.hit.tabIndex=-1;return;}
+ const n=e.numbers[i],[low,mid,high]=bounds(n,e.mode),position=e.tvPositions[i],found=e.tvFound[i];
+ t.tv.classList.remove('tv-screen-off');[low,mid,high].forEach((value,k)=>t.labels[k].textContent=value);
+ t.hit.setAttribute('aria-valuemin',String(low));t.hit.setAttribute('aria-valuemax',String(high));t.hit.setAttribute('aria-valuenow',String(position??low));t.hit.setAttribute('aria-disabled',String(found));t.hit.setAttribute('aria-label',found?'Ai găsit numărul '+n:'Găsește numărul '+n+' pe axă');t.hit.tabIndex=found?-1:0;
+ t.marker.hidden=position===null;
+ if(position!==null){t.marker.style.setProperty('--p',(AXIS_LEFT+(AXIS_RIGHT-AXIS_LEFT)*(position-low)/(high-low))+'%');t.box.textContent=position;t.marker.toggleAttribute('data-found',found);}
+}
+function refreshTVs(){if(!televisions.length)televisions=[makeTV(0),makeTV(1)];paintTV(0);paintTV(1);}
+function activateTV(i){const side=i<3?0:1;entry().tvRows[side]=i;paintTV(side);}
+
 /* Illuminate the original silver-glass letter pixels, leaving the golden plaque unchanged. */
 const art=new Image();
 art.onload=()=>{
