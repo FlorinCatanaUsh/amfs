@@ -130,7 +130,7 @@ function advance(){
 }
 get('next').onclick=advance;get('prev').onclick=()=>{if(index>0){index--;render();}};
 get('exercise').onsubmit=ev=>{ev.preventDefault();const e=entry();let correct=0;e.answers.forEach((a,i)=>{e.marks[i]=a?(Number(a)===round(e.numbers[i],e.mode)?'✓':'×'):'';if(e.marks[i]==='✓')correct++;marks[i].textContent=e.revealed[i]?'✓':e.marks[i];marks[i].toggleAttribute('data-wrong',marks[i].textContent==='×');});get('feedback').textContent=correct+' din cinci corecte.';};
-for(const [id,x,y,w,h] of [['prev',440,315,188,42],['verify',1167,840,164,78],['next',1395,840,276,78],['back',100,315,104,42],['home',222,315,116,42]])place(get(id),x,y,w,h);
+for(const [id,x,y,w,h] of [['prev',284,315,105,42],['verify',1167,840,164,78],['next',1395,840,276,78],['back',97,315,106,42],['home',193,315,80,42]])place(get(id),x,y,w,h);
 
 const labels=[get('low'),get('mid'),get('high')],axis=get('axis'),marker=get('marker'),box=marker.querySelector('.tv-box'),dialog=get('tv-dialog'),tv=get('tv'),expand=get('expand');
 let limitedHints=false;
