@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ordonare · Clasa a IV-a · AMFS</title>
+<title>Ordonare și șiruri · Clasa a IV-a · AMFS</title>
 <script async src="/assets/analytics.js"></script>
 <link rel="preload" as="image" href="/clasa-a-iii-a/numerele-naturale/ordonare/panglica-crescator.webp?v=2">
 <link rel="preload" as="image" href="/clasa-a-iii-a/numerele-naturale/ordonare/panglica-descrescator.webp?v=2">
@@ -34,16 +34,31 @@ button:focus-visible,a:focus-visible{outline:3px solid #164889;outline-offset:2p
 
 [hidden]{display:none!important}
 #tab-order{left:1.2%;top:.2%;width:18%;height:13%;z-index:5}
-#tab-sequence{left:19.1%;top:3%;width:18.1%;height:10%;z-index:5;cursor:default}
+#tab-sequence{left:19.1%;top:3%;width:18.1%;height:10%;z-index:5}
 .slot[data-wide]{font-size:3.1cqw}
 .slot[data-six]{font-size:2.8cqw}
 .slot[data-seven]{font-size:2.35cqw}
+
+main[data-tab="siruri"]{background-image:url("tabla2(1).webp?v=df5e9052")}
+#seq-lock{left:80%;top:23%;width:12%;height:21%;display:flex;align-items:end;justify-content:center;padding-bottom:.6cqw}
+#seq-lock img{display:block;width:94%;max-height:100%;object-fit:contain;object-position:bottom;pointer-events:none}
+.seq-term{position:absolute;left:calc(3.75% + 16.13% * var(--i));top:55.1%;width:11.9%;height:6.9%;display:grid;place-items:center;margin:0;padding:0;border:0;background:transparent;text-align:center;color:#482509;font:800 3.25cqw/1 Georgia,serif;caret-color:#482509}
+.seq-term[data-wide]{font-size:2.9cqw}
+.seq-term[data-six]{font-size:2.65cqw}
+.seq-term[data-seven]{font-size:2.3cqw}
+input.seq-term:focus{box-shadow:inset 0 0 0 .18cqw #ffe7a2;border-radius:1cqw}
+.seq-mark{position:absolute;left:calc(57.34% + 16.13% * var(--i));top:66.55%;width:3.47%;height:6.2%;display:grid;place-items:center;color:#16663e;font:800 2.85cqw system-ui;pointer-events:none}
+.seq-mark[data-wrong]{color:#a22620}
+#seq-prev{left:34.8%;top:85%;width:10%;height:7.8%}
+#seq-prev:disabled{opacity:.5;cursor:default;background:#fff3dc70;border-radius:2cqw}
+#seq-verify{left:46.3%;top:84.9%;width:10.1%;height:8.6%}
+#seq-next{left:56.8%;top:85%;width:16.5%;height:8.2%}
 </style>
 </head>
 <body data-comparare-lesson>
-<main data-tab="ordonare" aria-label="Ordonare · Clasa a IV-a">
+<main data-tab="ordonare" aria-label="Ordonare și șiruri · Clasa a IV-a">
 <button id="tab-order" type="button" aria-label="Ordonare" aria-pressed="true"></button>
-<button id="tab-sequence" type="button" aria-label="Șiruri – în pregătire" title="Șiruri – în pregătire" aria-pressed="false" disabled></button>
+<button id="tab-sequence" type="button" aria-label="Șiruri" aria-pressed="false"></button>
 <div id="order-panel">
 <img id="instruction" alt="">
 <button id="lock" type="button" aria-label="Fixează cerința" aria-pressed="false"><img src="/clasa-a-iii-a/numerele-naturale/ordonare/carte-deschisa.webp" alt=""></button>
@@ -55,6 +70,17 @@ button:focus-visible,a:focus-visible{outline:3px solid #164889;outline-offset:2p
 
 </div>
 
+<section id="sequence-panel" hidden aria-label="Șiruri · Clasa a IV-a">
+<h1 class="sr">Observă regula și continuă șirul:</h1>
+<button id="seq-lock" type="button" aria-label="Fixează regula șirului" aria-pressed="false" title="Fixează regula șirului"><img src="/clasa-a-ii-a/numerele-naturale/ordonare/fes-drept.webp" alt=""></button>
+<form id="seq-form" autocomplete="off">
+<div id="seq-terms" role="group" aria-label="Termenii șirului"></div>
+<button id="seq-prev" type="button" aria-label="Exercițiul anterior" title="Exercițiul anterior" disabled></button>
+<button id="seq-verify" type="submit" aria-label="Verifică!"></button>
+<button id="seq-next" type="button" aria-label="Următorul exercițiu"></button>
+<p class="sr" id="seq-feedback" role="status"></p>
+</form>
+</section>
 <a class="hit" id="back" href="../" aria-label="Înapoi la Numerele naturale"></a>
 <a class="hit" id="home" href="/" aria-label="Prima pagină"></a>
 </main>
@@ -196,6 +222,122 @@ get('verify').addEventListener('click',() => {
 next();
 </script>
 
+<script>
+
+(() => {
+const steps=[1,2,3,5,10,100,1000,10000,100000,-1,-2,-3,-5,-10,-100,-1000,-10000,-100000];
+const termCount=6, shown=3, span=termCount-1, max=1000000;
+const random=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
+function generate(fixedStep=null, previous=null){
+  const pool=steps.filter(s=>s!==previous?.step);
+  const step=fixedStep??pool[random(0,pool.length-1)];
+  const offset=step*span;
+  let start;
+  do {start=random(Math.max(0,-offset),max-Math.max(0,offset));}
+  while(step===previous?.step&&start===previous?.values[0]);
+  return {step,values:Array.from({length:termCount},(_,i)=>start+i*step)};
+}
+const get=id=>document.getElementById(id);
+const holder=get('seq-terms'), feedback=get('seq-feedback'), lock=get('seq-lock');
+const hats='/clasa-a-ii-a/numerele-naturale/ordonare/';
+let current=null, locked=false, fixedStep=null, answers=[];
+const history=[];
+let historyIndex=-1;
+const prevButton=get('seq-prev');
+function snapshot(){
+  if(!current)return;
+  history[historyIndex].responses=answers.map(({term,mark})=>({value:term.value,mark:mark.textContent,wrong:mark.hasAttribute('data-wrong')}));
+  history[historyIndex].feedback=feedback.textContent;
+}
+function next(){
+  snapshot();
+  if(historyIndex+1<history.length&&(!locked||history[historyIndex+1].exercise.step===fixedStep)){
+    historyIndex++;
+  }else{
+    history.splice(historyIndex+1);
+    history.push({exercise:generate(locked?fixedStep:null,current),responses:[],feedback:''});
+    historyIndex=history.length-1;
+  }
+  renderSequence();
+}
+function previous(){
+  if(historyIndex<=0)return;
+  snapshot();
+  historyIndex--;
+  renderSequence();
+}
+function sizeTerm(term,value){
+ const len=String(value).length;
+ term.toggleAttribute('data-wide',len===5);
+ term.toggleAttribute('data-six',len===6);
+ term.toggleAttribute('data-seven',len>=7);
+}
+function renderSequence(){
+  const entry=history[historyIndex];
+  current=entry.exercise;
+  prevButton.disabled=historyIndex===0;
+  feedback.textContent=entry.feedback;
+  holder.replaceChildren(); answers=[];
+  current.values.forEach((value,index)=>{
+    const given=index<shown;
+    const term=document.createElement(given?'span':'input');
+    term.className='seq-term';
+    term.style.setProperty('--i',index);
+    sizeTerm(term,value);
+    holder.append(term);
+    if(given){term.textContent=value;return;}
+    term.type='text';term.inputMode='numeric';term.maxLength=7;
+    term.setAttribute('aria-label','Termenul '+(index+1));
+    const mark=document.createElement('span');
+    mark.className='seq-mark';mark.style.setProperty('--i',index-shown);
+    mark.setAttribute('aria-hidden','true');holder.append(mark);
+    term.addEventListener('focus',()=>term.select());
+    term.addEventListener('input',()=>{
+      term.value=term.value.replace(/[^0-9]/g,'').slice(0,7);
+      sizeTerm(term,term.value||value);
+      mark.textContent='';mark.removeAttribute('data-wrong');feedback.textContent='';
+      if(term.value.length>=String(value).length)answers[index-shown+1]?.term.focus();
+    });
+    const saved=entry.responses[index-shown];
+    if(saved){
+      term.value=saved.value;
+      sizeTerm(term,term.value||value);
+      mark.textContent=saved.mark;
+      mark.toggleAttribute('data-wrong',saved.wrong);
+    }
+    answers.push({term,mark,value});
+  });
+}
+lock.addEventListener('click',()=>{
+  locked=!locked;fixedStep=locked?current.step:null;lock.setAttribute('aria-pressed',String(locked));
+  lock.title=locked?'Reia alegerea aleatorie a regulii':'Fixează regula șirului';
+  lock.firstElementChild.src=hats+(locked?'fes-turtit.webp':'fes-drept.webp');
+});
+prevButton.addEventListener('click',previous);
+get('seq-next').addEventListener('click',next);
+get('seq-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  let total=0,empty=0;
+  for(const {term,mark,value} of answers){
+    const filled=term.value!=='',correct=filled&&Number(term.value)===value;
+    total+=Number(correct);empty+=Number(!filled);
+    mark.textContent=filled?(correct?'✓':'×'):'';
+    mark.toggleAttribute('data-wrong',filled&&!correct);
+  }
+  feedback.textContent=total+' din trei corecte.'+(empty?' Completează căsuțele rămase.':'');
+});
+function tab(mode){
+  const sequence=mode==='siruri';
+  document.querySelector('main').dataset.tab=mode;
+  get('order-panel').hidden=sequence;get('sequence-panel').hidden=!sequence;
+  get('tab-order').setAttribute('aria-pressed',String(!sequence));
+  get('tab-sequence').setAttribute('aria-pressed',String(sequence));
+  if(sequence&&!current)next();
+}
+get('tab-order').addEventListener('click',()=>tab('ordonare'));
+get('tab-sequence').addEventListener('click',()=>tab('siruri'));
+})();
+</script>
 <script src="/assets/comparare-fullscreen.js"></script>
 </body>
 </html>
