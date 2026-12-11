@@ -28,7 +28,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 #home{left:84%;top:80%;width:13%;height:15%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.round-tv{position:absolute;top:7.4%;width:19.5%;aspect-ratio:1686/933;container-type:inline-size;border-radius:.65cqw;background:linear-gradient(145deg,#222,#07090c);box-shadow:0 .45cqw .65cqw #55311655;overflow:hidden;user-select:none;isolation:isolate}
+.round-tv{position:absolute;top:7.4%;width:19.5%;aspect-ratio:1672/941;container-type:inline-size;border-radius:.65cqw;background:linear-gradient(145deg,#222,#07090c);box-shadow:0 .45cqw .65cqw #55311655;overflow:hidden;user-select:none;isolation:isolate}
 .round-tv[data-side="0"]{left:4.2%}.round-tv[data-side="1"]{right:2.5%}
 .tv-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;pointer-events:none}
 .round-tv[data-art] .tv-art{display:block}.round-tv[data-art] .tv-fallback{display:none}
@@ -41,18 +41,30 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 .tv-fallback-tick{position:absolute;top:50.5%;width:1%;height:10%;background:#fff;transform:translateX(-50%);border-radius:2cqw}
 .tv-fallback-dot{position:absolute;top:55.8%;width:4%;aspect-ratio:1;border:1cqw solid #ffbf26;background:#fff;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 1.4cqw #ffdb42}
 .tv-fallback-stem{position:absolute;top:45%;height:11%;width:.7%;background:#fff;transform:translateX(-50%)}
-.tv-label{position:absolute;top:24.1%;height:18%;width:18%;display:grid;place-items:center;transform:translateX(-50%);font:800 10cqw/1 Georgia,serif;color:#6b150e;white-space:nowrap;pointer-events:none}
+.tv-label{position:absolute;top:24.6%;height:18%;width:18%;display:grid;place-items:center;transform:translateX(-50%);font:800 10cqw/1 Georgia,serif;color:#6b150e;white-space:nowrap;pointer-events:none}
 .tv-label:nth-of-type(1){left:13.1%}
 .tv-hit{position:absolute;left:9.2%;top:42%;width:81.6%;height:22%;touch-action:none;cursor:crosshair;outline-offset:1px}
 .tv-hit[aria-disabled=true]{cursor:default}
 .tv-marker{position:absolute;left:var(--p);top:52%;height:29%;width:0;pointer-events:none;opacity:.5}
 .tv-marker[data-found]{opacity:1}
 .tv-marker[hidden]{display:none}
-.tv-stem{position:absolute;top:0;left:-.55cqw;width:1.1cqw;height:23%;background:#fff9de}
+.tv-stem{position:absolute;top:0;left:-.55cqw;width:1.1cqw;height:12%;background:#fff9de}
 .tv-node{position:absolute;top:0;left:0;width:4cqw;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff6c2;border:.8cqw solid #ffbf26;border-radius:50%;box-shadow:0 0 1.3cqw #ffdc61}
-.tv-moving-box{position:absolute;top:22%;left:0;transform:translateX(-50%);width:18cqw;height:9cqw;display:grid;place-items:center;font:800 8.6cqw/1 Georgia,serif;color:#6b150e}
+.tv-moving-box{position:absolute;top:11%;left:0;transform:translateX(-50%);width:18cqw;height:7.7cqw;display:grid;place-items:center;font:800 6.7cqw/1 Georgia,serif;color:#6b150e}
 .tv-marker[data-found] .tv-moving-box{box-shadow:inset 0 0 0 .45cqw #fff6cf,0 0 1.5cqw #fff8ac}
 .tv-screen-off .tv-label{visibility:hidden}
+
+.tv-expand{left:2.5%;top:70.5%;width:17%;height:28%;z-index:3;border-radius:1cqw}
+.round-tv:not([data-art]) .tv-expand{color:white;font:700 8cqw/1 system-ui}
+.round-tv:not([data-art]) .tv-expand::after{content:'⤢'}
+.tv-label.tv-choice{pointer-events:auto;cursor:pointer;border-radius:3cqw}
+.tv-label.tv-choice[aria-disabled=true]{cursor:default}
+.tv-label.tv-choice[data-selected]{box-shadow:0 0 2cqw .65cqw #fff9d8,inset 0 0 1.5cqw #fff9d8}
+#tv-dialog{padding:0;border:0;background:transparent;overflow:visible;width:min(95vw,171dvh);max-width:95vw;max-height:95dvh}
+#tv-dialog::backdrop{background:#000b}
+#tv-dialog .round-tv{position:relative;inset:auto;width:100%;margin:0;box-shadow:0 0 1.5rem #0008}
+#tv-dialog .tv-expand{outline:2px solid #ffffff70;outline-offset:-2px}
+#tv-dialog .tv-expand::after{content:'↙';display:grid;place-items:center;position:absolute;inset:0;color:white;background:#063954d9;border-radius:1cqw;font:800 12cqw/1 system-ui}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a II-a">
 <h1 class="sr">Rotunjiți numerele la zeci sau sute</h1>
@@ -66,7 +78,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 <p id="feedback" class="sr" role="status"></p></form>
 <a id="back" class="hit" href="../" aria-label="Înapoi la Numerele naturale"></a>
 <a id="home" class="hit" href="/" aria-label="Prima pagină"></a>
-</main><script>
+</main><dialog id="tv-dialog" aria-label="Televizor mărit"></dialog><script>
 'use strict';
 const get=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -85,7 +97,7 @@ function changeNumbers(values,mode,savedTens=null){
  });
 }
 const round=(n,mode)=>Math.floor((n+mode/2)/mode)*mode;
-function makeEntry(mode,numbers,savedTens=null){return {mode,numbers,savedTens:mode===10?numbers.slice(0,3):savedTens,answers:Array(6).fill(''),marks:Array(6).fill(''),revealed:Array(6).fill(false),tvPositions:Array(6).fill(null),tvFound:Array(6).fill(false),tvRows:[null,null],feedback:''};}
+function makeEntry(mode,numbers,savedTens=null){return {mode,numbers,savedTens:mode===10?numbers.slice(0,3):savedTens,answers:Array(6).fill(''),marks:Array(6).fill(''),revealed:Array(6).fill(false),tvPositions:Array(6).fill(null),tvFound:Array(6).fill(false),tvRows:[null,null],tvChoices:Array(6).fill(null),feedback:''};}
 let history=[makeEntry(10,generate(10))],index=0,fields=[];
 const entry=()=>history[index];
 function place(el,x,y,w,h){for(const [k,v] of Object.entries({x,y,w,h}))el.style.setProperty('--'+k,v+'%');return el;}
@@ -111,13 +123,13 @@ function render(){
       const action=revealed?'Ascunde răspunsul corect':'Arată răspunsul corect';
       mark.setAttribute('aria-label',action+' pentru '+n);mark.title=action;
     }
-    mark.addEventListener('click',()=>{e.revealed[i]=!e.revealed[i];paint();});
+    mark.addEventListener('click',()=>{e.revealed[i]=!e.revealed[i];paint();paintTV(i<3?0:1);});
     paint();
     input.addEventListener('focus',()=>{activateTV(i);input.select();});
     input.addEventListener('click',()=>activateTV(i));
     input.addEventListener('input',()=>{
       if(e.revealed[i]){paint();return;}
-      input.value=input.value.replace(/[^0-9]/g,'').slice(0,4);e.answers[i]=input.value;e.marks[i]='';e.feedback='';mark.textContent='';mark.removeAttribute('data-wrong');get('feedback').textContent='';
+      input.value=input.value.replace(/[^0-9]/g,'').slice(0,4);e.answers[i]=input.value;e.tvChoices[i]=null;paintTV(i<3?0:1);e.marks[i]='';e.feedback='';mark.textContent='';mark.removeAttribute('data-wrong');get('feedback').textContent='';
       input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
       if(input.value.length>=String(round(n,e.mode)).length)fields[i+1]?.focus();
     });
@@ -144,11 +156,17 @@ function makeTV(side){
  const fallback=document.createElement('div');fallback.className='tv-fallback';
  fallback.innerHTML='<div class="tv-fallback-title">Găsește numărul tău!</div><div class="tv-fallback-brand">Smart TV</div><div class="tv-fallback-axis"></div>';
  for(let k=0;k<=10;k++){const x=6.8+8.64*k;const tick=document.createElement('div');tick.className='tv-fallback-tick';tick.style.left=x+'%';fallback.append(tick);if(k%5===0){const box=document.createElement('div');box.className='tv-fallback-box';box.style.left=(k===0?10.9:k===10?89.1:50)+'%';const dot=document.createElement('div');dot.className='tv-fallback-dot';dot.style.left=x+'%';const stem=document.createElement('div');stem.className='tv-fallback-stem';stem.style.left=x+'%';fallback.append(box,stem,dot);}}
- const art=document.createElement('img');art.className='tv-art';art.alt='';art.onload=()=>tv.setAttribute('data-art','');art.src='/assets/smart-tv-axa-rotunjire.webp?v=c51df2bc';
- const labels=[13.1,50,86.9].map(x=>{const el=document.createElement('span');el.className='tv-label';el.style.left=x+'%';return el;});
+ const art=document.createElement('img');art.className='tv-art';art.alt='';art.onload=()=>tv.setAttribute('data-art','');art.src='/assets/smart-tv-axa-rotunjire.webp?v=95a0b7e8';
+ const labels=[13.1,50,86.9].map((x,k)=>{
+  const el=document.createElement(k===1?'span':'button');el.className='tv-label';el.style.left=x+'%';
+  if(k!==1){el.type='button';el.classList.add('tv-choice');el.setAttribute('aria-disabled','true');el.addEventListener('click',()=>chooseEndpoint(side,k));}
+  return el;
+ });
+ const expand=document.createElement('button');expand.className='tv-expand';expand.type='button';expand.setAttribute('aria-label','Mărește televizorul');expand.title='Mărește televizorul';
+ expand.addEventListener('click',()=>toggleTV(side));
  const marker=document.createElement('div');marker.className='tv-marker';marker.hidden=true;marker.innerHTML='<span class="tv-stem"></span><span class="tv-node"></span><span class="tv-moving-box"></span>';
  const hit=document.createElement('div');hit.className='tv-hit';hit.tabIndex=0;hit.setAttribute('role','slider');hit.setAttribute('aria-label','Caută numărul pe axă');hit.setAttribute('aria-disabled','true');
- tv.append(fallback,art,...labels,marker,hit);get('round-tvs').append(tv);
+ tv.append(fallback,art,...labels,marker,hit,expand);get('round-tvs').append(tv);
  let pointer=null,last=null;
  function update(fraction,drag=false){
    const e=entry(),i=e.tvRows[side];if(i===null||e.tvFound[i])return;
@@ -165,14 +183,42 @@ function makeTV(side){
  const end=ev=>{if(pointer===ev.pointerId){if(ev.type==='pointerup')move(ev,true);pointer=null;last=null;}};
  hit.addEventListener('pointerup',end);hit.addEventListener('pointercancel',end);hit.addEventListener('lostpointercapture',end);
  hit.addEventListener('keydown',ev=>{const e=entry(),i=e.tvRows[side];if(i===null||e.tvFound[i])return;const [low,,high]=bounds(e.numbers[i],e.mode);let v=e.tvPositions[i]??low;if(ev.key==='ArrowRight'||ev.key==='ArrowUp')v++;else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown')v--;else if(ev.key==='Home')v=low;else if(ev.key==='End')v=high;else return;ev.preventDefault();update((v-low)/(high-low));});
- return {tv,labels,marker,hit,box:marker.querySelector('.tv-moving-box')};
+ return {tv,labels,marker,hit,expand,box:marker.querySelector('.tv-moving-box')};
 }
-let televisions=[];
+let televisions=[],expandedSide=null;
+const tvDialog=get('tv-dialog');
+function toggleTV(side){
+ if(tvDialog.open){tvDialog.close();return;}
+ expandedSide=side;
+ const t=televisions[side];
+ tvDialog.append(t.tv);
+ t.expand.setAttribute('aria-label','Micșorează televizorul');t.expand.title='Micșorează televizorul';
+ tvDialog.showModal();
+}
+tvDialog.addEventListener('close',()=>{
+ if(expandedSide===null)return;
+ const t=televisions[expandedSide];get('round-tvs').append(t.tv);
+ t.expand.setAttribute('aria-label','Mărește televizorul');t.expand.title='Mărește televizorul';
+ expandedSide=null;
+});
+tvDialog.addEventListener('click',ev=>{if(ev.target===tvDialog)tvDialog.close();});
+function chooseEndpoint(side,k){
+ const e=entry(),i=e.tvRows[side];
+ if(i===null||!e.tvFound[i]||e.revealed[i])return;
+ const value=bounds(e.numbers[i],e.mode)[k];
+ e.tvChoices[i]=value;e.answers[i]=String(value);
+ e.marks[i]=value===round(e.numbers[i],e.mode)?'✓':'×';e.feedback='';
+ const input=fields[i],mark=get('rows').querySelectorAll('.mark')[i];
+ input.value=e.answers[i];input.toggleAttribute('data-wide',input.value.length===4||round(e.numbers[i],e.mode)===1000);
+ mark.textContent=e.marks[i];mark.toggleAttribute('data-wrong',mark.textContent==='×');
+ get('feedback').textContent=e.marks[i]==='✓'?'Corect!':'Mai încearcă!';
+ paintTV(side);
+}
 function paintTV(side){
  const t=televisions[side],e=entry(),i=e.tvRows[side];
- if(i===null){t.tv.classList.add('tv-screen-off');t.labels.forEach(l=>l.textContent='');t.marker.hidden=true;t.hit.setAttribute('aria-disabled','true');t.hit.tabIndex=-1;return;}
+ if(i===null){t.tv.classList.add('tv-screen-off');t.labels.forEach((l,k)=>{l.textContent='';l.removeAttribute('data-selected');if(k!==1){l.setAttribute('aria-disabled','true');l.tabIndex=-1;}});t.marker.hidden=true;t.hit.setAttribute('aria-disabled','true');t.hit.tabIndex=-1;return;}
  const n=e.numbers[i],[low,mid,high]=bounds(n,e.mode),position=e.tvPositions[i],found=e.tvFound[i];
- t.tv.classList.remove('tv-screen-off');[low,mid,high].forEach((value,k)=>t.labels[k].textContent=value);
+ t.tv.classList.remove('tv-screen-off');[low,mid,high].forEach((value,k)=>{const label=t.labels[k];label.textContent=value;if(k!==1){const enabled=found&&!e.revealed[i];label.setAttribute('aria-disabled',String(!enabled));label.tabIndex=enabled?0:-1;label.setAttribute('aria-label','Alege '+value);label.toggleAttribute('data-selected',e.tvChoices[i]===value);}});
  t.hit.setAttribute('aria-valuemin',String(low));t.hit.setAttribute('aria-valuemax',String(high));t.hit.setAttribute('aria-valuenow',String(position??low));t.hit.setAttribute('aria-disabled',String(found));t.hit.setAttribute('aria-label',found?'Ai găsit numărul '+n:'Găsește numărul '+n+' pe axă');t.hit.tabIndex=found?-1:0;
  t.marker.hidden=position===null;
  if(position!==null){t.marker.style.setProperty('--p',(AXIS_LEFT+(AXIS_RIGHT-AXIS_LEFT)*(position-low)/(high-low))+'%');t.box.textContent=position;t.marker.toggleAttribute('data-found',found);}
