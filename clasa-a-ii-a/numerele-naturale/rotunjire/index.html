@@ -16,7 +16,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 .answer{appearance:none;caret-color:#482509;border-radius:.5cqw;font-size:3.05cqw}
 .answer[data-wide]{font-size:2.7cqw}
 .answer:focus{box-shadow:inset 0 0 0 .18cqw #f7d983}
-.mark{font:900 3cqw/1 system-ui;color:#16703c;pointer-events:none}
+.mark{font:900 3cqw/1 system-ui;color:#16703c;cursor:pointer;touch-action:manipulation;border-radius:.65cqw}
+.mark[aria-pressed=true]{background:#e5f4dd88;box-shadow:inset 0 0 0 .12cqw #16703c}
+.answer[data-revealed]{color:#16703c}
 .mark[data-wrong]{color:#b12123}
 #prev{left:34.8%;top:85%;width:10%;height:8%}
 #prev:disabled{background:#f8eddc80;cursor:default;border-radius:2cqw}
@@ -41,12 +43,22 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 'use strict';
 const get=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const minFor=mode=>mode===10?11:100;
-function uniqueNumber(mode,excluded){let n;do{n=random(minFor(mode),999);}while(excluded.has(n));return n;}
-function generate(mode,previous=[]){const used=new Set(previous),values=[];for(let i=0;i<6;i++){const n=uniqueNumber(mode,used);used.add(n);values.push(n);}return values;}
-function changeNumbers(values,mode){if(mode===10)return values.slice();const used=new Set(values);return values.map(n=>{if(n>=100)return n;const replacement=uniqueNumber(100,used);used.add(replacement);return replacement;});}
+function uniqueNumber(min,max,excluded){let n;do{n=random(min,max);}while(excluded.has(n));return n;}
+function generate(mode,previous=[]){
+ const used=new Set(previous),values=[];
+ for(let i=0;i<6;i++){const two=mode===10&&i<3;const n=uniqueNumber(two?11:100,two?99:999,used);used.add(n);values.push(n);}
+ return values;
+}
+function changeNumbers(values,mode,savedTens=null){
+ const used=new Set(values);
+ return values.map((n,i)=>{
+  if(mode===10&&i<3){if(savedTens)return savedTens[i];if(n>=11&&n<=99)return n;const r=uniqueNumber(11,99,used);used.add(r);return r;}
+  if(n>=100)return n;
+  const r=uniqueNumber(100,999,used);used.add(r);return r;
+ });
+}
 const round=(n,mode)=>Math.floor((n+mode/2)/mode)*mode;
-function makeEntry(mode,numbers){return {mode,numbers,answers:Array(6).fill(''),marks:Array(6).fill(''),feedback:''};}
+function makeEntry(mode,numbers,savedTens=null){return {mode,numbers,savedTens:mode===10?numbers.slice(0,3):savedTens,answers:Array(6).fill(''),marks:Array(6).fill(''),revealed:Array(6).fill(false),feedback:''};}
 let history=[makeEntry(10,generate(10))],index=0,fields=[];
 const entry=()=>history[index];
 function place(el,x,y,w,h){for(const [k,v] of Object.entries({x,y,w,h}))el.style.setProperty('--'+k,v+'%');return el;}
@@ -60,9 +72,22 @@ function render(){
     const col=i>=3?1:0,row=i%3,dx=col*37.75,y=44.3+row*15.25;
     const label=place(document.createElement('span'),21.25+dx,y,8.5,7.2);label.className='term';label.textContent=n;
     const input=place(document.createElement('input'),36.9+dx,y,8.5,7.2);input.className='answer';input.type='text';input.inputMode='numeric';input.maxLength=4;input.value=e.answers[i];input.setAttribute('aria-label','Rotunjește '+n+' la '+(e.mode===10?'zeci':'sute'));input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
-    const mark=place(document.createElement('span'),44.75+dx,44.75+row*14.8,3.4,6);mark.className='mark';mark.setAttribute('aria-hidden','true');mark.textContent=e.marks[i];mark.toggleAttribute('data-wrong',mark.textContent==='×');
+    const mark=place(document.createElement('button'),44.75+dx,44.75+row*14.8,3.4,6);mark.type='button';mark.className='mark';
+    function paint(){
+      const revealed=e.revealed[i];
+      input.value=revealed?String(round(n,e.mode)):e.answers[i];
+      input.readOnly=revealed;input.toggleAttribute('data-revealed',revealed);
+      input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
+      mark.textContent=revealed?'✓':e.marks[i];mark.toggleAttribute('data-wrong',mark.textContent==='×');
+      mark.setAttribute('aria-pressed',String(revealed));
+      const action=revealed?'Ascunde răspunsul corect':'Arată răspunsul corect';
+      mark.setAttribute('aria-label',action+' pentru '+n);mark.title=action;
+    }
+    mark.addEventListener('click',()=>{e.revealed[i]=!e.revealed[i];paint();});
+    paint();
     input.addEventListener('focus',()=>input.select());
     input.addEventListener('input',()=>{
+      if(e.revealed[i]){paint();return;}
       input.value=input.value.replace(/[^0-9]/g,'').slice(0,4);e.answers[i]=input.value;e.marks[i]='';e.feedback='';mark.textContent='';mark.removeAttribute('data-wrong');get('feedback').textContent='';
       input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
       if(input.value.length>=String(round(n,e.mode)).length)fields[i+1]?.focus();
@@ -73,12 +98,12 @@ function render(){
 function switchMode(mode){
   const e=entry();if(e.mode===mode)return;
   history.splice(index+1);
-  history[index]=makeEntry(mode,changeNumbers(e.numbers,mode));render();
+  history[index]=makeEntry(mode,changeNumbers(e.numbers,mode,e.savedTens),e.savedTens);render();
 }
 get('zeci').onclick=()=>switchMode(10);get('sute').onclick=()=>switchMode(100);
 get('next').onclick=()=>{if(index+1<history.length)index++;else{const e=entry();history.push(makeEntry(e.mode,generate(e.mode,e.numbers)));index++;}render();};
 get('prev').onclick=()=>{if(index>0){index--;render();}};
-get('exercise').addEventListener('submit',ev=>{ev.preventDefault();const e=entry();let correct=0;e.marks=e.answers.map((a,i)=>{if(!a)return '';const ok=Number(a)===round(e.numbers[i],e.mode);correct+=Number(ok);return ok?'✓':'×';});e.feedback=correct+' din șase corecte.';const marks=get('rows').querySelectorAll('.mark');marks.forEach((m,i)=>{m.textContent=e.marks[i];m.toggleAttribute('data-wrong',e.marks[i]==='×');});get('feedback').textContent=e.feedback;});
+get('exercise').addEventListener('submit',ev=>{ev.preventDefault();const e=entry();let correct=0;e.marks=e.answers.map((a,i)=>{if(!a)return '';const ok=Number(a)===round(e.numbers[i],e.mode);correct+=Number(ok);return ok?'✓':'×';});e.feedback=correct+' din șase corecte.';const marks=get('rows').querySelectorAll('.mark');marks.forEach((m,i)=>{m.textContent=e.revealed[i]?'✓':e.marks[i];m.toggleAttribute('data-wrong',m.textContent==='×');});get('feedback').textContent=e.feedback;});
 /* Illuminate the original silver-glass letter pixels, leaving the golden plaque unchanged. */
 const art=new Image();
 art.onload=()=>{
