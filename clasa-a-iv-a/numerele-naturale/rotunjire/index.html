@@ -60,7 +60,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 
 .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{display:none}
 .rule[id^="digit-"][aria-pressed=true],.rule[id^="mode-"][aria-pressed=true]{background:none;box-shadow:none;border:0}
-.rule[id^="digit-"][aria-pressed=true]::after,.rule[id^="mode-"][aria-pressed=true]::after{content:"";position:absolute;left:8%;right:8%;bottom:-.12cqw;height:.28cqw;border-radius:1cqw;background:#1765ad;box-shadow:0 0 .12cqw #fff,0 .08cqw .15cqw #174b7966;pointer-events:none}
+.rule[id^="digit-"][aria-pressed=true]::after,.rule[id^="mode-"][aria-pressed=true]::after{content:"";position:absolute;inset:5% -1%;background:rgba(255,111,100,.32);mix-blend-mode:multiply;clip-path:polygon(0 8%,5% 0,10% 5%,15% 0,20% 5%,25% 0,30% 5%,35% 0,40% 5%,45% 0,50% 5%,55% 0,60% 5%,65% 0,70% 5%,75% 0,80% 5%,85% 0,90% 5%,95% 0,100% 8%,98% 20%,100% 35%,98% 50%,100% 65%,98% 80%,100% 92%,95% 100%,90% 95%,85% 100%,80% 95%,75% 100%,70% 95%,65% 100%,60% 95%,55% 100%,50% 95%,45% 100%,40% 95%,35% 100%,30% 95%,25% 100%,20% 95%,15% 100%,10% 95%,5% 100%,0 92%,2% 80%,0 65%,2% 50%,0 35%,2% 20%);pointer-events:none}
+.rule[id^="digit-"],.rule[id^="mode-"]{isolation:auto}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
