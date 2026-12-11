@@ -13,6 +13,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 .mode[aria-pressed=true] canvas{opacity:1}
 .mode[aria-pressed=true]:not([data-lit]){background:radial-gradient(ellipse,#fff5a975,transparent 72%);box-shadow:0 0 1.4cqw -.55cqw #fff296}
 .term,.answer,.mark{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;transform:translate(-50%,-50%);margin:0;padding:0;border:0;background:transparent;text-align:center;color:#482509;font:800 3.25cqw/1 Georgia,serif}
+.round-sign{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;transform:translate(-50%,-50%);color:#482509;font:800 3.25cqw/1 Georgia,serif;pointer-events:none;user-select:none}
 .answer{appearance:none;caret-color:#482509;border-radius:.5cqw;font-size:3.05cqw}
 .answer[data-wide]{font-size:2.7cqw}
 .answer:focus{box-shadow:inset 0 0 0 .18cqw #f7d983}
@@ -82,18 +83,18 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362
 'use strict';
 const get=id=>document.getElementById(id);
 const random=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-function uniqueNumber(min,max,excluded){let n;do{n=random(min,max);}while(excluded.has(n));return n;}
+function uniqueNumber(min,max,excluded,mode){let n;do{n=random(min,max);}while(excluded.has(n)||n%mode===0);return n;}
 function generate(mode,previous=[]){
  const used=new Set(previous),values=[];
- for(let i=0;i<6;i++){const two=mode===10&&i<3;const n=uniqueNumber(two?11:100,two?99:999,used);used.add(n);values.push(n);}
+ for(let i=0;i<6;i++){const two=mode===10&&i<3;const n=uniqueNumber(two?11:100,two?99:999,used,mode);used.add(n);values.push(n);}
  return values;
 }
 function changeNumbers(values,mode,savedTens=null){
  const used=new Set(values);
  return values.map((n,i)=>{
-  if(mode===10&&i<3){if(savedTens)return savedTens[i];if(n>=11&&n<=99)return n;const r=uniqueNumber(11,99,used);used.add(r);return r;}
-  if(n>=100)return n;
-  const r=uniqueNumber(100,999,used);used.add(r);return r;
+  if(mode===10&&i<3){if(savedTens&&savedTens[i]%mode!==0)return savedTens[i];if(n>=11&&n<=99&&n%mode!==0)return n;const r=uniqueNumber(11,99,used,mode);used.add(r);return r;}
+  if(n>=100&&n%mode!==0)return n;
+  const r=uniqueNumber(100,999,used,mode);used.add(r);return r;
  });
 }
 const round=(n,mode)=>Math.floor((n+mode/2)/mode)*mode;
@@ -111,6 +112,7 @@ function render(){
   e.numbers.forEach((n,i)=>{
     const col=i>=3?1:0,row=i%3,dx=col*37.75,y=44.3+row*15.25;
     const label=place(document.createElement('span'),21.25+dx,y,8.5,7.2);label.className='term';label.textContent=n;
+    const sign=place(document.createElement('span'),29.075+dx,y,3.8,7.2);sign.className='round-sign';sign.textContent='≈';
     const input=place(document.createElement('input'),36.9+dx,y,8.5,7.2);input.className='answer';input.type='text';input.inputMode='numeric';input.maxLength=4;input.value=e.answers[i];input.setAttribute('aria-label','Rotunjește '+n+' la '+(e.mode===10?'zeci':'sute'));input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
     const mark=place(document.createElement('button'),44.75+dx,44.75+row*14.8,3.4,6);mark.type='button';mark.className='mark';
     function paint(){
@@ -133,7 +135,7 @@ function render(){
       input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
       if(input.value.length>=String(round(n,e.mode)).length)fields[i+1]?.focus();
     });
-    fields.push(input);get('rows').append(label,input,mark);
+    fields.push(input);get('rows').append(label,sign,input,mark);
   });
 }
 function switchMode(mode){
