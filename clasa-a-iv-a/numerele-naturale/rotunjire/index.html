@@ -57,6 +57,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
  .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .08cqw white) drop-shadow(0 0 .15cqw #fff6ca)}
 .tv-label{top:27.7%;height:16%;width:21%}
 .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .12cqw white) drop-shadow(0 0 .25cqw #fff6ca)}
+
+.rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{display:none}
+.rule[id^="digit-"][aria-pressed=true],.rule[id^="mode-"][aria-pressed=true]{background:none;box-shadow:none;border:0}
+.rule[id^="digit-"][aria-pressed=true]::after,.rule[id^="mode-"][aria-pressed=true]::after{content:"";position:absolute;left:8%;right:8%;bottom:-.12cqw;height:.28cqw;border-radius:1cqw;background:#1765ad;box-shadow:0 0 .12cqw #fff,0 .08cqw .15cqw #174b7966;pointer-events:none}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
