@@ -62,9 +62,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .rule[id^="digit-"][aria-pressed=true],.rule[id^="mode-"][aria-pressed=true]{background:none;box-shadow:none;border:0}
 .rule[id^="digit-"][aria-pressed=true]::after,.rule[id^="mode-"][aria-pressed=true]::after{content:"";position:absolute;inset:5% -1%;background:rgba(255,111,100,.32);mix-blend-mode:multiply;clip-path:polygon(0 8%,5% 0,10% 5%,15% 0,20% 5%,25% 0,30% 5%,35% 0,40% 5%,45% 0,50% 5%,55% 0,60% 5%,65% 0,70% 5%,75% 0,80% 5%,85% 0,90% 5%,95% 0,100% 8%,98% 20%,100% 35%,98% 50%,100% 65%,98% 80%,100% 92%,95% 100%,90% 95%,85% 100%,80% 95%,75% 100%,70% 95%,65% 100%,60% 95%,55% 100%,50% 95%,45% 100%,40% 95%,35% 100%,30% 95%,25% 100%,20% 95%,15% 100%,10% 95%,5% 100%,0 92%,2% 80%,0 65%,2% 50%,0 35%,2% 20%);pointer-events:none}
 .rule[id^="digit-"],.rule[id^="mode-"]{isolation:auto}
+#new-plaque{position:absolute;left:21%;top:3.1%;width:37.5%;height:34.5%;pointer-events:none;background:#f9edda}
+.rule[id^="digit-"][aria-pressed=true]::after,.rule[id^="mode-"][aria-pressed=true]::after{content:attr(data-word);inset:0;display:grid;place-items:center;clip-path:none;background:none;mix-blend-mode:normal;color:#865126;text-shadow:0 .09cqw .06cqw #4c240d,0 -.06cqw .05cqw #ffe5b6;font:italic 700 2.8cqw/1 Georgia,serif}
+.rule[id^="mode-"][aria-pressed=true]::after{font-size:1.55cqw;letter-spacing:-.06cqw;white-space:nowrap;font-stretch:condensed}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
-<div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
+<img id="new-plaque" src="../placuta-rotunjire-clasa-iv.webp?v=472073af" alt="" /><div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
 <button class="tv-label" id="low" style="--pos:15%" type="button" aria-disabled="true"></button><span class="tv-label" id="mid" style="--pos:50.4%"></span><button class="tv-label" id="high" style="--pos:85.8%" type="button" aria-disabled="true"></button>
 <div id="marker" hidden><span class="tv-stem"></span><span class="tv-node"></span><span class="tv-box"></span></div>
 <div id="axis" role="slider" aria-label="Găsește numărul pe axă" aria-disabled="true" tabindex="-1"></div><button id="expand" type="button" aria-label="Mărește televizorul" title="Mărește televizorul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
@@ -109,9 +112,10 @@ function addRule(id,label,x,y,w,h,click){
 }
 const change=addRule('change','Schimbă regula aleatoriu',161,117,185,58,()=>{keep=false;paintRules();});
 const preserve=addRule('preserve','Păstrează regula',161,196,200,58,()=>{keep=true;paintRules();});
-const digitButtons=[['sm',6,557,202,72],['zm',5,640,202,78],['m',4,712,202,46],['s',3,763,202,34],['z',2,805,202,36],['u',1,850,202,38]].map(([l,d,x,y,w])=>({d,b:addRule('digit-'+l,l,x,y,w,52,()=>{const e=entry();setRule(digitRule(e.digits,e.mode,d),e.mode);})}));
-const modeButtons=[['sute-de-mii',100000,551,259,116],['zeci-de-mii',10000,674,259,116],['mii',1000,757,259,36],['sute',100,804,259,48],['zeci',10,851,259,43]].map(([l,m,x,y,w])=>({m,b:addRule('mode-'+l,'Rotunjire la '+modeNames[m],x,y,w,39,()=>{const e=entry();if(valid(e.digits,m))setRule(e.digits,m);})}));
+const digitButtons=[['sm',6,556,202,70],['zm',5,637,202,73],['m',4,709,202,49],['s',3,760,202,31],['z',2,799,202,34],['u',1,843,202,37]].map(([l,d,x,y,w])=>({d,b:addRule('digit-'+l,l,x,y,w,52,()=>{const e=entry();setRule(digitRule(e.digits,e.mode,d),e.mode);})}));
+const modeButtons=[['sute-de-mii',100000,550,261,116],['zeci-de-mii',10000,666,261,110],['mii',1000,741,261,35],['sute',100,784,261,48],['zeci',10,839,261,48]].map(([l,m,x,y,w])=>({m,b:addRule('mode-'+l,'Rotunjire la '+modeNames[m],x,y,w,39,()=>{const e=entry();if(valid(e.digits,m))setRule(e.digits,m);})}));
 function paintRules(){
+ digitButtons.forEach(({b})=>b.dataset.word=b.getAttribute('aria-label'));modeButtons.forEach(({m,b})=>b.dataset.word=modeNames[m]);
  const e=entry();change.setAttribute('aria-pressed',String(!keep));preserve.setAttribute('aria-pressed',String(keep));
  digitButtons.forEach(({d,b})=>{b.setAttribute('aria-pressed',String(d<=e.digits));b.setAttribute('aria-disabled',String(digitRule(e.digits,e.mode,d)===e.digits));});
  modeButtons.forEach(({m,b})=>{b.setAttribute('aria-pressed',String(m===e.mode));b.setAttribute('aria-disabled',String(!valid(e.digits,m)));});
