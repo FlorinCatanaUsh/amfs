@@ -45,6 +45,8 @@ input.seq-term:focus{box-shadow:inset 0 0 0 .22cqw #ffe7a2}
 .seq-mark[data-wrong]{color:#a22620}
 #seq-verify{inset:84.9% auto auto 46.5%;width:9.9%;height:8.6%}
 #seq-next{inset:84.9% auto auto 57%;width:16.5%;height:8.6%}
+#seq-prev{left:34.8%;top:84.1%;width:10%;height:10%;background:url("/assets/exercitiul-anterior.webp?v=f9b75025") center/contain no-repeat}
+#seq-prev:disabled{opacity:.42;cursor:default}
 </style>
 </head>
 <body data-comparare-lesson>
@@ -66,6 +68,7 @@ input.seq-term:focus{box-shadow:inset 0 0 0 .22cqw #ffe7a2}
 <button id="seq-lock" type="button" aria-label="Fixează regula șirului" aria-pressed="false" title="Fixează regula șirului"><img src="/clasa-a-ii-a/numerele-naturale/ordonare/fes-drept.webp" alt=""></button>
 <form id="seq-form" autocomplete="off">
 <div id="seq-terms" role="group" aria-label="Termenii șirului"></div>
+<button id="seq-prev" type="button" aria-label="Exercițiul anterior" title="Exercițiul anterior" disabled></button>
 <button id="seq-verify" type="submit" aria-label="Verifică!"></button>
 <button id="seq-next" type="button" aria-label="Următorul exercițiu"></button>
 <p class="sr" id="seq-feedback" role="status"></p>
@@ -227,10 +230,36 @@ function generate(fixedStep=null, previous=null){
 const get=id=>document.getElementById(id);
 const holder=get('seq-terms'), feedback=get('seq-feedback'), lock=get('seq-lock');
 const hats='/clasa-a-ii-a/numerele-naturale/ordonare/';
-let current=null, locked=false, answers=[];
+let current=null, locked=false, fixedStep=null, answers=[];
+const history=[];
+let historyIndex=-1;
+const prevButton=get('seq-prev');
+function snapshot(){
+  if(!current)return;
+  history[historyIndex].responses=answers.map(({term,mark})=>({value:term.value,mark:mark.textContent,wrong:mark.hasAttribute('data-wrong')}));
+  history[historyIndex].feedback=feedback.textContent;
+}
 function next(){
-  current=generate(locked?current.step:null,current);
-  feedback.textContent='';
+  snapshot();
+  if(historyIndex+1<history.length){
+    historyIndex++;
+  }else{
+    history.push({exercise:generate(locked?fixedStep:null,current),responses:[],feedback:''});
+    historyIndex=history.length-1;
+  }
+  renderSequence();
+}
+function previous(){
+  if(historyIndex<=0)return;
+  snapshot();
+  historyIndex--;
+  renderSequence();
+}
+function renderSequence(){
+  const entry=history[historyIndex];
+  current=entry.exercise;
+  prevButton.disabled=historyIndex===0;
+  feedback.textContent=entry.feedback;
   holder.replaceChildren(); answers=[];
   current.values.forEach((value,index)=>{
     const given=index<shown;
@@ -252,14 +281,22 @@ function next(){
       mark.textContent='';mark.removeAttribute('data-wrong');feedback.textContent='';
       if(term.value.length>=String(value).length)answers[index-shown+1]?.term.focus();
     });
+    const saved=entry.responses[index-shown];
+    if(saved){
+      term.value=saved.value;
+      term.toggleAttribute('data-wide',term.value.length===5||value===10000);
+      mark.textContent=saved.mark;
+      mark.toggleAttribute('data-wrong',saved.wrong);
+    }
     answers.push({term,mark,value});
   });
 }
 lock.addEventListener('click',()=>{
-  locked=!locked;lock.setAttribute('aria-pressed',String(locked));
+  locked=!locked;fixedStep=locked?current.step:null;lock.setAttribute('aria-pressed',String(locked));
   lock.title=locked?'Reia alegerea aleatorie a regulii':'Fixează regula șirului';
   lock.firstElementChild.src=hats+(locked?'fes-turtit.webp':'fes-drept.webp');
 });
+prevButton.addEventListener('click',previous);
 get('seq-next').addEventListener('click',next);
 get('seq-form').addEventListener('submit',event=>{
   event.preventDefault();
