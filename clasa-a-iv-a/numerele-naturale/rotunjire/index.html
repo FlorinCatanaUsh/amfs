@@ -1,6 +1,6 @@
 <!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rotunjire · Clasa a IV-a · AMFS</title><script async src="/assets/analytics.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#f8eddc;color:#482509;font-family:Georgia,serif}
-main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=13d78f84") center/100% 100% no-repeat}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=20261211b") center/100% 100% no-repeat}
 button,a.hit{appearance:none;position:absolute;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid #2362af;outline-offset:1px}
 .piece{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);transform:translate(-50%,-50%);margin:0}
@@ -15,7 +15,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .term[data-active],.answer[data-active]{box-shadow:inset 0 0 0 .14cqw #fff3ae;border-radius:1cqw}
 #prev:disabled{opacity:.5;cursor:default;background:#fff3dc70;border-radius:2cqw}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#tv{position:absolute;left:3.277%;top:38.901%;width:58.01%;height:57.543%;container-type:inline-size;isolation:isolate;user-select:none;background:url("../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=13d78f84") 7.803% 91.624%/172.385% 173.783% no-repeat}
+#tv{position:absolute;left:3.277%;top:38.901%;width:58.01%;height:57.543%;container-type:inline-size;isolation:isolate;user-select:none;background:url("../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=20261211b") 7.803% 91.624%/172.385% 173.783% no-repeat}
 .tv-label{position:absolute;left:var(--pos);top:24.4%;height:17.2%;width:18%;transform:translateX(-50%);display:grid;place-items:center;color:#6b150e;font:800 7.3cqw/1 Georgia,serif;white-space:nowrap;text-align:center}
 .tv-label[data-wide]{font-size:5.7cqw}
 .tv-label[aria-disabled=true]{cursor:default}
@@ -54,10 +54,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 #prev,#back,#home{display:grid;place-items:center;border:1px solid #aa804c;border-radius:.7cqw;background:#fff2dc;color:#704321;font:700 1.15cqw/1 Georgia,serif;text-decoration:none}
 #prev:disabled{opacity:.5}
 .rule[id^="digit-"][aria-pressed=true]:not([data-lit]),.rule[id^="mode-"][aria-pressed=true]:not([data-lit]){background:none;box-shadow:none;border-bottom:1px solid #fff}
+ .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .08cqw white) drop-shadow(0 0 .15cqw #fff6ca)}
+.tv-label{top:27.7%;height:16%;width:21%}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
-<button class="tv-label" id="low" style="--pos:12.8%" type="button" aria-disabled="true"></button><span class="tv-label" id="mid" style="--pos:50%"></span><button class="tv-label" id="high" style="--pos:87.2%" type="button" aria-disabled="true"></button>
+<button class="tv-label" id="low" style="--pos:15%" type="button" aria-disabled="true"></button><span class="tv-label" id="mid" style="--pos:50.4%"></span><button class="tv-label" id="high" style="--pos:85.8%" type="button" aria-disabled="true"></button>
 <div id="marker" hidden><span class="tv-stem"></span><span class="tv-node"></span><span class="tv-box"></span></div>
 <div id="axis" role="slider" aria-label="Găsește numărul pe axă" aria-disabled="true" tabindex="-1"></div><button id="expand" type="button" aria-label="Mărește televizorul" title="Mărește televizorul"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
 <div id="limited-instruction">Atinge numărul la care se rotunjește!</div>
@@ -192,17 +194,17 @@ const art=new Image();art.onload=()=>{
   const clamp=v=>Math.max(0,Math.min(1,v));
   for(let i=0;i<p.length;i+=4){
    const r=p[i],g=p[i+1],bl=p[i+2];
-   const strength=plaque?clamp((102-(r-bl))/44)*clamp((r-65)/75):clamp((60-(r-bl))/36)*clamp((g-90)/100);
+   const strength=plaque?clamp((g-bl+12)/12)*clamp((r-80)/80)*clamp((32-(r-bl))/20):clamp((60-(r-bl))/36)*clamp((g-90)/100);
    alpha[i/4]=Math.round(255*strength);
   }
   for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){
    const k=yy*c.width+xx,i=k*4;
    let a=alpha[k];
-   if(plaque)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]);}
+   if(false)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]);}
    p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=a;
   }
   ctx.putImageData(data,0,0);b.setAttribute('data-lit','');
  }
-};art.src='../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=13d78f84';
+};art.src='../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=20261211b';
 render();
 </script><script src="/assets/comparare-fullscreen.js"></script></body></html>
