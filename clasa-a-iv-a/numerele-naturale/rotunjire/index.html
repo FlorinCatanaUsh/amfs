@@ -33,7 +33,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 #tv-dialog{padding:0;border:0;background:transparent;overflow:visible;width:min(96vw,172dvh);max-width:96vw;max-height:96dvh}
 #tv-dialog::backdrop{background:#000c}
 #tv-dialog #tv{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:956/534;box-shadow:0 0 1rem #0008}
-.rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .08cqw white) drop-shadow(0 0 .14cqw #fff6cf)}
+.rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .11cqw #fff) drop-shadow(0 0 .24cqw #fff9d8)}
 
 #hint-toggle{left:43.5%;top:93.4%;width:13%;height:6.6%;z-index:5;border-radius:30%;touch-action:manipulation}
 #hint-toggle[aria-pressed=true]{backdrop-filter:hue-rotate(155deg) saturate(1.7);background:radial-gradient(ellipse at 50% 56%,#ff34346b,transparent 65%)}
@@ -53,6 +53,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 .tv-box{font-size:3.9cqw;font-variant-numeric:tabular-nums}
 #prev,#back,#home{display:grid;place-items:center;border:1px solid #aa804c;border-radius:.7cqw;background:#fff2dc;color:#704321;font:700 1.15cqw/1 Georgia,serif;text-decoration:none}
 #prev:disabled{opacity:.5}
+.rule[id^="digit-"][aria-pressed=true]:not([data-lit]),.rule[id^="mode-"][aria-pressed=true]:not([data-lit]){background:none;box-shadow:none;border-bottom:1px solid #fff}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a IV-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
@@ -189,19 +190,24 @@ const art=new Image();art.onload=()=>{
   const plaque=b.id.startsWith('digit-')||b.id.startsWith('mode-');
   const alpha=new Uint8ClampedArray(p.length/4);
   const clamp=v=>Math.max(0,Math.min(1,v));
-  for(let i=0;i<p.length;i+=4){
-   const r=p[i],g=p[i+1],bl=p[i+2];
-   const chroma=Math.max(r,g,bl)-Math.min(r,g,bl);
-   // Select neutral glass pixels, never the light cream wood behind them.
-   const strength=plaque?clamp((48-chroma)/28)*clamp((r-65)/65):clamp((60-(r-bl))/36)*clamp((g-90)/100);
-   alpha[i/4]=Math.round(255*strength);
-  }
+  const luminance=new Float32Array(alpha.length);
+  for(let k=0;k<alpha.length;k++)luminance[k]=(p[4*k]+p[4*k+1]+p[4*k+2])/3;
+  const radius=Math.max(2,Math.round(c.width/w*2.5));
   for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++){
-   const k=yy*c.width+xx,i=k*4;
-   let a=alpha[k];
-   if(plaque)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=xx+dx,ny=yy+dy;if(nx>=0&&nx<c.width&&ny>=0&&ny<c.height)a=Math.max(a,alpha[ny*c.width+nx]*.42);}
-   p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=a;
+   const k=yy*c.width+xx,i=k*4,r=p[i],g=p[i+1],bl=p[i+2];
+   const chroma=Math.max(r,g,bl)-Math.min(r,g,bl);
+   if(!plaque){alpha[k]=Math.round(255*clamp((60-(r-bl))/36)*clamp((g-90)/100));continue;}
+   let sum=0,count=0;
+   for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
+    const nx=xx+dx,ny=yy+dy;
+    if(nx<0||nx>=c.width||ny<0||ny>=c.height)continue;
+    sum+=luminance[ny*c.width+nx];count++;
+   }
+   const contrast=luminance[k]-sum/count;
+   // Illuminate only bright neutral reflections on glass; smooth cream wood is excluded.
+   alpha[k]=Math.round(255*clamp((35-chroma)/22)*clamp((luminance[k]-85)/90)*clamp((contrast-2)/12));
   }
+  for(let k=0;k<alpha.length;k++){const i=4*k;p[i]=255;p[i+1]=255;p[i+2]=255;p[i+3]=alpha[k];}
   ctx.putImageData(data,0,0);b.setAttribute('data-lit','');
  }
 };art.src='../clasa-a-iv-a-numerele-naturale-rotunjire.webp?v=13d78f84';
