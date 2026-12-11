@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotunjire · Clasa a II-a · AMFS</title><script async src="/assets/analytics.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8eddc;color:#482509;font:1rem system-ui,sans-serif}
+main{position:relative;margin:0 auto;width:min(100vw,177.68vh);width:min(100vw,177.68dvh);aspect-ratio:1672/941;container-type:inline-size;background:url("../clasa-a-doua-numerele-naturale-rotunjire.webp?v=5b485c89") center/100% 100% no-repeat}
+button,a.hit{appearance:none;position:absolute;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2362af;outline-offset:1px}
+#zeci{left:37.8%;top:20.8%;width:12.4%;height:8.6%}
+#sute{left:52.5%;top:20.8%;width:13.6%;height:8.6%}
+.mode canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .15s}
+.mode[aria-pressed=true] canvas{opacity:1}
+.mode[aria-pressed=true]:not([data-lit]){background:radial-gradient(ellipse,#fff5a975,transparent 72%);box-shadow:0 0 1.4cqw -.55cqw #fff296}
+.term,.answer,.mark{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);display:grid;place-items:center;transform:translate(-50%,-50%);margin:0;padding:0;border:0;background:transparent;text-align:center;color:#482509;font:800 3.25cqw/1 Georgia,serif}
+.answer{appearance:none;caret-color:#482509;border-radius:.5cqw;font-size:3.05cqw}
+.answer[data-wide]{font-size:2.7cqw}
+.answer:focus{box-shadow:inset 0 0 0 .18cqw #f7d983}
+.mark{font:900 3cqw/1 system-ui;color:#16703c;pointer-events:none}
+.mark[data-wrong]{color:#b12123}
+#prev{left:34.8%;top:85%;width:10%;height:8%}
+#prev:disabled{background:#f8eddc80;cursor:default;border-radius:2cqw}
+#verify{left:46.4%;top:84.6%;width:10%;height:9%}
+#next{left:57%;top:84.6%;width:16.5%;height:9%}
+#back{left:2.5%;top:85%;width:9.2%;height:11%}
+#home{left:84%;top:80%;width:13%;height:15%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+</style></head>
+<body data-comparare-lesson><main aria-label="Rotunjire · Clasa a II-a">
+<h1 class="sr">Rotunjiți numerele la zeci sau sute</h1>
+<button id="zeci" class="mode" type="button" aria-label="Rotunjire la zeci" aria-pressed="true"><canvas aria-hidden="true"></canvas></button>
+<button id="sute" class="mode" type="button" aria-label="Rotunjire la sute" aria-pressed="false"><canvas aria-hidden="true"></canvas></button>
+<form id="exercise" autocomplete="off"><div id="rows"></div>
+<button id="prev" type="button" aria-label="Exercițiul anterior" disabled></button>
+<button id="verify" type="submit" aria-label="Verifică!"></button>
+<button id="next" type="button" aria-label="Următorul exercițiu"></button>
+<p id="feedback" class="sr" role="status"></p></form>
+<a id="back" class="hit" href="../" aria-label="Înapoi la Numerele naturale"></a>
+<a id="home" class="hit" href="/" aria-label="Prima pagină"></a>
+</main><script>
+'use strict';
+const get=id=>document.getElementById(id);
+const random=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const minFor=mode=>mode===10?11:100;
+function uniqueNumber(mode,excluded){let n;do{n=random(minFor(mode),999);}while(excluded.has(n));return n;}
+function generate(mode,previous=[]){const used=new Set(previous),values=[];for(let i=0;i<6;i++){const n=uniqueNumber(mode,used);used.add(n);values.push(n);}return values;}
+function changeNumbers(values,mode){if(mode===10)return values.slice();const used=new Set(values);return values.map(n=>{if(n>=100)return n;const replacement=uniqueNumber(100,used);used.add(replacement);return replacement;});}
+const round=(n,mode)=>Math.floor((n+mode/2)/mode)*mode;
+function makeEntry(mode,numbers){return {mode,numbers,answers:Array(6).fill(''),marks:Array(6).fill(''),feedback:''};}
+let history=[makeEntry(10,generate(10))],index=0,fields=[];
+const entry=()=>history[index];
+function place(el,x,y,w,h){for(const [k,v] of Object.entries({x,y,w,h}))el.style.setProperty('--'+k,v+'%');return el;}
+function render(){
+  const e=entry();
+  get('zeci').setAttribute('aria-pressed',String(e.mode===10));
+  get('sute').setAttribute('aria-pressed',String(e.mode===100));
+  get('prev').disabled=index===0;get('feedback').textContent=e.feedback;
+  get('rows').replaceChildren();fields=[];
+  e.numbers.forEach((n,i)=>{
+    const col=i>=3?1:0,row=i%3,dx=col*37.75,y=44.3+row*15.25;
+    const label=place(document.createElement('span'),21.25+dx,y,8.5,7.2);label.className='term';label.textContent=n;
+    const input=place(document.createElement('input'),36.9+dx,y,8.5,7.2);input.className='answer';input.type='text';input.inputMode='numeric';input.maxLength=4;input.value=e.answers[i];input.setAttribute('aria-label','Rotunjește '+n+' la '+(e.mode===10?'zeci':'sute'));input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
+    const mark=place(document.createElement('span'),44.75+dx,44.75+row*14.8,3.4,6);mark.className='mark';mark.setAttribute('aria-hidden','true');mark.textContent=e.marks[i];mark.toggleAttribute('data-wrong',mark.textContent==='×');
+    input.addEventListener('focus',()=>input.select());
+    input.addEventListener('input',()=>{
+      input.value=input.value.replace(/[^0-9]/g,'').slice(0,4);e.answers[i]=input.value;e.marks[i]='';e.feedback='';mark.textContent='';mark.removeAttribute('data-wrong');get('feedback').textContent='';
+      input.toggleAttribute('data-wide',input.value.length===4||round(n,e.mode)===1000);
+      if(input.value.length>=String(round(n,e.mode)).length)fields[i+1]?.focus();
+    });
+    fields.push(input);get('rows').append(label,input,mark);
+  });
+}
+function switchMode(mode){
+  const e=entry();if(e.mode===mode)return;
+  history.splice(index+1);
+  history[index]=makeEntry(mode,changeNumbers(e.numbers,mode));render();
+}
+get('zeci').onclick=()=>switchMode(10);get('sute').onclick=()=>switchMode(100);
+get('next').onclick=()=>{if(index+1<history.length)index++;else{const e=entry();history.push(makeEntry(e.mode,generate(e.mode,e.numbers)));index++;}render();};
+get('prev').onclick=()=>{if(index>0){index--;render();}};
+get('exercise').addEventListener('submit',ev=>{ev.preventDefault();const e=entry();let correct=0;e.marks=e.answers.map((a,i)=>{if(!a)return '';const ok=Number(a)===round(e.numbers[i],e.mode);correct+=Number(ok);return ok?'✓':'×';});e.feedback=correct+' din șase corecte.';const marks=get('rows').querySelectorAll('.mark');marks.forEach((m,i)=>{m.textContent=e.marks[i];m.toggleAttribute('data-wrong',e.marks[i]==='×');});get('feedback').textContent=e.feedback;});
+/* Illuminate the original silver-glass letter pixels, leaving the golden plaque unchanged. */
+const art=new Image();
+art.onload=()=>{
+ for(const id of ['zeci','sute']){
+  const b=get(id),c=b.querySelector('canvas'),css=getComputedStyle(b),main=b.parentElement;
+  const x=b.offsetLeft/main.clientWidth*art.naturalWidth,y=b.offsetTop/main.clientHeight*art.naturalHeight,w=b.offsetWidth/main.clientWidth*art.naturalWidth,h=b.offsetHeight/main.clientHeight*art.naturalHeight;
+  if(!w||!h)continue;c.width=Math.round(w);c.height=Math.round(h);
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(art,x,y,w,h,0,0,c.width,c.height);
+  const data=ctx.getImageData(0,0,c.width,c.height),p=data.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],bl=p[i+2];const strength=Math.max(0,Math.min(1,(65-(r-bl))/40))*Math.max(0,Math.min(1,(g-65)/90));p[i]=255;p[i+1]=Math.min(255,215+g*.15);p[i+2]=Math.min(255,100+bl*.5);p[i+3]=Math.round(235*strength);}
+  ctx.putImageData(data,0,0);b.setAttribute('data-lit','');
+  c.style.filter='drop-shadow(0 0 .25cqw #fff5a8) drop-shadow(0 0 .45cqw #ffd65a)';
+ }
+};
+art.src='../clasa-a-doua-numerele-naturale-rotunjire.webp?v=5b485c89';
+render();
+</script><script src="/assets/comparare-fullscreen.js"></script></body></html>
