@@ -34,12 +34,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visibl
 #tv-dialog::backdrop{background:#000c}
 #tv-dialog #tv{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:859/478;box-shadow:0 0 1rem #0008}
 .rule[id^="digit-"] canvas,.rule[id^="mode-"] canvas{filter:drop-shadow(0 0 .11cqw #fff) drop-shadow(0 0 .28cqw #fff2bd) drop-shadow(0 0 .45cqw #ffe08a)}
+
+#hint-toggle{left:43.5%;top:92.8%;width:13%;height:7.2%;z-index:5;border-radius:30%;touch-action:manipulation}
+#hint-toggle[aria-pressed=true]{backdrop-filter:hue-rotate(155deg) saturate(1.7);background:radial-gradient(ellipse at 50% 56%,#ff34346b,transparent 65%)}
+#hint-toggle[aria-pressed=true]::after{content:'';position:absolute;left:50%;top:56%;width:1.55cqw;height:1.55cqw;transform:translate(-50%,-50%) rotate(45deg);background:#fff0eb;border:.25cqw solid #ff3333;box-shadow:0 0 .65cqw .22cqw #ff2525,0 0 1.7cqw .5cqw #f00}
+#limited-instruction{position:absolute;left:8%;top:69%;width:84%;height:17%;display:none;place-items:center;text-align:center;padding:1cqw;color:#b9dfdc;font:700 4.1cqw/1.1 Georgia,serif;background:linear-gradient(90deg,#00698a,#008c9d 48%,#00728d);border-radius:.5cqw;pointer-events:none}
+#tv[data-limited] #limited-instruction{display:grid}
+#tv[data-limited] #axis{pointer-events:none;cursor:default}
 </style></head>
 <body data-comparare-lesson><main aria-label="Rotunjire · Clasa a III-a"><h1 class="sr">Rotunjește numerele naturale</h1>
 <div id="rules"></div><div id="tv-slot"><section id="tv" aria-label="Axa de rotunjire">
 <button class="tv-label" id="low" style="--pos:12.8%" type="button" aria-disabled="true"></button><span class="tv-label" id="mid" style="--pos:50%"></span><button class="tv-label" id="high" style="--pos:87.2%" type="button" aria-disabled="true"></button>
 <div id="marker" hidden><span class="tv-stem"></span><span class="tv-node"></span><span class="tv-box"></span></div>
 <div id="axis" role="slider" aria-label="Găsește numărul pe axă" aria-disabled="true" tabindex="-1"></div><button id="expand" type="button" aria-label="Mărește televizorul" title="Mărește televizorul">⤢</button>
+<div id="limited-instruction">Atinge numărul la care se rotunjește!</div>
+<button id="hint-toggle" type="button" aria-pressed="false" aria-label="Redu indiciile: doar capetele axei" title="Redu indiciile: doar capetele axei"></button>
 </section></div>
 <form id="exercise" autocomplete="off"><div id="rows"></div><button id="prev" type="button" aria-label="Exercițiul anterior"></button><button id="verify" type="submit" aria-label="Verifică!"></button><button id="next" type="button" aria-label="Următorul exercițiu"></button><p id="feedback" class="sr" role="status"></p></form>
 <a id="back" class="hit" href="../" aria-label="Înapoi la Numerele naturale"></a><a id="home" class="hit" href="/" aria-label="Prima pagină"></a></main>
@@ -116,30 +125,41 @@ get('exercise').onsubmit=ev=>{ev.preventDefault();const e=entry();let correct=0;
 for(const [id,x,y,w,h] of [['prev',656,824,166,65],['verify',834,829,164,78],['next',1062,824,276,66],['back',118,839,153,100],['home',1493,815,207,144]])place(get(id),x,y,w,h);
 
 const labels=[get('low'),get('mid'),get('high')],axis=get('axis'),marker=get('marker'),box=marker.querySelector('.tv-box'),dialog=get('tv-dialog'),tv=get('tv'),expand=get('expand');
+let limitedHints=false;
+const hintToggle=get('hint-toggle');
+hintToggle.onclick=()=>{
+ limitedHints=!limitedHints;
+ pointer=null;last=null;
+ tv.toggleAttribute('data-limited',limitedHints);
+ hintToggle.setAttribute('aria-pressed',String(limitedHints));
+ const action=limitedHints?'Arată toate indiciile':'Redu indiciile: doar capetele axei';
+ hintToggle.setAttribute('aria-label',action);hintToggle.title=action;
+ paintTV();
+};
 function activate(i){entry().active=i;paintTV();}
 function paintTV(){
  const e=entry(),i=e.active;terms.forEach((t,k)=>{t.toggleAttribute('data-active',k===i);fields[k].toggleAttribute('data-active',k===i);});
  if(i===null){labels.forEach((l,k)=>{l.textContent='';l.removeAttribute('data-selected');if(k!==1){l.setAttribute('aria-disabled','true');l.tabIndex=-1;}});marker.hidden=true;axis.setAttribute('aria-disabled','true');axis.tabIndex=-1;return;}
  const n=e.numbers[i],[a,b,c]=bounds(n,e.mode),found=e.found[i],pos=e.positions[i];
- [a,b,c].forEach((v,k)=>{const l=labels[k];l.textContent=v;l.toggleAttribute('data-wide',String(v).length===5);l.toggleAttribute('data-selected',e.chosen[i]===v&&k!==1);if(k!==1){const enabled=found&&!e.revealed[i];l.setAttribute('aria-disabled',String(!enabled));l.tabIndex=enabled?0:-1;l.setAttribute('aria-label','Alege '+v);}});
- axis.setAttribute('aria-disabled',String(found));axis.tabIndex=found?-1:0;axis.setAttribute('aria-valuemin',a);axis.setAttribute('aria-valuemax',c);axis.setAttribute('aria-valuenow',pos??a);axis.setAttribute('aria-label',found?'Ai găsit numărul '+n:'Găsește numărul '+n+' pe axă');
- marker.hidden=pos===null;if(pos!==null){marker.style.setProperty('--p',(8.85+82.19*(pos-a)/(c-a))+'%');box.textContent=pos;marker.toggleAttribute('data-found',found);}
+ [a,b,c].forEach((v,k)=>{const l=labels[k];l.textContent=limitedHints&&k===1?'':v;l.toggleAttribute('data-wide',String(v).length===5);l.toggleAttribute('data-selected',e.chosen[i]===v&&k!==1);if(k!==1){const enabled=(limitedHints||found)&&!e.revealed[i];l.setAttribute('aria-disabled',String(!enabled));l.tabIndex=enabled?0:-1;l.setAttribute('aria-label','Alege '+v);}});
+ axis.setAttribute('aria-disabled',String(limitedHints||found));axis.tabIndex=limitedHints||found?-1:0;axis.setAttribute('aria-valuemin',a);axis.setAttribute('aria-valuemax',c);axis.setAttribute('aria-valuenow',pos??a);axis.setAttribute('aria-label',found?'Ai găsit numărul '+n:'Găsește numărul '+n+' pe axă');
+ marker.hidden=limitedHints||pos===null;if(pos!==null&&!limitedHints){marker.style.setProperty('--p',(8.85+82.19*(pos-a)/(c-a))+'%');box.textContent=pos;marker.toggleAttribute('data-found',found);}
 }
 let pointer=null,last=null;
 function locate(f,drag=false){
- const e=entry(),i=e.active;if(i===null||e.found[i])return;
+ const e=entry(),i=e.active;if(limitedHints||i===null||e.found[i])return;
  const n=e.numbers[i],[a,,c]=bounds(n,e.mode);let v=numberAt(f,a,c);
  if(drag&&last!==null&&((last<n&&v>n)||(last>n&&v<n)))v=n;
  last=v;e.positions[i]=v;if(v===n)e.found[i]=true;paintTV();
 }
 function move(ev,drag){const rect=axis.getBoundingClientRect();if(rect.width)locate((ev.clientX-rect.left)/rect.width,drag);}
-axis.onpointerdown=ev=>{const e=entry();if(e.active===null||e.found[e.active]||pointer!==null)return;ev.preventDefault();pointer=ev.pointerId;last=null;axis.setPointerCapture?.(pointer);move(ev,false);};
+axis.onpointerdown=ev=>{const e=entry();if(limitedHints||e.active===null||e.found[e.active]||pointer!==null)return;ev.preventDefault();pointer=ev.pointerId;last=null;axis.setPointerCapture?.(pointer);move(ev,false);};
 axis.onpointermove=ev=>{if(pointer===ev.pointerId){ev.preventDefault();move(ev,true);}};
 function end(ev){if(pointer===ev.pointerId){if(ev.type==='pointerup')move(ev,true);pointer=null;last=null;}}
 axis.onpointerup=end;axis.onpointercancel=end;axis.onlostpointercapture=end;
-axis.onkeydown=ev=>{const e=entry(),i=e.active;if(i===null||e.found[i])return;const [a,,c]=bounds(e.numbers[i],e.mode);let p=e.positions[i]??a;if(ev.key==='ArrowRight'||ev.key==='ArrowUp')p++;else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown')p--;else if(ev.key==='Home')p=a;else if(ev.key==='End')p=c;else return;ev.preventDefault();locate((p-a)/(c-a));};
+axis.onkeydown=ev=>{const e=entry(),i=e.active;if(limitedHints||i===null||e.found[i])return;const [a,,c]=bounds(e.numbers[i],e.mode);let p=e.positions[i]??a;if(ev.key==='ArrowRight'||ev.key==='ArrowUp')p++;else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown')p--;else if(ev.key==='Home')p=a;else if(ev.key==='End')p=c;else return;ev.preventDefault();locate((p-a)/(c-a));};
 function choose(k){
- const e=entry(),i=e.active;if(i===null||!e.found[i]||e.revealed[i])return;
+ const e=entry(),i=e.active;if(i===null||(!limitedHints&&!e.found[i])||e.revealed[i])return;
  const value=bounds(e.numbers[i],e.mode)[k];e.chosen[i]=value;e.answers[i]=String(value);e.marks[i]=value===round(e.numbers[i],e.mode)?'✓':'×';
  fields[i].value=e.answers[i];fields[i].toggleAttribute('data-wide',fields[i].value.length>=5);marks[i].textContent=e.marks[i];marks[i].toggleAttribute('data-wrong',e.marks[i]==='×');get('feedback').textContent=e.marks[i]==='✓'?'Corect!':'Mai încearcă!';paintTV();
  if(e.marks[i]==='✓'&&dialog.open)dialog.close();
