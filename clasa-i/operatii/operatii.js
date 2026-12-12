@@ -179,6 +179,7 @@ sprite($('.actiuni'), 'Următorul exercițiu', [940,785,375,107], () => render(t
 const dialog = $('#sablon');
 const grid = $('#grila');
 const message = $('#mesaj');
+const hint = $('#indiciu');
 let workingRow;
 let cells = [];
 
@@ -190,6 +191,22 @@ function openCalculation(row) {
   grid.replaceChildren();
   grid.style.setProperty('--coloane', width);
   message.hidden = true;
+  const needsBorrow = symbol === '−' && carry;
+  hint.textContent = needsBorrow
+    ? 'Apasă pe cifra zecilor ca să împrumuți o zece.'
+    : 'Începe cu unitățile, din dreapta.';
+  let borrowButton;
+  let borrowed;
+  if (needsBorrow) {
+    const borrowRow = document.createElement('div');
+    borrowRow.className = 'rand imprumut';
+    borrowed = document.createElement('span');
+    borrowed.className = 'zece-imprumutata';
+    borrowed.style.gridColumn = width;
+    borrowed.setAttribute('role', 'status');
+    borrowRow.append(borrowed);
+    grid.append(borrowRow);
+  }
   let carryCell;
   if (symbol === '+' && carry && a % 10 + b % 10 >= 10) {
     const carryRow = document.createElement('div');
@@ -211,10 +228,29 @@ function openCalculation(row) {
     const lineElement = document.createElement('div');
     lineElement.className = 'rand';
     [...term].forEach((digit, index) => {
-      const cell = document.createElement('span');
+      const column = width - term.length + index + 1;
+      const isBorrowSource = needsBorrow && line === 0 && column === width - 1;
+      const cell = document.createElement(isBorrowSource ? 'button' : 'span');
       cell.className = 'patrat';
-      cell.style.gridColumn = width - term.length + index + 1;
+      cell.style.gridColumn = column;
       cell.textContent = digit;
+      if (isBorrowSource) {
+        borrowButton = cell;
+        cell.type = 'button';
+        cell.classList.add('zecile-imprumutului');
+        cell.setAttribute('aria-label', `Împrumută o zece din cele ${digit}`);
+        cell.addEventListener('click', () => {
+          if (cell.disabled) return;
+          const remaining = Number(digit) - 1;
+          cell.textContent = String(remaining);
+          cell.disabled = true;
+          cell.setAttribute('aria-label', `Zeci rămase: ${remaining}`);
+          borrowed.classList.add('vizibil');
+          borrowed.textContent = '10';
+          hint.textContent = 'Adaugă 10 la unitățile de sus, apoi scade.';
+          cells[width - 1].focus();
+        });
+      }
       lineElement.append(cell);
     });
     if (line === 0) {
@@ -251,7 +287,7 @@ function openCalculation(row) {
   });
   grid.append(resultLine);
   dialog.showModal();
-  cells[cells.length - 1].focus();
+  (borrowButton || cells[width - 1]).focus();
 }
 
 $('#inchide').addEventListener('click', () => dialog.close());

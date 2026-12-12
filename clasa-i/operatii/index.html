@@ -64,6 +64,30 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 .cifra { border: 2px solid #a87a31; background: #fff5d9 }
 .cifra:focus { outline: 2px solid #176a9b; outline-offset: 1px; border-color: #176a9b; background: #fff }
 .plus { align-self: center; text-align: center; font-size: 1.45rem; font-weight: 800 }
+.imprumut { min-height: 2rem; margin-bottom: .6rem }
+.zece-imprumutata {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #164a84;
+}
+.zece-imprumutata.vizibil::before {
+  content: '↗';
+  position: absolute;
+  right: 88%;
+  top: 24%;
+  font-size: 1.65rem;
+  line-height: 1;
+  color: #164a84;
+}
+.zecile-imprumutului:not(:disabled) {
+  transform: translateY(-4px);
+  border: 2px solid #2862a2;
+  background: #e7f2ff;
+  box-shadow: 0 5px 0 #2862a2;
+}
+.zecile-imprumutului:disabled { cursor: default }
 .transport {
   display: grid;
   place-items: center;
@@ -139,5 +163,5 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 <button id="gata" type="submit">Gata!</button>
 </form>
 </dialog>
-<script src="operatii.js?v=transport-unitati"></script>
+<script src="operatii.js?v=imprumut-zeci"></script>
 </html>
