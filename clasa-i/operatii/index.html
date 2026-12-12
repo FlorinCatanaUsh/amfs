@@ -194,13 +194,21 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
   height: 100%;
   border: 0;
   background: transparent;
-  font-size: clamp(1.25rem, 5.2cqw, 2.2rem);
+  font-size: clamp(1.35rem, 9.2cqw, 3.2rem);
 }
 .imprumut-ilustrat .zecile-imprumutului:not(:disabled) {
   transform: translateY(-15%);
   box-shadow: none;
 }
 .imprumut-ilustrat .cifra:focus { outline-offset: -6px }
+@media (max-height: 480px) and (orientation: landscape) {
+  .imprumut-ilustrat { padding-block: .35rem .5rem }
+  .imprumut-ilustrat #grila {
+    width: min(100%, max(12rem, calc(150vh - 8.25rem)));
+    width: min(100%, max(12rem, calc(150dvh - 8.25rem)));
+  }
+  .imprumut-ilustrat #gata { margin-top: .35rem }
+}
 .imprumut-ilustrat .plus,
 .imprumut-ilustrat .imprumut {
   position: absolute;
