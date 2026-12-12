@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operații · Clasa I · AMFS</title>
+<link rel="preload" as="image" href="aprins.webp">
+<script async src="/assets/analytics.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--cerneala:#203b35;--verde:#176451;font-family:system-ui,sans-serif}
+body{margin:0;background:#f8eedc;color:#402214}
+main{width:min(100%,1672px);margin:auto}
+.tabla{position:relative;container-type:inline-size;aspect-ratio:1672/941;background:url(stins.webp) center/100% 100%}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #185a9e;outline-offset:3px}
+.sprite,.exercitiu{position:absolute}
+.sprite{padding:0;border:0;background:transparent;border-radius:.45rem}
+.sprite[aria-pressed=true]{background:var(--sprite)}
+.sprite:disabled{cursor:default}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exercitiu{display:grid;grid-template-columns:134fr 73fr 134fr 78fr 134fr 70fr;align-items:center;width:37.25%;height:9.55%;font-size:3.6cqw;font-weight:800;text-align:center;color:#291a14;font-variant-numeric:tabular-nums}
+.raspuns{width:100%;height:100%;min-height:0;min-width:0;background:transparent;border:0;text-align:center;color:#541144;padding:0}
+.raspuns:focus{outline:2px solid #176a9b;outline-offset:-3px}
+.egal{visibility:hidden}
+.indicator{font-size:.77em;font-weight:900;color:#11683d}
+.indicator.gresit{color:#ac2023}
+nav{display:flex;justify-content:space-between;padding:.6rem 1rem}
+nav a{color:#5d340d;font-weight:700}
+dialog {
+  width: max-content;
+  min-width: min(22rem, calc(100% - 1rem));
+  max-width: calc(100% - 1rem);
+  max-height: calc(100% - 1rem);
+  padding: clamp(.85rem, 4vw, 1.6rem);
+  border: 1px solid #cfddd1;
+  border-radius: 20px;
+  background: #fffdf7;
+  color: var(--cerneala);
+  box-shadow: 0 14px 50px #10251e55;
+}
+dialog::backdrop { background: #10251ebd }
+dialog header { display: flex; align-items: center; justify-content: space-between; gap: .65rem }
+h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
+#indiciu { margin: .4rem 0 .85rem; color: #415a51 }
+#inchide { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: #edece3; color: inherit; font-size: 1.5rem }
+.derulare { overflow: auto; padding: .65rem .35rem; max-width: 100%; background: #edf4ed; border-radius: 14px }
+#grila { --latime: clamp(2.5rem, 10vw, 3.45rem); width: max-content; margin: auto }
+.rand { display: grid; grid-template-columns: repeat(var(--coloane), var(--latime)) 1.15rem; gap: .25rem; margin-bottom: .25rem }
+.patrat, .cifra {
+  width: var(--latime);
+  height: var(--latime);
+  display: grid;
+  place-items: center;
+  border: 1px solid #9aafa0;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--cerneala);
+  font-size: clamp(1.25rem, 5vw, 1.8rem);
+  font-weight: 700;
+  text-align: center;
+  padding: 0;
+}
+.cifra { border: 2px solid #a87a31; background: #fff5d9 }
+.cifra:focus { outline: 2px solid #176a9b; outline-offset: 1px; border-color: #176a9b; background: #fff }
+.plus { align-self: center; text-align: center; font-size: 1.45rem; font-weight: 800 }
+.rezultat { border-top: 3px solid #315c4d; padding-top: .45rem; margin-bottom: 0 }
+#mesaj { margin: .65rem 0 0; font-size: .95rem; color: #963c26 }
+#gata {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: .85rem auto 0;
+  padding: .55rem 1rem;
+  border: 0;
+  border-radius: 11px;
+  background: var(--verde);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+#gata:hover { background: #104c3d }
+
+@media(max-width:680px) and (orientation:portrait){
+  .tabla{aspect-ratio:auto;background:#fff2df;border:7px solid #9a5d34;border-radius:12px;padding:.65rem;display:grid;gap:.7rem}
+  .sprite,.exercitiu{position:static}
+  .sprite{width:auto!important;height:auto!important;aspect-ratio:var(--ratio);background:var(--stins);min-height:37px}
+  .sprite[aria-pressed=true]{background:var(--sprite)}
+  .moduri,.actiuni{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+  .configurare{display:grid;gap:.35rem}
+  .configurare[hidden]{display:none}
+  .tipuri{display:grid;grid-template-columns:repeat(6,1fr);gap:.15rem}
+  .optiuni{display:grid;grid-template-columns:1fr 1fr .46fr .35fr;gap:.2rem}
+  .cerinta{position:static;width:auto;height:auto;clip-path:none;margin:0;font:700 1.65rem Georgia,serif;color:#790856;text-align:center}
+  .exercitiu{width:auto;height:auto;font-size:clamp(1.2rem,7cqw,2rem);grid-template-columns:1fr .37fr 1fr .37fr 1fr .43fr;min-height:48px}
+  .exercitiu .termen,.raspuns{background:#fffaf0;border:1px solid #c99c5c;border-radius:6px;min-height:44px}
+  .termen{display:grid;place-items:center}
+  .egal{visibility:visible}
+  .indicator{background:#eee3d7;border-radius:5px;margin-left:4px;min-height:29px}
+  .exercitii{display:grid;gap:.45rem}
+  .coloana{display:grid;gap:.45rem}
+  .coloana:empty{display:none}
+}
+</style>
+<main>
+<h1 class="sr">Operații · Clasa I</h1>
+<div class="tabla">
+  <div class="moduri"></div>
+  <div id="config-plus" class="configurare"><div class="tipuri"></div><div class="optiuni"></div></div>
+  <div id="config-minus" class="configurare"><div class="tipuri"></div><div class="optiuni"></div></div>
+  <h2 class="sr cerinta">Rezolvă operațiile:</h2>
+  <div class="exercitii"><div class="coloana"></div><div class="coloana"></div></div>
+  <div class="actiuni"></div>
+</div>
+<nav aria-label="Navigare"><a href="../">← Înapoi</a><a href="/">Acasă</a></nav>
+</main>
+<dialog id="sablon" aria-labelledby="titlu-sablon" aria-describedby="indiciu">
+<form id="calcul">
+<header>
+<h2 id="titlu-sablon">Calcul în coloană</h2>
+<button type="button" id="inchide" aria-label="Închide șablonul">×</button>
+</header>
+<p id="indiciu">Începe cu unitățile, din dreapta.</p>
+<div class="derulare"><div id="grila"></div></div>
+<p id="mesaj" role="status" hidden></p>
+<button id="gata" type="submit">Gata!</button>
+</form>
+</dialog>
+<script src="operatii.js"></script>
+</html>
