@@ -64,6 +64,19 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 .cifra { border: 2px solid #a87a31; background: #fff5d9 }
 .cifra:focus { outline: 2px solid #176a9b; outline-offset: 1px; border-color: #176a9b; background: #fff }
 .plus { align-self: center; text-align: center; font-size: 1.45rem; font-weight: 800 }
+.transport {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 72%;
+  min-height: 2rem;
+  border: 2px solid #d5b9c6;
+  border-radius: 8px;
+  background: #fff3df;
+  color: #681745;
+  font-weight: 800;
+}
+.transport.aprins { border-color: #b35483; background: #f9dbe9 }
 .rezultat { border-top: 3px solid #315c4d; padding-top: .45rem; margin-bottom: 0 }
 #mesaj { margin: .65rem 0 0; font-size: .95rem; color: #963c26 }
 #gata {
@@ -126,5 +139,5 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 <button id="gata" type="submit">Gata!</button>
 </form>
 </dialog>
-<script src="operatii.js"></script>
+<script src="operatii.js?v=transport-unitati"></script>
 </html>

@@ -32,7 +32,7 @@ function makePools(group) {
         const carry = add
           ? (index === 0 ? result > 10 : a % 10 + b % 10 >= 10)
           : a % 10 < b % 10;
-        pools[Number(carry)].push({a, b, result, symbol: group.symbol});
+        pools[Number(carry)].push({a, b, result, symbol: group.symbol, carry});
       }
     }
     return pools;
@@ -184,12 +184,29 @@ let cells = [];
 
 function openCalculation(row) {
   workingRow = row;
-  const {a,b,result,symbol} = row.exercise;
+  const {a,b,result,symbol,carry} = row.exercise;
   const terms = [String(a), String(b)];
   const width = Math.max(...terms.map(n => n.length), String(result).length);
   grid.replaceChildren();
   grid.style.setProperty('--coloane', width);
   message.hidden = true;
+  let carryCell;
+  if (symbol === '+' && carry && a % 10 + b % 10 >= 10) {
+    const carryRow = document.createElement('div');
+    carryRow.className = 'rand';
+    carryCell = document.createElement('span');
+    carryCell.className = 'transport';
+    carryCell.style.gridColumn = width - 1;
+    carryCell.setAttribute('role', 'status');
+    carryRow.append(carryCell);
+    grid.append(carryRow);
+  }
+  const updateCarry = value => {
+    if (!carryCell) return;
+    const correct = value === String(result % 10);
+    carryCell.classList.toggle('aprins', correct);
+    carryCell.textContent = correct ? '1' : '';
+  };
   terms.forEach((term, line) => {
     const lineElement = document.createElement('div');
     lineElement.className = 'rand';
@@ -220,10 +237,13 @@ function openCalculation(row) {
     input.className = 'cifra';
     input.value = previous[i].trim();
     input.setAttribute('aria-label', ['Unități','Zeci','Sute'][width-i-1]);
+    const units = i === width - 1;
+    if (units) updateCarry(input.value);
     input.addEventListener('focus', () => input.select());
     input.addEventListener('input', () => {
       input.value = input.value.replace(/\D/g,'').slice(-1);
       message.hidden = true;
+      if (units) updateCarry(input.value);
       if (input.value && i) cells[i-1].focus();
     });
     resultLine.append(input);
