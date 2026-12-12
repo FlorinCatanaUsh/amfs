@@ -192,6 +192,8 @@ function openCalculation(row) {
   grid.style.setProperty('--coloane', width);
   message.hidden = true;
   const needsBorrow = symbol === '−' && carry;
+  dialog.classList.toggle('imprumut-ilustrat', needsBorrow);
+  grid.classList.remove('imprumut-aplicat');
   hint.textContent = needsBorrow
     ? 'Apasă pe cifra zecilor ca să împrumuți o zece.'
     : 'Începe cu unitățile, din dreapta.';
@@ -244,6 +246,7 @@ function openCalculation(row) {
           const remaining = Number(digit) - 1;
           cell.textContent = String(remaining);
           cell.disabled = true;
+          grid.classList.add('imprumut-aplicat');
           cell.setAttribute('aria-label', `Zeci rămase: ${remaining}`);
           borrowed.classList.add('vizibil');
           borrowed.textContent = '10';
