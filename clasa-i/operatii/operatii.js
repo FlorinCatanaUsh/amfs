@@ -186,21 +186,20 @@ let cells = [];
 function openCalculation(row) {
   workingRow = row;
   const {a,b,result,symbol,carry} = row.exercise;
+  const subtraction = symbol === '−';
   const terms = [String(a), String(b)];
-  const width = Math.max(...terms.map(n => n.length), String(result).length);
+  const width = Math.max(subtraction ? 2 : 1, ...terms.map(n => n.length), String(result).length);
+  if (subtraction) terms[0] = terms[0].padStart(width, ' ');
   grid.replaceChildren();
   grid.style.setProperty('--coloane', width);
   message.hidden = true;
-  const needsBorrow = symbol === '−' && carry;
-  dialog.classList.toggle('imprumut-ilustrat', needsBorrow);
+  const needsBorrow = subtraction && carry;
+  dialog.classList.toggle('imprumut-ilustrat', subtraction);
   dialog.classList.toggle('adunare-dialog', symbol === '+');
   grid.classList.remove('imprumut-aplicat');
-  hint.textContent = needsBorrow
-    ? 'Apasă pe cifra zecilor ca să împrumuți o zece.'
-    : 'Începe cu unitățile, din dreapta.';
-  let borrowButton;
+  hint.textContent = 'Începe cu unitățile, din dreapta.';
   let borrowed;
-  if (needsBorrow) {
+  if (subtraction) {
     const borrowRow = document.createElement('div');
     borrowRow.className = 'rand imprumut';
     borrowed = document.createElement('span');
@@ -232,18 +231,23 @@ function openCalculation(row) {
     lineElement.className = 'rand';
     [...term].forEach((digit, index) => {
       const column = width - term.length + index + 1;
-      const isBorrowSource = needsBorrow && line === 0 && column === width - 1;
+      const isBorrowSource = subtraction && line === 0 && column === width - 1;
       const cell = document.createElement(isBorrowSource ? 'button' : 'span');
       cell.className = 'patrat';
       cell.style.gridColumn = column;
       cell.textContent = digit;
       if (isBorrowSource) {
-        borrowButton = cell;
         cell.type = 'button';
         cell.classList.add('zecile-imprumutului');
-        cell.setAttribute('aria-label', `Împrumută o zece din cele ${digit}`);
+        cell.setAttribute('aria-label', 'Zecile descăzutului' + (digit.trim() ? ': ' + digit : ''));
         cell.addEventListener('click', () => {
           if (cell.disabled) return;
+          if (!needsBorrow) {
+            message.textContent = 'Poți scădea unitățile direct.';
+            message.hidden = false;
+            return;
+          }
+          message.hidden = true;
           const remaining = Number(digit) - 1;
           cell.textContent = String(remaining);
           cell.disabled = true;
@@ -291,7 +295,7 @@ function openCalculation(row) {
   });
   grid.append(resultLine);
   dialog.showModal();
-  (borrowButton || cells[width - 1]).focus();
+  cells[width - 1].focus();
 }
 
 $('#inchide').addEventListener('click', () => dialog.close());
