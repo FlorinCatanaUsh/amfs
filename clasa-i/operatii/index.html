@@ -28,23 +28,22 @@ button:focus-visible,a:focus-visible{outline:3px solid #185a9e;outline-offset:3p
 nav{display:flex;justify-content:space-between;padding:.6rem 1rem}
 nav a{color:#5d340d;font-weight:700}
 dialog {
-  width: max-content;
-  min-width: min(22rem, calc(100% - 1rem));
+  width: min(36rem, calc(100% - 1rem));
   max-width: calc(100% - 1rem);
   max-height: calc(100% - 1rem);
-  padding: clamp(.85rem, 4vw, 1.6rem);
-  border: 1px solid #cfddd1;
-  border-radius: 20px;
-  background: #fffdf7;
-  color: var(--cerneala);
+  padding: clamp(1.05rem, 5vw, 2rem) clamp(1.45rem, 9.5vw, 4.1rem);
+  border: 0;
+  border-radius: 12px;
+  background: #fff3da url(pergament.webp) center / 100% 100% no-repeat;
+  color: #152c56;
   box-shadow: 0 14px 50px #10251e55;
 }
 dialog::backdrop { background: #10251ebd }
 dialog header { display: flex; align-items: center; justify-content: space-between; gap: .65rem }
 h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 #indiciu { margin: .4rem 0 .85rem; color: #415a51 }
-#inchide { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: #edece3; color: inherit; font-size: 1.5rem }
-.derulare { overflow: auto; padding: .65rem .35rem; max-width: 100%; background: #edf4ed; border-radius: 14px }
+#inchide { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: #fff5df; color: inherit; font-size: 1.5rem }
+.derulare { overflow: auto; padding: .65rem .35rem; max-width: 100%; border-radius: 14px }
 #grila { --latime: clamp(2.5rem, 10vw, 3.45rem); width: max-content; margin: auto }
 .rand { display: grid; grid-template-columns: repeat(var(--coloane), var(--latime)) 1.15rem; gap: .25rem; margin-bottom: .25rem }
 .patrat, .cifra {
@@ -52,16 +51,16 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
   height: var(--latime);
   display: grid;
   place-items: center;
-  border: 1px solid #9aafa0;
-  border-radius: 7px;
-  background: #fff;
-  color: var(--cerneala);
+  border: 3px solid #1563ad;
+  border-radius: 12px;
+  background: #fff5dc;
+  color: #152c56;
   font-size: clamp(1.25rem, 5vw, 1.8rem);
   font-weight: 700;
   text-align: center;
   padding: 0;
 }
-.cifra { border: 2px solid #a87a31; background: #fff5d9 }
+.cifra { border-color: #1d7bc2; background: #fff9eb }
 .cifra:focus { outline: 2px solid #176a9b; outline-offset: 1px; border-color: #176a9b; background: #fff }
 .plus { align-self: center; text-align: center; font-size: 1.45rem; font-weight: 800 }
 .imprumut { min-height: 2rem; margin-bottom: .6rem }
@@ -101,7 +100,7 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
   font-weight: 800;
 }
 .transport.aprins { border-color: #b35483; background: #f9dbe9 }
-.rezultat { border-top: 3px solid #315c4d; padding-top: .45rem; margin-bottom: 0 }
+.rezultat { border-top: 4px solid #152c56; padding-top: .45rem; margin-bottom: 0 }
 #mesaj { margin: .65rem 0 0; font-size: .95rem; color: #963c26 }
 #gata {
   display: block;
@@ -111,12 +110,12 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
   padding: .55rem 1rem;
   border: 0;
   border-radius: 11px;
-  background: var(--verde);
+  background: #17528c;
   color: white;
   font-size: 1.2rem;
   font-weight: 800;
 }
-#gata:hover { background: #104c3d }
+#gata:hover { background: #103f6c }
 
 @media(max-width:680px) and (orientation:portrait){
   .tabla{aspect-ratio:auto;background:#fff2df;border:7px solid #9a5d34;border-radius:12px;padding:.65rem;display:grid;gap:.7rem}
