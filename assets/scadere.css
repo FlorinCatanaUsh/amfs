@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+body { margin: 0; background: #f5ecdc; color: #233557; font: 1rem system-ui, sans-serif }
+main { width: min(96%, 56rem); margin: 1rem auto 2rem }
+h1 { margin: .7rem 0; font-size: clamp(1.45rem, 5vw, 2.2rem) }
+a { color: #173d69; font-weight: 700 }
+button, input { font: inherit }
+button { cursor: pointer; touch-action: manipulation }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #185a9e; outline-offset: 3px }
+form, .actions { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem }
+form label { display: grid; gap: .25rem; font-weight: 650 }
+form input { width: 9ch; min-height: 44px; padding: .3rem .5rem; border: 1px solid #a68e6f; border-radius: 7px }
+.action { min-height: 44px; padding: .45rem .8rem; border: 0; border-radius: 8px; background: #165289; color: white; font-weight: 700 }
+.action.secondary { background: #ede0c6; color: #253c59 }
+#board {
+  margin: .9rem 0;
+  padding: clamp(1.45rem, 5vw, 2.8rem) clamp(.8rem, 9.5vw, 5rem);
+  border-radius: 10px;
+  background: #fff3da url(/clasa-i/operatii/pergament.webp) center / 100% 100% no-repeat;
+  container-type: inline-size;
+}
+#calculation { width: min(100%, 41rem); margin: auto }
+.row { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)) .48fr; gap: clamp(.12rem, 1cqw, .5rem); align-items: center }
+.row + .row { margin-top: .35rem }
+.cell {
+  width: 100%; min-width: 0; aspect-ratio: 1.07; max-height: 5.2rem;
+  display: grid; place-items: center; padding: 0;
+  border: clamp(2px, .56cqw, 4px) solid #125eaf; border-radius: clamp(5px, 2cqw, 14px);
+  background: #fff5df; color: #123064; text-align: center;
+  font-size: clamp(1rem, 6cqw, 2.25rem); font-weight: 800;
+}
+.raised { transform: translateY(-.3rem); box-shadow: 0 .3rem 0 #e7c89b, 0 .38rem .35rem #7b583d55 }
+.sign { text-align: center; color: #123064; font-size: clamp(1.15rem, 6cqw, 2.25rem); font-weight: 900 }
+.hints { min-height: clamp(1.6rem, 6cqw, 3.2rem) }
+.borrow { position: relative; text-align: center; color: #51262a; opacity: .05; font: italic 800 clamp(1rem, 5cqw, 2.15rem) Georgia, serif }
+.borrow.active { opacity: 1 }
+.borrow.passed .ten { text-decoration: line-through }
+.borrow::before { content: '⤴'; position: absolute; right: 83%; bottom: -.14em; color: #b62032; font: 900 1.2em system-ui, sans-serif }
+.result { border-top: 4px solid #123064; padding-top: .45rem }
+.result .cell { background: #fffaf0 }
+.result .cell[aria-invalid=true] { border-color: #b62032 }
+#feedback { min-height: 1.5em; margin: .7rem 0 }
