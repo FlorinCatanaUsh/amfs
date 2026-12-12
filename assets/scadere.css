@@ -39,3 +39,7 @@ form input { width: 9ch; min-height: 44px; padding: .3rem .5rem; border: 1px sol
 .result .cell { background: #fffaf0 }
 .result .cell[aria-invalid=true] { border-color: #b62032 }
 #feedback { min-height: 1.5em; margin: .7rem 0 }
+
+@media (hover: none), (max-width: 720px) {
+  .borrow:not(.active) { opacity: .22 }
+}

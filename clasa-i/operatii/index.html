@@ -171,6 +171,17 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
   container-type: inline-size;
 }
 .imprumut-ilustrat #grila.imprumut-aplicat { background-image: url(imprumut-dupa.webp) }
+@media (hover: none), (max-width: 720px) {
+  .imprumut-ilustrat #grila:not(.imprumut-aplicat)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(imprumut-dupa.webp) center / 100% 100% no-repeat;
+    clip-path: polygon(41% 5%, 63% 5%, 63% 19.5%, 41% 19.5%);
+    opacity: .22;
+    pointer-events: none;
+  }
+}
 .imprumut-ilustrat .rand {
   position: absolute;
   left: 30.5%;
