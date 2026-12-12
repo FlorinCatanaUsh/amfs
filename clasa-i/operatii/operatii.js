@@ -193,6 +193,7 @@ function openCalculation(row) {
   message.hidden = true;
   const needsBorrow = symbol === '−' && carry;
   dialog.classList.toggle('imprumut-ilustrat', needsBorrow);
+  dialog.classList.toggle('adunare-dialog', symbol === '+');
   grid.classList.remove('imprumut-aplicat');
   hint.textContent = needsBorrow
     ? 'Apasă pe cifra zecilor ca să împrumuți o zece.'

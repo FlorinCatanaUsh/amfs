@@ -119,6 +119,26 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 }
 #gata:hover { background: #103f6c }
 
+.adunare-dialog #titlu-sablon,
+.adunare-dialog #indiciu {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.adunare-dialog #inchide {
+  position: absolute;
+  top: clamp(.55rem, 3vh, 1rem);
+  right: clamp(.55rem, 8vw, 3.4rem);
+  z-index: 1;
+}
+@media (max-height: 450px) {
+  .adunare-dialog { padding-block: .9rem 1rem }
+  .adunare-dialog #grila { --latime: clamp(2.2rem, 14vh, 3.45rem) }
+  .adunare-dialog #gata { margin-top: .55rem }
+}
 .imprumut-ilustrat {
   padding: clamp(.6rem, 2vw, 1rem);
   background: #fff3da;
@@ -214,5 +234,5 @@ h2 { margin: 0; font-size: clamp(1.18rem, 4.6vw, 1.55rem) }
 <button id="gata" type="submit">Gata!</button>
 </form>
 </dialog>
-<script src="operatii.js?v=imprumut-ilustrat"></script>
+<script src="operatii.js?v=adunare-compacta"></script>
 </html>
