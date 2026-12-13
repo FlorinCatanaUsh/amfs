@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scădere în coloană · Clasa a II-a · AMFS</title>
 <link rel="stylesheet" href="/assets/scadere.css?v=2">
+<link rel="stylesheet" href="/assets/adunare/adunare-coloana.css">
 <script async src="/assets/analytics.js"></script>
 <main>
 <a href="/clasa-a-ii-a/">← Clasa a II-a</a>
@@ -14,12 +15,43 @@
   <button class="action" type="submit">Afișează</button>
 </form>
 <p>Începe din dreapta. Apasă pe o căsuță ridicată când ai nevoie să împrumuți.</p>
-<div id="board"><div id="calculation" data-columns="3" aria-label="Calcul în coloană"></div></div>
+<p>Răspuns: <output id="raspuns"></output></p>
 <div class="actions">
   <button class="action" id="check" type="button">Verifică!</button>
   <button class="action secondary" id="reset" type="button">Reia exercițiul</button>
 </div>
 <p id="feedback" role="status"></p>
 </main>
-<script src="/assets/scadere.js?v=1"></script>
+<script src="/assets/scadere-aurie/scadere-aurie.js"></script>
+<script>
+const form = document.querySelector('#operands');
+const first = document.querySelector('#descazut');
+const second = document.querySelector('#scazator');
+const response = document.querySelector('#raspuns');
+const feedback = document.querySelector('#feedback');
+form.addEventListener('input', () => { response.value = ''; feedback.textContent = ''; });
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const a = Number(first.value);
+  const b = Number(second.value);
+  if (b > a) {
+    feedback.textContent = 'Scăzătorul trebuie să fie cel mult egal cu descăzutul.';
+    second.focus();
+    return;
+  }
+  window.deschideScaderea({a,b,answer:response.value,onDone:value => {
+    response.value = value;
+    feedback.textContent = '';
+  }});
+});
+document.querySelector('#check').addEventListener('click', () => {
+  feedback.textContent = response.value === '' ? 'Completează răspunsul.' :
+    Number(response.value) === Number(first.value) - Number(second.value) ? 'Corect!' : 'Mai încearcă!';
+});
+document.querySelector('#reset').addEventListener('click', () => {
+  response.value = '';
+  feedback.textContent = '';
+  form.requestSubmit();
+});
+</script>
 </html>

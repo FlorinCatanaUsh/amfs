@@ -215,7 +215,11 @@ function openCalculation(row) {
     return;
   }
   if (secondGrade) {
-    openHundredsCalculation(row);
+    window.deschideScaderea({a, b, answer: row.answer.textContent, onDone: value => {
+      row.answer.textContent = value;
+      row.indicator.textContent = '';
+      row.indicator.classList.remove('gresit');
+    }});
     return;
   }
   const subtraction = symbol === '−';
@@ -328,127 +332,6 @@ function openCalculation(row) {
   grid.append(resultLine);
   dialog.showModal();
   cells[width - 1].focus();
-}
-
-function openHundredsCalculation(row) {
-  const {a, b, result, symbol, carry} = row.exercise;
-  const subtraction = symbol === '−';
-  const width = Math.max(3, String(a).length, String(b).length, String(result).length);
-  const extra = Number(subtraction && a === 1000);
-  const upper = [...String(a).padStart(width, '0')].map(Number);
-  const lower = [...String(b).padStart(width, '0')].map(Number);
-  const orders = ['unități', 'zeci', 'sute', 'mii'];
-  const sources = new Set();
-  const used = new Set();
-  if (subtraction) {
-    for (let i = width - 1; i > 0; i--) {
-      if (upper[i] - Number(sources.has(i)) < lower[i]) sources.add(i - 1);
-    }
-  }
-
-  dialog.classList.remove('imprumut-ilustrat');
-  dialog.classList.add('adunare-dialog');
-  grid.replaceChildren();
-  grid.style.setProperty('--coloane', width);
-  message.hidden = true;
-  const addRow = () => {
-    const node = document.createElement('div');
-    node.className = 'rand';
-    grid.append(node);
-    return node;
-  };
-  const cell = (parent, tag, klass, i, value = '') => {
-    const node = document.createElement(tag);
-    node.className = klass;
-    node.style.gridColumn = i + 1;
-    node.textContent = value;
-    parent.append(node);
-    return node;
-  };
-  const hintRow = addRow();
-  if (subtraction) hintRow.classList.add('imprumut');
-  const markers = new Map();
-  let incoming = 0;
-  for (let i = width - 1; i > 0; i--) {
-    const sum = upper[i] + lower[i] + incoming;
-    incoming = Number(sum >= 10);
-    if (subtraction || (carry && incoming)) {
-      const marker = cell(hintRow, 'span', subtraction ? 'imprumut-indiciu' : 'transport', subtraction ? i : i - 1, subtraction ? '10' : '');
-      marker.setAttribute('aria-hidden', 'true');
-      markers.set(subtraction ? i : i - 1, marker);
-    }
-  }
-  if (!markers.size) hintRow.hidden = true;
-
-  const firstRow = addRow();
-  const upperCells = upper.map((digit, i) => {
-    const button = subtraction && i < width - 1;
-    const value = i < width - String(a).length ? '' : digit;
-    const node = cell(firstRow, button ? 'button' : 'span', 'patrat', i, value);
-    if (button) {
-      node.type = 'button';
-      node.classList.add('zecile-imprumutului');
-      node.setAttribute('aria-label', 'Descăzut, ' + orders[width - i - 1] + (value === '' ? '' : ': ' + value));
-      node.addEventListener('click', () => {
-        if (!sources.has(i) || used.has(i)) return;
-        if (!upper[i]) {
-          upperCells[i - 1]?.focus();
-          return;
-        }
-        used.add(i);
-        upper[i]--;
-        upper[i + 1] += 10;
-        node.textContent = upper[i] % 10;
-        node.disabled = true;
-        node.setAttribute('aria-label', orders[width - i - 1] + ': ' + node.textContent);
-        upperCells[i + 1].textContent = upper[i + 1] % 10;
-        if (upper[i] < 10) markers.get(i)?.classList.add('transmis');
-        markers.get(i + 1).classList.add('aprins');
-        const next = sources.has(i + 1) && !used.has(i + 1) ? upperCells[i + 1] : cells[cells.length - 1];
-        next.focus();
-      });
-    }
-    return node;
-  });
-  cell(firstRow, 'span', 'plus', width, symbol);
-  const secondRow = addRow();
-  [...String(b)].forEach((digit, i, digits) => cell(secondRow, 'span', 'patrat', width - digits.length + i, digit));
-  const resultRow = addRow();
-  resultRow.classList.add('rezultat');
-  const previous = row.answer.textContent.padStart(width - extra, ' ');
-  const resultDigits = String(result).padStart(width, ' ');
-  const updateMarkers = () => {
-    if (subtraction) return;
-    let available = true;
-    for (let i = width - 1; i > 0; i--) {
-      const marker = markers.get(i - 1);
-      const dependsOnPrevious = markers.has(i);
-      if (marker) {
-        available = (!dependsOnPrevious || available) && cells[i].value === resultDigits[i];
-        marker.textContent = available ? '1' : '';
-        marker.classList.toggle('aprins', available);
-      }
-    }
-  };
-  cells = Array.from({length: width - extra}, (_, index) => {
-    const i = index + extra;
-    const input = cell(resultRow, 'input', 'cifra', i);
-    input.inputMode = 'numeric';
-    input.autocomplete = 'off';
-    input.value = previous[index].trim();
-    input.setAttribute('aria-label', 'Rezultat, ' + orders[width - i - 1]);
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('input', () => {
-      input.value = input.value.replace(/\D/g, '').slice(-1);
-      message.hidden = true;
-      updateMarkers();
-      if (input.value) cells[index - 1]?.focus();
-    });
-    return input;
-  });
-  updateMarkers();
-  dialog.showModal();
-  cells[cells.length - 1].focus();
 }
 
 $('#inchide').addEventListener('click', () => dialog.close());
