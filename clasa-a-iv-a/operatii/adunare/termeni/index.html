@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adunarea · Clasa a IV-a · AMFS</title>
+<link rel="stylesheet" href="/assets/adunare/adunare-coloana.css">
+<script async src="/assets/analytics.js"></script>
+<script defer src="/assets/adunare/adunare-coloana.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8eedc;color:#35210f;font:1rem system-ui,sans-serif}
+main{width:min(94%,42rem);margin:1rem auto}
+a{color:inherit;font-weight:700}
+h1{font-size:clamp(1.4rem,5vw,2.1rem)}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:.45rem}
+label{display:grid;gap:.3rem}
+button,input{font:inherit}
+form input,.raspuns{min-height:44px;width:9ch;border:1px solid #a87b3b;border-radius:8px;background:#fff9eb;color:#213555;text-align:center;padding:.3rem}
+.action{min-height:44px;margin-top:.85rem;padding:.45rem .8rem;border:0;border-radius:8px;background:#19558c;color:white;font-weight:750;cursor:pointer}
+</style>
+<main>
+<a href="../">← Adunarea</a>
+<h1>Adunarea în coloană · Clasa a IV-a</h1>
+<form id="termeni">
+<label>Primul termen <input id="a" type="number" inputmode="numeric" min="0" max="1000000" value="645899" required></label>
+<label>Al doilea termen <input id="b" type="number" inputmode="numeric" min="0" max="1000000" value="354101" required></label>
+<button class="action" type="submit">Rezolvă în coloană</button>
+</form>
+<p><output class="raspuns" id="raspuns" aria-label="Răspuns"></output></p>
+<button class="action" id="verifica" type="button">Verifică!</button>
+<p id="mesaj-adunare" role="status"></p>
+</main>
+<script>
+const form = document.querySelector('#termeni');
+const a = document.querySelector('#a');
+const b = document.querySelector('#b');
+const answer = document.querySelector('#raspuns');
+const message = document.querySelector('#mesaj-adunare');
+form.addEventListener('input', () => { answer.textContent = ''; message.textContent = ''; });
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const first = Number(a.value);
+  const second = Number(b.value);
+  if (first + second > 1999998) {
+    message.textContent = 'Alege doi termeni cu suma cel mult ' + (1999998).toLocaleString('ro-RO') + '.';
+    return;
+  }
+  window.deschideAdunarea({a:first, b:second, answer:answer.textContent, onDone:value => {
+    answer.textContent = value;
+    message.textContent = '';
+  }});
+});
+document.querySelector('#verifica').addEventListener('click', () => {
+  message.textContent = answer.textContent === '' ? 'Completează răspunsul.' :
+    Number(answer.textContent) === Number(a.value) + Number(b.value) ? 'Corect!' : 'Mai încearcă!';
+});
+</script>
+</html>
