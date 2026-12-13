@@ -39,13 +39,15 @@ const rows = Array.from({length: 3}, (_, i) => {
 function genereazaSet(previous) {
   const rand = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
   const next = new Set();
+  const exception = rand(0, 2);
+  const majorityBorrows = Math.random() < .5;
   const exercises = [4, 5, 6].map((digits, index) => {
     const min = 10 ** (digits - 1);
     const max = 10 ** digits - 1;
     let a, b, key;
     do {
       a = rand(min, max);
-      if (index === 0) {
+      if (majorityBorrows === (index === exception)) {
         b = [...String(a)].reduce((value, digit, i) => value * 10 + rand(i === 0 ? 1 : 0, Number(digit)), 0);
       } else {
         b = rand(min, a);
