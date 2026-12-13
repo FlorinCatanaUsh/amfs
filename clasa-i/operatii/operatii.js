@@ -44,15 +44,15 @@ function makePools(group) {
       for (const b of right) {
         const add = group.id === 'plus';
         const result = add ? a + b : a - b;
-        if (result < 0 || result > (secondGrade ? 1000 : 100)) continue;
+        if (result < 0 || result > (secondGrade ? (add ? 1000 : 999) : 100)) continue;
         const carry = add && index === 0 ? result > 10
           : secondGrade ? acrossOrders(a, b, add)
           : add ? a % 10 + b % 10 >= 10 : a % 10 < b % 10;
         const mode = Number(carry);
         const pool = pools[mode];
         const count = ++seen[mode];
-        const position = count <= 240 ? count - 1 : Math.floor(Math.random() * count);
-        if (position < 240) pool[position] = {a, b, result, symbol: group.symbol, carry};
+        const position = !secondGrade || count <= 240 ? count - 1 : Math.floor(Math.random() * count);
+        if (!secondGrade || position < 240) pool[position] = {a, b, result, symbol: group.symbol, carry};
       }
     }
     return pools;
