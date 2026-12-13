@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rezolvare prin adunare repetată · Clasa a II-a · AMFS</title>
+<script async src="/assets/analytics.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8efd9;color:#183556;font:1rem system-ui,sans-serif}
+main{width:min(94%,48rem);margin:1rem auto}
+a{color:inherit;font-weight:700}
+h1{font-size:clamp(1.35rem,5vw,2.2rem)}
+button,input,select{font:inherit}
+button,select{cursor:pointer;touch-action:manipulation}
+button:focus-visible,select:focus-visible{outline:3px solid #00599a;outline-offset:3px}
+.exercitiu{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;font-size:clamp(1.5rem,5vw,2.2rem)}
+.exercitiu select,.raspuns{min-height:44px;min-width:3.3rem;border:2px solid #16629e;border-radius:8px;background:#fff9eb;color:#172e58;text-align:center}
+.verifica{min-height:44px;margin-top:1rem;padding:.45rem .85rem;border:0;border-radius:8px;background:#19558c;color:white;font-weight:750}
+dialog{width:min(96vw,62rem,160vh);max-width:96vw;padding:0;border:0;background:transparent;overflow:visible}
+dialog::backdrop{background:#10241dbb}
+.panou{position:relative;container-type:inline-size;aspect-ratio:1672/941;background:url(adunare-repetata.webp) center/100% 100% no-repeat}
+.panou button{position:absolute;background:transparent;border:0;color:#18120b;padding:0;border-radius:10px}
+.factor{top:33%;width:9.5%;height:17%;font:bold 5.3cqw Georgia,serif}
+.factor:first-of-type{left:6.65%}
+.factor:nth-of-type(2){left:21.55%}
+.factor::after{content:'';position:absolute;inset:50% auto auto 50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+#gata{left:76%;top:73%;width:19.8%;height:20%;min-height:44px}
+#inchide{top:6%;right:4%;min-width:44px;min-height:44px;font-weight:bold}
+#suma{position:absolute;left:38.5%;right:7%;top:35%;height:34%;overflow:auto;color:#18120b;font:bold 5.3cqw/1.1 Georgia,serif;overflow-wrap:anywhere}
+</style>
+<main>
+<a href="../">← Operații</a>
+<h1>Rezolvare prin adunare repetată</h1>
+<div class="exercitiu">
+<select id="primul" aria-label="Primul factor"></select>
+<span aria-hidden="true">×</span>
+<select id="al-doilea" aria-label="Al doilea factor"></select>
+<span aria-hidden="true">=</span>
+<button type="button" class="raspuns" aria-haspopup="dialog" aria-label="Completează răspunsul">?</button>
+</div>
+<button type="button" class="verifica">Verifică!</button>
+<p id="feedback" role="status"></p>
+</main>
+<dialog aria-label="Rezolvare prin adunare repetată. Apasă pe factorul pe care vrei să îl aduni repetat.">
+<div class="panou">
+  <button type="button" class="factor" aria-pressed="false"></button>
+  <button type="button" class="factor" aria-pressed="false"></button>
+  <output id="suma" aria-live="polite"></output>
+  <button type="button" id="gata" aria-label="Gata" disabled></button>
+  <button type="button" id="inchide" aria-label="Închide">×</button>
+</div>
+</dialog>
+<script>
+const selectors = [...document.querySelectorAll('select')];
+const factors = [...document.querySelectorAll('.factor')];
+const dialog = document.querySelector('dialog');
+const answer = document.querySelector('.raspuns');
+const sum = document.querySelector('#suma');
+const done = document.querySelector('#gata');
+const feedback = document.querySelector('#feedback');
+let selected = -1;
+let count = 0;
+
+selectors.forEach((select, index) => {
+  for (let value = 0; value <= 10; value++) select.add(new Option(String(value), String(value)));
+  select.value = index ? '7' : '1';
+  select.addEventListener('change', () => {
+    answer.textContent = '?';
+    feedback.textContent = '';
+  });
+});
+answer.addEventListener('click', () => {
+  selected = -1;
+  count = 0;
+  sum.textContent = '';
+  done.disabled = true;
+  feedback.textContent = '';
+  factors.forEach((button, i) => {
+    button.textContent = selectors[i].value;
+    button.setAttribute('aria-pressed', 'false');
+  });
+  dialog.showModal();
+});
+factors.forEach((button, i) => button.addEventListener('click', () => {
+  count = selected === i ? count + 1 : 1;
+  selected = i;
+  const factor = Number(button.textContent);
+  factors.forEach((item, index) => item.setAttribute('aria-pressed', String(i === index)));
+  const terms = Array(count).fill(factor).join(' + ');
+  sum.textContent = count > 1 ? terms + ' = ' + factor * count : terms;
+  sum.scrollTop = sum.scrollHeight;
+  done.disabled = false;
+}));
+done.addEventListener('click', () => {
+  answer.textContent = String(Number(factors[selected].textContent) * count);
+  dialog.close();
+});
+document.querySelector('#inchide').addEventListener('click', () => dialog.close());
+document.querySelector('.verifica').addEventListener('click', () => {
+  const product = Number(selectors[0].value) * Number(selectors[1].value);
+  feedback.textContent = answer.textContent === '?' ? 'Completează răspunsul.' :
+    Number(answer.textContent) === product ? 'Corect!' : 'Mai încearcă!';
+});
+</script>
+</html>
