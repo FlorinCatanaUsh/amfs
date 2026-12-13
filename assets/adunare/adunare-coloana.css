@@ -1,0 +1,92 @@
+dialog.adunare-atelier {
+  box-sizing: border-box;
+  width: min(96vw, 61rem, calc(91vh * var(--aspect, 1)));
+  width: min(96vw, 61rem, calc(91dvh * var(--aspect, 1)));
+  min-width: 0;
+  max-width: 96vw;
+  max-height: 96vh;
+  max-height: 96dvh;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #171515;
+  overflow: auto;
+  font-family: system-ui, sans-serif;
+}
+dialog.adunare-atelier::backdrop { background: #10251ebd }
+.adunare-panou {
+  position: relative;
+  aspect-ratio: var(--aspect, 1);
+  container-type: inline-size;
+  background: var(--model) center / 100% 100% no-repeat;
+}
+.adunare-panou .adunare-cifra {
+  box-sizing: border-box;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: var(--x);
+  top: var(--y);
+  width: var(--celula);
+  height: var(--inaltime);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: .35rem;
+  background: transparent;
+  text-align: center;
+  font: 800 var(--scris) / 1 system-ui, sans-serif;
+  color: #171515;
+}
+.adunare-panou input.adunare-cifra:focus-visible { outline: 2px solid #185a9e; outline-offset: -3px }
+.adunare-aprins { position: absolute; inset: 0; background: var(--aprins) center / 100% 100%; pointer-events: none }
+.adunare-transport {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  left: var(--x);
+  top: var(--y);
+  font: 650 var(--transport) / 1 system-ui, sans-serif;
+}
+.adunare-panou button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.adunare-panou .adunare-gata {
+  transform: translate(-50%, -50%);
+  left: var(--x);
+  top: var(--y);
+  width: var(--gata-latime);
+  height: var(--gata-inaltime);
+  border-radius: 30%;
+}
+.adunare-panou .adunare-inchide {
+  top: 9%;
+  right: 7%;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  font: 700 1.15rem system-ui, sans-serif;
+  color: #51412f;
+}
+.adunare-mesaj {
+  position: absolute;
+  top: 19%;
+  left: 10%;
+  right: 10%;
+  margin: 0;
+  color: #772e1e;
+  text-align: center;
+  font: 650 clamp(.75rem, 3cqw, 1rem) system-ui, sans-serif;
+}
+.adunare-panou.proportional .adunare-cifra {
+  background: url(/assets/adunare/adunare-casuta.webp) center / 100% 100%;
+}
+.adunare-panou.proportional .adunare-gata {
+  background: url(/assets/adunare/adunare-gata.webp) center / 100% 100%;
+}
+.adunare-panou .adunare-linie { position: absolute; height: 1.35%; border-radius: 1rem; background: #252525 }
+.adunare-panou .adunare-plus { position: absolute; transform: translate(-50%, -50%); top: 45%; font: 800 var(--scris) system-ui, sans-serif }

@@ -206,6 +206,14 @@ let cells = [];
 function openCalculation(row) {
   workingRow = row;
   const {a,b,result,symbol,carry} = row.exercise;
+  if (symbol === '+') {
+    window.deschideAdunarea({a, b, showCarry: carry, answer: row.answer.textContent, onDone: value => {
+      row.answer.textContent = value;
+      row.indicator.textContent = '';
+      row.indicator.classList.remove('gresit');
+    }});
+    return;
+  }
   if (secondGrade) {
     openHundredsCalculation(row);
     return;
