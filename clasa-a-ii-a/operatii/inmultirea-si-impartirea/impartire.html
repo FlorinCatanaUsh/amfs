@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Împărțirea prin scădere repetată · Clasa a II-a · AMFS</title>
+<script async src="/assets/analytics.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8efd9;color:#183556;font:1rem system-ui,sans-serif}
+main{width:min(94%,48rem);margin:1rem auto}
+a{color:inherit;font-weight:700}
+nav{display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem}
+h1{font-size:clamp(1.35rem,5vw,2.2rem)}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid #00599a;outline-offset:2px}
+.exercitiu{display:flex;align-items:center;gap:.45rem;font-size:clamp(1.5rem,5vw,2.2rem)}
+.raspuns{min-height:44px;min-width:3.3rem;border:2px solid #16629e;border-radius:8px;background:#fff9eb;color:#172e58}
+.actiune{min-height:44px;margin-top:1rem;padding:.45rem .85rem;border:0;border-radius:8px;background:#19558c;color:white;font-weight:750}
+dialog{width:min(96vw,62rem,164vh);max-width:96vw;padding:0;border:0;background:transparent;overflow:visible}
+dialog::backdrop{background:#10241dbb}
+.panou{position:relative;container-type:inline-size;aspect-ratio:900/497;background:url(scadere-repetata.webp) center/100% 100% no-repeat}
+.panou :is(button,input,span){color:#18120b}
+.panou button,.panou input{position:absolute;background:transparent;border:0;border-radius:8px;padding:0}
+.numar{position:absolute;top:30.7%;height:12%;display:grid;place-items:center;font:bold 5.2cqw Georgia,serif;text-align:center}
+#deimpartit{left:7.6%;width:8%}
+#impartitor{left:18.6%;width:5.5%}
+#impartitor::after,#cat::after{content:'';position:absolute;inset:50% auto auto 50%;width:max(100%,40px);height:max(100%,36px);transform:translate(-50%,-50%)}
+#cat{left:27.7%;width:8%;text-align:center;appearance:none}
+#gata{left:76%;top:74%;width:20%;height:20%;min-height:40px}
+#inchide{top:5%;right:3.8%;min-width:38px;min-height:38px;font-weight:bold}
+#pasi{position:absolute;left:8.4%;right:6%;top:47%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,1.2em);grid-auto-flow:column;column-gap:3%;margin:0;padding:0;list-style:none;color:#18120b;font:bold 4.7cqw/1.2 Georgia,serif}
+#pasi li{white-space:nowrap;letter-spacing:-.025em}
+</style>
+<main>
+<a href="../">← Operații</a>
+<nav aria-label="Înmulțirea și împărțirea"><a href="./">Înmulțire</a><a href="./impartire.html" aria-current="page">Împărțire</a></nav>
+<h1>Rezolvare prin scădere repetată</h1>
+<div class="exercitiu"><span id="enunt"></span><button type="button" class="raspuns" aria-haspopup="dialog" aria-label="Completează răspunsul">?</button></div>
+<button type="button" class="actiune" id="verifica">Verifică!</button>
+<button type="button" class="actiune" id="urmatorul">Următorul exercițiu</button>
+<p id="feedback" role="status"></p>
+</main>
+<dialog aria-label="Scade repetat împărțitorul și scrie de câte ori a fost posibil.">
+<div class="panou">
+  <span id="deimpartit" class="numar"></span>
+  <button type="button" id="impartitor" class="numar" autofocus></button>
+  <input id="cat" class="numar" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Câtul">
+  <ol id="pasi" aria-live="polite"></ol>
+  <button type="button" id="gata" aria-label="Gata" disabled></button>
+  <button type="button" id="inchide" aria-label="Închide">×</button>
+</div>
+</dialog>
+<script>
+const $ = selector => document.querySelector(selector);
+const examples = [[30, 3], [24, 4], [56, 7], [18, 2], [45, 5], [72, 8], [63, 9]];
+let index = 0;
+let remaining;
+const dialog = $('dialog');
+const answer = $('.raspuns');
+const quotient = $('#cat');
+const divisor = $('#impartitor');
+const steps = $('#pasi');
+const done = $('#gata');
+
+function showExercise() {
+  const [a, b] = examples[index];
+  $('#enunt').textContent = a + ' : ' + b + ' =';
+  answer.textContent = '?';
+  $('#feedback').textContent = '';
+}
+
+answer.addEventListener('click', () => {
+  const [a, b] = examples[index];
+  remaining = a;
+  steps.replaceChildren();
+  quotient.value = '';
+  done.disabled = true;
+  divisor.disabled = false;
+  $('#deimpartit').textContent = a;
+  divisor.textContent = b;
+  divisor.setAttribute('aria-label', 'Scade ' + b);
+  dialog.showModal();
+  divisor.focus();
+});
+divisor.addEventListener('click', () => {
+  const [, b] = examples[index];
+  if (remaining < b) return;
+  const step = document.createElement('li');
+  step.textContent = remaining + ' − ' + b + ' = ' + (remaining - b);
+  remaining -= b;
+  steps.append(step);
+  if (remaining < b) {
+    divisor.disabled = true;
+    quotient.focus();
+  }
+});
+quotient.addEventListener('input', () => {
+  quotient.value = quotient.value.replace(/\D/g, '');
+  done.disabled = !quotient.value;
+});
+done.addEventListener('click', () => {
+  if (!quotient.value) return;
+  answer.textContent = String(Number(quotient.value));
+  $('#feedback').textContent = '';
+  dialog.close();
+});
+$('#inchide').addEventListener('click', () => dialog.close());
+$('#verifica').addEventListener('click', () => {
+  const [a, b] = examples[index];
+  $('#feedback').textContent = answer.textContent === '?' ? 'Completează răspunsul.' :
+    Number(answer.textContent) === a / b ? 'Corect!' : 'Mai încearcă!';
+});
+$('#urmatorul').addEventListener('click', () => {
+  index = (index + 1) % examples.length;
+  showExercise();
+});
+showExercise();
+</script>
+</html>
