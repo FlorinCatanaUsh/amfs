@@ -36,22 +36,10 @@ const rows = Array.from({length: 6}, (_, i) => {
   return row;
 });
 
-function integer(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 function render() {
-  const next = new Set();
+  const {exercises, next} = genereazaSetClasaTrei(false, previous);
   rows.forEach((row, i) => {
-    let a, b, key;
-    do {
-      const highest = i % 3 === 0 ? 99 : i % 3 === 1 ? 999 : 9999;
-      const lowest = (highest + 1) / 10;
-      a = integer(lowest, highest);
-      b = integer(1, a);
-      key = a + ':' + b;
-    } while (previous.has(key) || next.has(key));
-    next.add(key);
+    const {a, b} = exercises[i];
     row.a = a;
     row.b = b;
     row.left.textContent = a;
