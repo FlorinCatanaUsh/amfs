@@ -5,54 +5,47 @@
 <title>Adunarea · Clasa a III-a · AMFS</title>
 <link rel="stylesheet" href="/assets/adunare/adunare-coloana.css">
 <script async src="/assets/analytics.js"></script>
-<script defer src="/assets/adunare/adunare-coloana.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f8eedc;color:#35210f;font:1rem system-ui,sans-serif}
-main{width:min(94%,42rem);margin:1rem auto}
+main{width:min(100%,1672px);margin:auto}
+nav{display:flex;justify-content:space-between;padding:.65rem 1rem}
 a{color:inherit;font-weight:700}
-h1{font-size:clamp(1.4rem,5vw,2.1rem)}
-form{display:flex;align-items:end;flex-wrap:wrap;gap:.45rem}
-label{display:grid;gap:.3rem}
 button,input{font:inherit}
-form input,.raspuns{min-height:44px;width:9ch;border:1px solid #a87b3b;border-radius:8px;background:#fff9eb;color:#213555;text-align:center;padding:.3rem}
-.action{min-height:44px;margin-top:.85rem;padding:.45rem .8rem;border:0;border-radius:8px;background:#19558c;color:white;font-weight:750;cursor:pointer}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid #185a9e;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tabla{position:relative;container-type:inline-size;aspect-ratio:1672/941;background:url(tabla.webp) center/100% 100%}
+.sprite{position:absolute;border:0;padding:0;background:transparent;border-radius:9px}
+.sprite[aria-pressed=true]{background:var(--on)}
+.rand{position:absolute;left:var(--x);top:var(--y);width:39.4%;height:10.7%;display:grid;grid-template-columns:150fr 49fr 150fr 49fr 197fr 61fr;align-items:center;text-align:center;font-size:clamp(1rem,3.05cqw,2.95rem);font-weight:750;color:#21170f}
+.semn{visibility:hidden}
+.raspuns{width:100%;height:100%;min-width:0;padding:0;border:0;background:transparent;color:#541144;text-align:center}
+.rand.dreapta .indicator{transform:translate(.1em,.08em)}
+.indicator{color:#16673e;font-size:.73em;transform:translateY(.19em)}
+.indicator.gresit{color:#ae2725}
+@media (max-width:680px) and (orientation:portrait){
+ .tabla{aspect-ratio:auto;background:#fff0dd;border:6px solid #995a32;border-radius:10px;padding:.65rem;display:grid;gap:.7rem}
+ .sprite,.rand{position:static}
+ .sprite{width:100%!important;height:auto!important;aspect-ratio:var(--ratio);background:var(--off);min-height:36px}
+ .sprite[aria-pressed=true]{background:var(--on)}
+ .actiuni{display:grid;grid-template-columns:1fr 1.6fr;gap:.35rem}
+ .cerinta{position:static;width:auto;height:auto;clip-path:none;white-space:normal;margin:0;text-align:center;font:bold 1.25rem Georgia,serif;color:#24724c}
+ .rand{width:100%;height:auto;min-height:44px;margin:.45rem 0;font-size:clamp(1rem,5.2cqw,2rem)}
+ .semn{visibility:visible}
+ .termen,.raspuns{display:grid;place-items:center;min-height:44px;border:1px solid #ba8c42;border-radius:6px;background:#fff9eb}
+ .indicator{transform:none}
+}
 </style>
 <main>
-<a href="../">← Operații</a>
-<h1>Adunarea în coloană · Clasa a III-a</h1>
-<form id="termeni">
-<label>Primul termen <input id="a" type="number" inputmode="numeric" min="0" max="10000" value="6458" required></label>
-<label>Al doilea termen <input id="b" type="number" inputmode="numeric" min="0" max="10000" value="3542" required></label>
-<button class="action" type="submit">Rezolvă în coloană</button>
-</form>
-<p><output class="raspuns" id="raspuns" aria-label="Răspuns"></output></p>
-<button class="action" id="verifica" type="button">Verifică!</button>
-<p id="mesaj-adunare" role="status"></p>
+<h1 class="sr">Adunarea · Clasa a III-a</h1>
+<div class="tabla">
+ <h2 class="sr cerinta">Efectuează următoarele adunări:</h2>
+ <div class="randuri"></div>
+ <div class="actiuni"></div>
+</div>
+<nav><a href="../">← Operații</a><a href="./termeni/">Alege termenii</a><a href="/">Acasă</a></nav>
 </main>
-<script>
-const form = document.querySelector('#termeni');
-const a = document.querySelector('#a');
-const b = document.querySelector('#b');
-const answer = document.querySelector('#raspuns');
-const message = document.querySelector('#mesaj-adunare');
-form.addEventListener('input', () => { answer.textContent = ''; message.textContent = ''; });
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const first = Number(a.value);
-  const second = Number(b.value);
-  if (first + second > 10000) {
-    message.textContent = 'Alege doi termeni cu suma cel mult ' + (10000).toLocaleString('ro-RO') + '.';
-    return;
-  }
-  window.deschideAdunarea({a:first, b:second, answer:answer.textContent, onDone:value => {
-    answer.textContent = value;
-    message.textContent = '';
-  }});
-});
-document.querySelector('#verifica').addEventListener('click', () => {
-  message.textContent = answer.textContent === '' ? 'Completează răspunsul.' :
-    Number(answer.textContent) === Number(a.value) + Number(b.value) ? 'Corect!' : 'Mai încearcă!';
-});
-</script>
+<script src="/assets/adunare/adunare-coloana.js"></script>
+<script src="tabla.js"></script>
 </html>
