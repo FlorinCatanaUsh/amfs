@@ -8,9 +8,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f8f4e9;color:#163d34;font:1rem system-ui,sans-serif}
 main{width:min(100%,1536px);margin:auto;padding:0 clamp(0px,2vw,24px)}
+.scene{position:relative}
+.raft{position:absolute;left:8.9%;top:11.2%;width:44%;height:82%;border-radius:8px}
+.raft:hover,.raft:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #163d34}
 img{display:block;width:100%;height:auto;border-radius:clamp(0px,1vw,16px)}
 </style>
-<main>
+<main><div class="scene">
 <img src="./dulap-operatii.webp" width="1536" height="768" alt="Dulapul de operații al clasei a II-a, cu rafturile Adunarea și scăderea și Înmulțirea și împărțirea">
-</main>
+<a class="raft" href="./adunarea-si-scaderea/" aria-label="Adunarea și scăderea"></a>
+</div></main>
 </html>
