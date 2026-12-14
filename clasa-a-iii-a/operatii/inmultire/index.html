@@ -21,7 +21,16 @@ button{cursor:pointer;touch-action:manipulation}
 .rand{position:absolute;left:var(--x);top:var(--y);width:39.4%;height:10.7%;display:grid;grid-template-columns:150fr 49fr 150fr 49fr 197fr 61fr;align-items:center;text-align:center;font-size:clamp(1rem,3.8cqw,3.3rem);font-weight:750;color:#21170f}
 .semn{visibility:hidden}
 .raspuns{width:100%;height:100%;min-width:0;padding:0;border:0;background:transparent;color:#541144;text-align:center}
-.indicator{color:#16673e;font-size:.73em;transform:translateY(.19em)}
+.ajutor-coloana{display:grid;place-items:center;justify-self:center;width:92%;min-height:44px;aspect-ratio:1;border:0;border-radius:20%;background:transparent;color:#253c5c;font-size:.7em;padding:0;transform:translateY(.19em)}
+.ajutor-coloana:has(.indicator:not(:empty))>span:first-child{display:none}
+.coloana{padding:0;border:0;background:transparent;width:min(96vw,135dvh,900px);max-width:96vw;max-height:90dvh;overflow:visible}
+.coloana::backdrop{background:#251909ad}
+.calcul{position:relative;aspect-ratio:3/2;container-type:inline-size;background-size:100% 100%}
+.calcul span,.calcul input{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;margin:0;padding:0;border:0;text-align:center;background:transparent;color:#172e56;font-family:Georgia,serif;font-weight:bold;line-height:1}
+.calcul input:focus{outline:2px solid #185a9e;border-radius:4px}
+.gata-coloana{position:absolute;right:5%;top:75%;border:2px solid #9de5df;border-radius:1em;padding:.35em .65em;background:#bdeafa;color:#102f5e;font:bold 3.5cqw system-ui,sans-serif}
+.inchide-coloana{position:absolute;right:0;top:0;width:12%;height:19%;border:0;background:transparent;border-radius:50%}
+.indicator{color:#16673e;font-size:.73em;}
 .indicator.gresit{color:#ae2725}
 @media (max-width:680px) and (orientation:portrait){
  .tabla{aspect-ratio:auto;background:#fff0dd;border:6px solid #995a32;border-radius:10px;padding:.65rem;display:grid;gap:.7rem}
@@ -34,7 +43,7 @@ button{cursor:pointer;touch-action:manipulation}
  .rand{width:100%;height:auto;min-height:44px;margin:.45rem 0;font-size:clamp(1rem,6.1cqw,2rem)}
  .semn{visibility:visible}
  .termen,.raspuns{display:grid;place-items:center;min-height:44px;border:1px solid #ba8c42;border-radius:6px;background:#fff9eb}
- .indicator{transform:none}
+ .ajutor-coloana{transform:none;background:#dce1e5;min-height:28px}
 }
 </style>
 <main>
@@ -47,5 +56,6 @@ button{cursor:pointer;touch-action:manipulation}
 </div>
 <nav><a href="../">← Operații</a><a href="/">Acasă</a></nav>
 </main>
-<script src="tabla.js"></script>
+<script src="coloana.js"></script>
+<script src="tabla.js?v=coloana"></script>
 </html>

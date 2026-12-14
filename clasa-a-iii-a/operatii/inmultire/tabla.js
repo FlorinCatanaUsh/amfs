@@ -34,14 +34,21 @@ const rows = Array.from({length: 6}, (_, i) => {
   row.className = 'rand';
   row.style.setProperty('--x', i < 3 ? '9.1%' : '53.24%');
   row.style.setProperty('--y', `${36.34 + (i % 3) * 15.9}%`);
-  row.innerHTML = '<span class="termen"></span><span class="semn">×</span><span class="termen"></span><span class="semn">=</span><input class="raspuns" inputmode="numeric" maxlength="5" autocomplete="off"><span class="indicator" role="status"></span>';
-  const [a, , b, , answer, status] = row.children;
+  row.innerHTML = '<span class="termen"></span><span class="semn">×</span><span class="termen"></span><span class="semn">=</span><input class="raspuns" inputmode="numeric" maxlength="5" autocomplete="off"><button type="button" class="ajutor-coloana"><span aria-hidden="true">▦</span><span class="indicator" role="status"></span></button>';
+  const [a, , b, , answer, help] = row.children;
+  const status = help.lastElementChild;
+  help.addEventListener('click', () => {
+    openColumnMultiplication(Number(a.textContent), Number(b.textContent), answer.value, value => {
+      answer.value = value;
+      status.textContent = '';
+    });
+  });
   answer.addEventListener('input', () => {
     answer.value = answer.value.replace(/\D/g, '');
     status.textContent = '';
   });
   $('.randuri').append(row);
-  return {a, b, answer, status};
+  return {a, b, answer, status, help};
 });
 
 const tabs = types.map((type, i) => control($('.tipuri'), type.replace(' ', ' × '),
@@ -60,6 +67,7 @@ function render() {
     const {a, b} = problem;
     row.a.textContent = a;
     row.b.textContent = b;
+    row.help.setAttribute('aria-label', `Rezolvă în coloană ${a} × ${b}`);
     row.answer.value = '';
     row.answer.setAttribute('aria-label', `Rezultat pentru ${a} × ${b}`);
     row.status.textContent = '';
