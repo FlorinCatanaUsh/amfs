@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scăderea · Clasa a IV-a · AMFS</title>
+<link rel="stylesheet" href="/assets/adunare-coloana.css">
 <script async src="/assets/analytics.js"></script>
 <style>
 *{box-sizing:border-box}
@@ -35,10 +36,6 @@ button{cursor:pointer;touch-action:manipulation}
  .termen,.raspuns{display:grid;place-items:center;min-height:44px;border:1px solid #ba8c42;border-radius:6px;background:#fff9eb}
  .indicator{transform:none}
 }
-dialog{width:min(96vw,48rem);padding:0;border:0;border-radius:12px;background:#fff3dd}
-dialog::backdrop{background:#10241dbb}
-dialog iframe{display:block;width:100%;height:min(78vh,31rem);border:0}
-#inchide{position:absolute;top:.25rem;right:.25rem;min-width:40px;min-height:40px;border:0;border-radius:8px;background:#fff6e2;color:#253b53}
 </style>
 <main>
 <h1 class="sr">Scăderea · Clasa a IV-a</h1>
@@ -49,9 +46,6 @@ dialog iframe{display:block;width:100%;height:min(78vh,31rem);border:0}
 </div>
 <nav><a href="../">← Operații</a><a href="./termeni/">Alege numerele</a><a href="/">Acasă</a></nav>
 </main>
-<dialog aria-label="Scădere în coloană">
-<button type="button" id="inchide" aria-label="Închide șablonul">×</button>
-<iframe title="Șablon pentru scăderea în coloană"></iframe>
-</dialog>
-<script src="tabla.js?v=lungimi-mix"></script>
+<script src="/assets/scadere-aurie/scadere-aurie.js?v=7-cifre"></script>
+<script src="tabla.js?v=aurie"></script>
 </html>
