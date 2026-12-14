@@ -2,9 +2,6 @@
 
 const $ = selector => document.querySelector(selector);
 let previous = new Set();
-let current;
-const dialog = $('dialog');
-const frame = $('iframe');
 
 function control(label, [x, y, width, height], action) {
   const button = document.createElement('button');
@@ -27,10 +24,13 @@ const rows = Array.from({length: 6}, (_, i) => {
   const [left, , right, , answer, status] = element.children;
   const row = {left, right, answer, status, a: 0, b: 0};
   answer.addEventListener('click', () => {
-    current = row;
-    const params = new URLSearchParams({a:row.a, b:row.b, answer:answer.textContent, embedded:'1'});
-    frame.src = './termeni/?' + params;
-    dialog.showModal();
+    deschideScaderea({
+      a: row.a, b: row.b, answer: answer.textContent,
+      onDone(value) {
+        answer.textContent = value;
+        status.textContent = '';
+      }
+    });
   });
   $('.randuri').append(element);
   return row;
@@ -59,13 +59,4 @@ control('Verifică!', [776, 797, 167, 83], () => {
   });
 });
 control('Următorul exercițiu', [953, 798, 276, 84], render);
-$('#inchide').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { current = null; frame.removeAttribute('src'); });
-window.addEventListener('message', event => {
-  const value = event.data?.raspunsScadere;
-  if (!current || event.origin !== location.origin || event.source !== frame.contentWindow || typeof value !== 'string' || !/^\d{1,4}$/.test(value)) return;
-  current.answer.textContent = value;
-  current.status.textContent = '';
-  dialog.close();
-});
 render();

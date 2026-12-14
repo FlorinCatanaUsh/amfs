@@ -3,7 +3,7 @@
 window.deschideScaderea = ({a, b, answer = '', onDone}) => {
   const width = String(a).length;
   const asset = '/assets/scadere-aurie/';
-  const left = width === 4 ? 185 : 380;
+  const left = width >= 5 ? 90 : width === 4 ? 185 : 380;
   const imageWidth = 1290 - left;
   const height = 925;
   const centers = Array.from({length:width}, (_, i) => 884 - left - 144 * (width - 1 - i));
@@ -30,7 +30,7 @@ window.deschideScaderea = ({a, b, answer = '', onDone}) => {
   const done = new Set();
   const top = [];
   const fields = [];
-  const names = ['unități','zeci','sute','mii'];
+  const names = ['unități','zeci','sute','mii','zeci de mii'];
 
   function node(tag, name, x, y, value = '') {
     const el = document.createElement(tag);

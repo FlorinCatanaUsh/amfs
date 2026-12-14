@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scădere în coloană · Clasa a III-a · AMFS</title>
 <link rel="stylesheet" href="/assets/scadere.css?v=2">
+<link rel="stylesheet" href="/assets/adunare-coloana.css">
 <script async src="/assets/analytics.js"></script>
 <main>
 <a href="../">← Scăderea</a>
@@ -13,56 +14,25 @@
   <label>Scăzător <input id="scazator" type="number" inputmode="numeric" min="0" max="10000" value="6458" required></label>
   <button class="action" type="submit">Afișează</button>
 </form>
-<p>Începe din dreapta. Apasă pe o căsuță ridicată când ai nevoie să împrumuți.</p>
-<div id="board"><div id="calculation" data-columns="4" aria-label="Calcul în coloană"></div></div>
-<div class="actions">
-  <button class="action" id="check" type="button">Verifică!</button>
-  <button class="action secondary" id="reset" type="button">Reia exercițiul</button>
-</div>
+<p>Apasă pe „Afișează” pentru a rezolva scăderea în coloană, începând de la unități.</p>
 <p id="feedback" role="status"></p>
 </main>
-<script src="/assets/scadere.js?v=1"></script>
-<style>
-.incorporat main > a,.incorporat h1,.incorporat #operands,.incorporat main > p:not(#feedback),.incorporat #reset{display:none}
-.incorporat main {width:96%;margin:.5rem auto}
-.incorporat #board {margin-top:0}
-.incorporat .actions {justify-content:center}
-</style>
+<script src="/assets/scadere-aurie/scadere-aurie.js?v=5-cifre"></script>
 <script>
-const params = new URLSearchParams(location.search);
-if (params.get('embedded') === '1' && window.parent !== window) {
-  const valid = value => /^\d{1,5}$/.test(value || '');
-  const first = Number(params.get('a'));
-  const second = Number(params.get('b'));
-  if (valid(params.get('a')) && valid(params.get('b')) && first <= 10000 && second <= first && first - second < 10000) {
-    document.documentElement.classList.add('incorporat');
-    render(first, second);
-    const previous = params.get('answer');
-    if (/^\d{1,4}$/.test(previous || '')) {
-      const digits = previous.padStart(inputs.length,' ');
-      inputs.forEach((input,i) => { input.value = digits[i].trim(); });
-    }
-    const done = document.querySelector('#check');
-    const copy = document.createElement('button');
-    copy.type = 'button';
-    copy.className = 'action';
-    copy.textContent = 'GATA';
-    done.replaceWith(copy);
-    function transfer() {
-      const start = inputs.findIndex(input => input.value);
-      const gap = start < 0 ? inputs[inputs.length - 1] : inputs.slice(start).find(input => !input.value);
-      if (gap) {
-        feedback.textContent = 'Completează cifrele rezultatului, începând de la unități.';
-        gap.focus();
-        return;
-      }
-      window.parent.postMessage({raspunsScadere:String(Number(inputs.map(input => input.value).join('')))}, location.origin);
-    }
-    copy.addEventListener('click', transfer);
-    inputs.forEach(input => input.addEventListener('keydown', event => {
-      if (event.key === 'Enter') { event.stopImmediatePropagation(); transfer(); }
-    }, true));
+document.querySelector('#operands').addEventListener('submit', event => {
+  event.preventDefault();
+  const a = document.querySelector('#descazut').valueAsNumber;
+  const b = document.querySelector('#scazator').valueAsNumber;
+  const feedback = document.querySelector('#feedback');
+  if (b > a) {
+    feedback.textContent = 'Alege un scăzător cel mult egal cu descăzutul.';
+    document.querySelector('#scazator').focus();
+    return;
   }
-}
+  feedback.textContent = '';
+  deschideScaderea({a, b, onDone(value) {
+    feedback.textContent = Number(value) === a - b ? `Corect! ${a} − ${b} = ${value}.` : `Ai scris ${value}. Mai încearcă!`;
+  }});
+});
 </script>
 </html>
